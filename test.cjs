@@ -32,6 +32,10 @@ const mockWindow = {
   },
 };
 const {
+  ropeData,
+  elasticity,
+  componentChecks,
+  findTerms,
   convertSurvey,
   example,
   verticalCase,
@@ -52,7 +56,7 @@ const {
   "document",
   "window",
   source +
-    ";return {convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -401,3 +405,59 @@ assert.match(
   /Do not size hardware from this report/,
 );
 console.log("Public and printed safety notices present.");
+
+const poly = { ...defaults, rope: 1, point: 2, shock: 0, snub: 0 };
+near(elasticity(poly, 10).extension(3.9), 0.1);
+near(elasticity({ ...poly, size1: 3 }, 10).extension(2.8), 0.1);
+near(elasticity({ ...poly, rope: 2 }, 10).extension(3.9), 39 / 1900);
+for (const rope of [0, 1, 2, 3, 4, 5]) {
+  const d = { ...poly, rope };
+  if (rope === 3 || rope === 5)
+    near(
+      elasticity(d, 10).extension(ropeData(d).avg / 10),
+      rope === 3 ? 0.55 : 0.3,
+    );
+  for (const snub of [0, 1, 2]) {
+    const c = elasticity({ ...d, snub }, 10);
+    for (const t of [0.1, 2, 5, 10, 20]) {
+      const x = c.extension(t);
+      near(c.force(x), t);
+      near(c.work(x), c.main.energy(t) + c.snubber.energy(t));
+      near((c.work(x + 1e-6) - c.work(x - 1e-6)) / 2e-6, t);
+    }
+  }
+}
+const steadyPoly = result(poly);
+near(
+  steadyPoly.balance.T * steadyPoly.balance.arm,
+  steadyPoly.T * steadyPoly.arm,
+);
+assert.notEqual(steadyPoly.arm, steadyPoly.balance.arm);
+assert.ok(
+  result({ ...poly, rope: 2 }).balance.stretch < steadyPoly.balance.stretch,
+);
+const checkSetup = {
+  ...example(),
+  rope: 1,
+  snub: 2,
+  lineWLL: 2,
+  deckWLL2: 1,
+  point: 2,
+  returning: 1,
+};
+const arrest = result(checkSetup);
+const checks = componentChecks(checkSetup, arrest);
+assert.ok(checks[0].hit && checks.at(-1).hit);
+assert.ok(checks.some((c) => !c.limit && !c.hit));
+assert.ok(arrest.peakDeck > arrest.lineLoad && arrest.snubberEnergy > 0);
+apply(checkSetup);
+go(3);
+assert.match(elements.results.innerHTML, /How stretch changes leverage/);
+assert.equal(read().snub, 2);
+findTerms("nylon");
+assert.match(elements.terms.innerHTML, /pro-set-3/);
+findTerms("zzzzzz");
+assert.match(elements.terms.innerHTML, /No matching/);
+console.log(
+  "Product data, series elasticity, energy, leverage, component limits and glossary passed.",
+);

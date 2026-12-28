@@ -22,9 +22,19 @@ The model excludes heel, wave impacts, component failure and further impacts aft
 
 ## Model
 
-See **Method** in the app for equations and boundaries. For steady holding, the preventer alone balances the assumed yaw moment. The lever arm comes from the vertical component of a cross product. The turning load includes both rope legs at equal tension. Steady stretch assumes fixed geometry. The constant-moment arrest calculation follows a rotating boom and a linear spring with no preload. It stops reporting loads when no arrest is found within the model or snubber travel is exceeded. A dash indicates an unavailable value. Select a row for its warning.
+See **Method** in the app for equations and boundaries. For steady holding, the preventer alone balances the assumed yaw moment. The lever arm comes from the vertical component of a cross product. The turning load includes both rope legs at equal tension. The initial holding force uses the measured geometry. A second calculation rotates the boom from zero preload until tension times the changing lever arm balances the prescribed moment, where possible. The constant-moment arrest calculation follows a rotating boom and an elastic line with no preload. It stops reporting loads when no arrest is found within the model or snubber travel is exceeded. A dash indicates an unavailable value. Select a row for its warning.
 
 The [NASA force equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) explains the coefficient approach. [Harken](https://gallery.harken.com/gallery/49fdd822-a6f4-4953-a4be-b696514cccec.pdf) illustrates turning loads. The [MAIB CV21 investigation](https://assets.publishing.service.gov.uk/media/58ee0b5040f0b606e7000166/MAIBInvReport07_2017.pdf) describes hazards of an accidental gybe. These references do not validate the example inputs or the estimator.
+
+## Rope, snubbers and component limits
+
+New examples use 12 mm polyester double braid. Older setups keep their custom stretch and reference load. For custom line the diameter identifies the tested rope. Enter new stretch data when changing its size.
+
+- [XLS3 polyester](https://www.samsonrope.com/recreational-marine/xls3) and [MLX3 performance line](https://www.samsonrope.com/recreational-marine/mlx3) use diameter-specific [axial stiffness](https://www.samsonrope.com/resources/recreational-marine/elastic-stiffness). Extension equals force times loaded length divided by EA.
+- [Pro-Set-3 three-strand nylon](https://www.samsonrope.com/utility/pro-set-3), [Super Strong double-braid nylon](https://www.samsonrope.com/commercial-fishing/super-strong) and [AmSteel-Blue](https://www.samsonrope.com/defense/amsteel--blue) use straight segments from zero through the published elongations at 10%, 20% and 30% of average breaking force. The last slope is extrapolated above that range. All presets approximate elastic response under shock.
+- A nylon section replaces part of the loaded path. A wrapped device adds travel beyond the bare line stretch. Enter added travel at a known tension and the travel limit for the exact device, length, rope diameter and wrap count. The dimensions identify the test setup. Changing them requires updating the test data.
+- Both elements carry equal tension. The solver adds their extensions, inverts the resulting curve for tension and integrates force over extension for stored energy. The rebound model assumes full elastic recovery and excludes device damping.
+- Compare line tension with ratings along the line and the resultant of both legs with the turning block and its deck attachment. The model samples the turn over 128 increments to first arrest or steady balance. Ratings of zero are unknown. Reaching a reference flags the scenario. The simulation assumes components remain intact. [Manufacturer warnings](https://www.samsonrope.com/warning-statement) apply even when no limit is flagged.
 
 ## Development
 
