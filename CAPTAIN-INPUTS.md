@@ -9,7 +9,7 @@ The normal workflow uses observations, tape measurements, boat records and chose
 | Hull, units and boom side | Observation | Select the hull type and the side the boom is on before the catch. |
 | Gybe or slatting | Observation or scenario | A gybe backs the main. Slatting in swell assumes two opposing lines already under tension. |
 | Mast support and shroud check | Rig plan | Use the three-point calculation only with the actual shroud endpoints. Choose Other or unknown to skip the clearance check. |
-| Deck attachment and winch return | Observation | Identify the first point where the preventer turns or ends. Select the return only if it continues under tension to the winch. |
+| Deck attachment and winch return | Observation | Choose the first point where the preventer turns or ends. Add only the extra fittings you plan to compare. Select the return only if it continues under tension to the winch. |
 | Line construction, product and diameter | Label, invoice or manufacturer | A cover alone does not identify the core. Product curves are examples. Never infer working load from nominal size. |
 | Mainsheet type, mounting surface, traveller position, loaded leg and boom location method | Observation | Select a single sheet, track, bridle or pair. Only one leg of twin sheets is treated as loaded for roll. If both matter, that calculation is incomplete. |
 | Reef count, sail set and lazybag | Observation or scenario | Include only reefs to compare. Choose the sail set for the diagrams. Bag weight and windage are estimated. |
@@ -23,17 +23,19 @@ Use records or measurements taken in safe conditions. Never create a gybe, load-
 
 | Inputs | Source | How to answer |
 |---|---|---|
+| Boom length, clew and attachment positions | Tape | Start directly below the pin centre. Measure along the underside to the tip, clew projection, mainsheet and preventer separately. |
+| Prevented span or tip offset | Tape | Keep boom pitch unchanged. With the boom secured out, measure straight from the same pivot to the same underside point. Alternatively measure the tip's horizontal distance from centreline. |
+| Preventer span | Tape | Measure straight from the boom underside at the preventer station to the tie-off or turning point. Exclude the winch return. |
+| Pin distance | Tape | Measure from the gooseneck pin centre to that same deck point. |
+| Preventer drop | Level and tape | Measure the vertical height difference from the preventer station to that same point. The model chooses the position that resists inward swing. Check it in all three views. If uncertain, switch to the deck survey. |
+| Vertical gap | Tape and level | With the rig secured and unloaded, measure vertically from the car pivot to the boom underside at the mainsheet station. If starting at the track top, also measure up to the pivot pin centre. The calculator subtracts that rise once. Transfer heights with a level if the points cannot line up. |
+| Usable traveller width and car position | Tape | Measure between pivot positions at both stops, or each reach from centreline. Measure a custom position from the port stop. |
+| Fixed block, port and starboard lower blocks, bridle, track and car | Tape and level | If two positions fit, check the boom side of the pin-to-block line. Measure fore-and-aft from the mast front, across from centreline, elevation from A and local block height as prompted. |
 | Survey type, pin setback, forward reference | Tape | A is the mast front at deck level. B is the gooseneck pin centre. C is the chosen forward centreline mark. Pin setback includes mast depth and bracket. |
 | A–B, A–C and B–C, pin height, forward offset and elevation, reference paths | Tape and level | Use straight distances. If obstructed, select the blocked path and supply the indicated level or horizontal offset. |
 | LOA, beam, mast front to stern | Plans or tape | Use the boat dimensions. The stern distance locates the hull outline. |
 | Tip height method, deck height, tip height and tip rise or drop | Tape and transferred level | Use local heights relative to A. Over water compare the boom underside at the tip and pin. |
-| Boom length, clew and attachment positions | Tape | Start directly below the pin centre. Measure along the underside to the tip, clew projection, mainsheet and preventer separately. |
 | Full area, reef clews, reef tack heights and supplied reef areas | Sail plan, invoice or tape | Use mainsail area alone. Heights are cumulative from the unreefed tack. Use supplied areas when available. |
-| Boom tip offset or straight sheet span, choice of position | Tape and top view | Use either distance. If two positions fit, choose where the boom lies relative to the lower block as seen from the pin. |
-| Fixed block, port and starboard lower blocks, bridle, track and car | Tape and level | Measure fore-and-aft from the mast front, across from centreline, elevation from A and local block height as prompted. |
-| Usable traveller width and car position | Tape | Measure between pivot positions at both stops, or each reach from centreline. Measure a custom position from the port stop. |
-| Vertical gap | Tape and level | With the rig secured and unloaded, measure vertically from the car pivot to the boom underside at the mainsheet station. If starting at the track top, also measure up to the pivot pin centre. The calculator subtracts that rise once. Transfer heights with a level if the points cannot line up. |
-| Prevented span or tip offset | Tape | Keep boom pitch unchanged. With the boom secured out, measure straight from the same pivot to the same underside point. Alternatively measure the tip's horizontal distance from centreline. |
 | Shroud upper height, aft and sideways offsets | Rig drawing | Use the upper end of the straight section passing the boom. Do not substitute mast height when a spreader changes the line. |
 | Maximum operating offset | Existing clearance record | Zero leaves the practical clearance unchecked. Do not bring the sail into contact to find this number. |
 | Mast and forward mark elevations, local deck, second-mark spacing | Tape and level | A plumb pair of marks must be vertically aligned even if the mast is raked. |

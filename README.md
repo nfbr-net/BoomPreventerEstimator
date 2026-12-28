@@ -14,13 +14,21 @@ The model excludes heel, wave impacts, component failure and further impacts aft
 
 ## Measuring a boat
 
-1. **Ask questions.** Select hull, boom side, attachment, termination, car position, boom location method, reef, snubber and load scenario.
-2. **Make key measurements.** Use the deck at the mast front as zero elevation and measure the horizontal distance aft from the front face of the mast to the gooseneck pin centre. Deck positions and the traveller use the mast front. The boom pivots at the pin. The example pin setback of 0.35 m must be replaced with the actual value. Older JSON files import with zero setback to retain their original geometry.
-   - Measure along the boom underside from directly below the gooseneck pin. Ignore bail, strap and pin offsets. The example uses a 6 m boom, clew at 5.5 m, mainsheet at 4.5 m and preventer at 4 m. The clew station is a visual check. Enter the sail force arm independently.
-   - Use tip offset or a single straight span from the boom underside to the lower block. Check which side of the pin-to-car ray the boom occupies.
-   - Use the three-distance survey below for deck fittings. If a cabin blocks the tape, choose a fallback for that fitting.
-   - Recheck reference distances when changing hull type. Confirm the selected centreline mark and remeasure the baseline if it changes. Check the line and snubber data against supplier figures.
+1. **Ask questions.** Choose the primary deck fitting and whether the line returns to a winch. Add only the other fittings you intend to compare. A shroud clearance check can require a chainplate position even when the preventer goes elsewhere.
+2. **Make key measurements.** Secure the boom with both lines unloaded. Use one boom position and pitch for all spans.
+   - Start directly below the gooseneck pin and measure along the boom underside to the tip, full clew, mainsheet and preventer. Ignore bail and strap offsets.
+   - Measure straight from the lower mainsheet pivot to the boom underside at the mainsheet station. A horizontal tip offset is an alternative.
+   - For each selected route measure from the deck tie-off or turning point to the underside at the preventer station, then to the gooseneck pin centre. Transfer the vertical drop from that station to the fitting with a level. Exclude the winch leg.
+   - Measure the vertical mainsheet gap and locate the lower attachment. Enter mast and hull references, tip rise and any winch position. Use offsets or the deck survey for blocked paths. Finish with sail, reef, line and rating data.
 3. **Calculate / Display.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
+
+## Locating a fitting from the boom
+
+The boom underside at the pin station is modelled at the pin height. Let R be horizontal reach to the preventer station, h its rise from the pin, D the vertical drop to the fitting, B the pin tape and S the station tape. The squared horizontal radii are B² − (h − D)² and S² − D². Their difference plus R², divided by 2R, gives the fitting coordinate along the horizontal boom direction. Subtract its square from the first squared radius and take the square root for the perpendicular distance. Rotate into boat coordinates using the boom bearing found from the mainsheet or tip offset.
+
+Two reflected positions normally fit. The model assumes the lead resisting inward swing. Confirm the plotted side and fore-and-aft position. Use an independent deck survey if the lead is uncertain or almost aligned. A change of boom position requires fresh spans. A deck survey keeps the fitting fixed across different boom positions.
+
+Older setups keep their original survey and stored measurements. Select any extra routes again to include them in comparisons. New examples use the forward cleat alone with the shroud check off. Enable that check when rig measurements are available.
 
 ## Model
 
@@ -112,7 +120,7 @@ The height check separately varies pitch at the same arrest yaw and original rop
 
 ## Three-point rig and outboard limits
 
-The example catamaran has swept shrouds. Locate the boom-side chainplate independently of both cleats. The opposite fitting is mirrored for illustration. A common connection point for the shroud and preventer is assumed. A plotted attachment does not establish structural suitability.
+The optional three-point rig check assumes swept shrouds. Locate the boom-side chainplate independently of both cleats. The opposite fitting is mirrored for illustration. A common connection point for the shroud and preventer is assumed. A plotted attachment does not establish structural suitability.
 
 In step 2 enter the upper endpoint of the straight shroud segment spanning the boom height. This may be at a spreader. Red marks the calculated boom centreline contact position. Gold marks a separate maximum operating offset supplied by the user for sail shape, fittings and chafe. Check it for each reef. A zero operating limit disables that additional check and raises a warning. The example 5 m value is fictional. Neither line establishes safe clearance.
 

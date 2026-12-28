@@ -8,8 +8,9 @@ const elements = {};
 const document = {
   getElementById(id) {
     return (elements[id] ??= {
-      closest() {
-        return {};
+      id,
+      closest(selector) {
+        return selector === "label" ? (this.label ??= { firstChild: {} }) : {};
       },
       classList: { toggle() {} },
     });
@@ -32,6 +33,8 @@ const mockWindow = {
   },
 };
 const {
+  newSetup,
+  pick,
   heights,
   sheetLead,
   windPoint,
@@ -75,10 +78,10 @@ const {
   "document",
   "window",
   source +
-    ";return {heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {newSetup,pick,heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
-const base = solve(defaults);
+const base = solve({ ...defaults, compare0: 1, compare1: 1 });
 near(solve({ ...defaults, mode: 1, span: base.sheet }).angle, base.angle);
 near(solve({ ...defaults, side: 1, car: 0 }).sheet, base.sheet);
 near(solve({ ...defaults, custom: 5.4, car: 3 }).sheet, base.sheet);
@@ -295,7 +298,13 @@ console.log(
 );
 assert.ok(base.points[0][0] > 0);
 assert.ok(base.points[0][1] < base.points[1][1]);
-const aligned = solve({ ...defaults, tape0: 0, y0: base.points[1][1] });
+const aligned = solve({
+  ...defaults,
+  compare0: 1,
+  compare1: 1,
+  tape0: 0,
+  y0: base.points[1][1],
+});
 near(aligned.points[0][1], aligned.points[1][1]);
 near(aligned.rows[1].T, base.rows[1].T);
 assert.notEqual(aligned.rows[0].T, base.rows[0].T);
@@ -366,6 +375,7 @@ console.log(
 
 const origin = {
   ...defaults,
+  compare1: 1,
   refDeck: 0.3,
   refZ: 0.07,
   deck2: -0.5,
@@ -907,5 +917,211 @@ console.log(
   near(read().span, d.span);
   console.log(
     "Traveller stops, vertical and prevented spans, lead components, pivot references and units passed.",
+  );
+}
+
+{
+  const change = (id, value) => {
+    const target = elements[id];
+    target.value = String(value);
+    elements.form.oninput({ target });
+  };
+  const label = (id) => elements[id].closest("label");
+  const wording = (id, pattern) =>
+    assert.match(label(id).firstChild.nodeValue, pattern, id);
+  const shown = (...ids) =>
+    ids.forEach((id) =>
+      assert.ok(!label(id).hidden, id + " should be visible"),
+    );
+  const hidden = (...ids) =>
+    ids.forEach((id) => assert.ok(label(id).hidden, id + " should be hidden"));
+  apply(example());
+  go(2);
+  wording("span", /Car pivot/);
+  wording("verticalGap", /Track top/);
+  change("trackHeightMode", 2);
+  wording("verticalGap", /Pivot to boom/);
+  wording("pivotRise", /diagram only/);
+  change("trackHeightMode", 0);
+  change("mount", 1);
+  wording("tz", /above roof/);
+  wording("carDeck", /Roof vs mast deck/);
+  change("trackWidthMode", 0);
+  shown("port", "star");
+  hidden("trackWidth");
+  change("car", 3);
+  shown("custom");
+  change("sheetType", 1);
+  change("leg", 0);
+  wording("span", /Port block/);
+  hidden("trackWidth", "car", "custom", "pivotRise", "fixedY");
+  change("leg", 1);
+  wording("span", /Starboard block/);
+  change("sheetType", 2);
+  wording("span", /Fixed block/);
+  change("sheetType", 3);
+  wording("span", /Bridle apex/);
+  wording("tx", /Bridle apex/);
+  wording("tz", /Bridle apex/);
+  change("mode", 0);
+  hidden("span", "leg");
+  shown("offset");
+  apply(example());
+  change("refType", 1);
+  wording("cal", /bow mark/);
+  wording("baseline", /bow mark/);
+  wording("f2", /Bow mark/);
+  change("obstacle2", 4);
+  for (const id of ["m2", "b2", "f2"]) wording(id, /raised target/);
+  change("obstacle2", 2);
+  hidden("b2", "lift2");
+  shown("level2", "m2", "f2");
+  wording("f2", /to fitting/);
+  change("obstacle2", 5);
+  hidden("m2", "b2", "f2");
+  shown("x2", "y2");
+  change("level2", 0.712);
+  assert.match(elements.location2.textContent, /0\.71 m/);
+  change("side", 1);
+  wording("across2", /port/);
+  apply({ ...defaults, rig: 1, side: 1 });
+  wording("y2", /\+ port/);
+  hidden("separation");
+  change("hm2", 1);
+  shown("separation", "upper2");
+  hidden("deck2", "z2");
+  change("returning", 0);
+  hidden("blockWLL", "winchWLL");
+  wording("point", /tied off/);
+  change("snub", 1);
+  wording("snubWLL", /Device/);
+  shown("travel");
+  hidden("snubLen");
+  change("snub", 2);
+  wording("snubWLL", /Nylon/);
+  hidden("travel");
+  shown("snubLen");
+  apply(example());
+  change("reefCount", 3);
+  change("reef", 2);
+  wording("wind", /Full main · apparent wind/);
+  wording("maxOut", /Reef 2/);
+  change("knownAreas", 1);
+  hidden("reefH1");
+  shown("area1");
+  assert.doesNotMatch(elements.reefGuide.textContent, /tack rise/);
+  change("reefCount", 0);
+  hidden("reefWind1", "area1");
+  wording("wind", /Apparent wind speed/);
+  useGybe(9);
+  hidden("wind", "slatTime", "horizonRise");
+  shown("rollRise", "rollPeriod");
+  change("rollMethod", 1);
+  hidden("rollRise");
+  shown("horizonRise");
+  useGybe(8);
+  hidden("rollRise", "horizonRise", "wind");
+  shown("slatTime", "slatDistance");
+  useGybe(6);
+  shown("wind");
+  hidden("slatTime", "rollPeriod");
+  change("massMode", 0);
+  hidden("spar", "build");
+  shown("rootMass");
+  change("massMode", 1);
+  change("spar", 2);
+  wording("density", /Required wood/);
+  change("cloth", 2);
+  wording("gsm", /Required cloth/);
+  console.log(
+    "Context labels, field visibility, fitting elevation and mode transitions passed.",
+  );
+}
+
+{
+  const single = newSetup(),
+    all = { ...single, compare0: 1, compare1: 1, compare3: 1 };
+  const g = solve(single);
+  assert.deepEqual(g.rows.map(Boolean), [false, false, true, false]);
+  assert.deepEqual(g.points.map(Boolean), [false, false, true, false, true]);
+  for (const side of [0, 1]) {
+    const measured = { ...all, side, car: side ? 0 : 2 };
+    const rig = solve(measured),
+      deck = solve({
+        ...measured,
+        direct0: 0,
+        direct1: 0,
+        direct2: 0,
+        direct3: 0,
+      });
+    for (let i = 0; i < 4; i++) {
+      rig.points[i].forEach((v, j) =>
+        assert.ok(
+          Math.abs(v - deck.points[i][j]) < 0.0001,
+          v + " vs " + deck.points[i][j],
+        ),
+      );
+      assert.ok(Math.abs(rig.rows[i].T - deck.rows[i].T) < 0.001);
+    }
+  }
+  const invalid = { ...single, legSpan1: 0.1, m1: 100, drop1: 4 };
+  near(result(invalid).T, result(single).T);
+  assert.throws(() => solve({ ...invalid, compare1: 1 }), /Centre cleat/);
+  assert.throws(() => solve({ ...single, legSpan2: 1 }), /straight distances/);
+  const stopped = { ...single, returning: 0 };
+  apply(stopped);
+  go(2);
+  assert.ok(elements.fitting4.hidden);
+  assert.ok(
+    !elements.directGroup2.hidden &&
+      elements.directGroup0.hidden &&
+      elements.fitting0.hidden,
+  );
+  assert.match(elements.directLocation2.textContent, /forward/);
+  assert.doesNotMatch(elements.views.innerHTML, /NaN|undefined|Infinity/);
+  apply({ ...single, rig: 0 });
+  assert.equal(elements.fitting0.hidden, false);
+  assert.match(elements.fittingTitle0.textContent, /shroud check only/);
+  apply({ ...single, compare1: 1 });
+  pick(1);
+  const p = decode(encode(read(), 3))[1];
+  assert.equal(p.point, 1);
+  assert.deepEqual(solve(p).rows.map(Boolean), [false, true, true, false]);
+  go(3);
+  assert.doesNotMatch(elements.results.innerHTML, /NaN|undefined|Infinity/);
+  console.log(
+    "Direct boom tapes, resisting lead, optional fittings, shroud-only survey and saved comparisons passed.",
+  );
+}
+{
+  const previous = { ...example(), point: 1 };
+  for (const k of Object.keys(previous))
+    if (/^(compare|direct|legSpan|pinSpan|drop)\d$/.test(k)) delete previous[k];
+  const restored = decode(encode(previous, 2))[1];
+  assert.deepEqual(solve(restored).rows.map(Boolean), [
+    false,
+    true,
+    false,
+    false,
+  ]);
+  near(solve(restored).rows[1].T, solve({ ...example(), point: 1 }).rows[1].T);
+  apply({ ...newSetup(), compare1: 1 });
+  elements.legSpan1.value = "";
+  elements.compare1.checked = false;
+  elements.form.oninput({ target: elements.compare1 });
+  near(result(read()).T, result(newSetup()).T);
+  const raw = { ...newSetup(), compare1: 1, direct1: 0, returning: 0 };
+  const mixed = solve(raw);
+  near(mixed.rows[2].T, solve({ ...raw, compare1: 0 }).rows[2].T);
+  assert.equal(mixed.points[4], null);
+  assert.equal(mixed.rows[0], null);
+  assert.equal(mixed.rows[3], null);
+  apply(raw);
+  elements.us.value = "1";
+  changeUnits();
+  near(solve(read()).rows[1].T, mixed.rows[1].T);
+  near(solve(read()).rows[2].T, mixed.rows[2].T);
+  console.log(
+    "Legacy surveys, deselected incomplete input, mixed methods and US route comparisons passed.",
   );
 }
