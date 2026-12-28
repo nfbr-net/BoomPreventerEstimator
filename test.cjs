@@ -1073,7 +1073,7 @@ console.log(
   }
   const invalid = { ...single, legSpan1: 0.1, m1: 100, drop1: 4 };
   near(result(invalid).T, result(single).T);
-  assert.throws(() => solve({ ...invalid, compare1: 1 }), /Centre cleat/);
+  assert.throws(() => solve({ ...invalid, compare1: 1 }), /Midships cleat/);
   assert.throws(() => solve({ ...single, legSpan2: 1 }), /straight distances/);
   const stopped = { ...single, returning: 0 };
   apply(stopped);
@@ -1394,7 +1394,7 @@ console.log(
 }
 
 {
-  const d = lagoonSetup(),
+  const d = { ...lagoonSetup(), returning: 0, deckTie: 1 },
     ref = ropeData(d).avg;
   const at = (patch) =>
     componentChecks({ ...d, ...patch }, { lineLoad: 0 })[1].limit;
@@ -1490,3 +1490,38 @@ console.log(
     v.wind,
   );
 }
+
+{
+  const d = lagoonSetup();
+  assert.equal(d.point, 1);
+  assert.equal(d.returning, 1);
+  assert.equal(d.deckTie, 0);
+  const g = solve(d),
+    r = g.rows[1];
+  assert(g.rows[2] && g.points[4]);
+  assert(r.peakDeck > r.lineLoad && r.peakDeck <= 2 * r.lineLoad);
+  apply(d);
+  go(3);
+  fillWind(currentWind(), true);
+  assert.match(elements.loadPair.innerHTML, /Midships cleat load/);
+  assert(elements.loadPair.innerHTML.includes(amount(r.peakDeck, "kN", 1)));
+  assert(elements.loadPair.innerHTML.includes(amount(r.lineLoad, "kN", 1)));
+  assert.match(elements.windPlots.innerHTML, /Midships cleat load/);
+  assert.match(elements.gybe.innerHTML, /Cleat /);
+  apply({ ...d, deckWLL1: r.peakDeck * 0.99, us: 1 });
+  assert.match(elements.loadPair.innerHTML, /Cleat limit reached/);
+  assert.match(elements.loadPair.innerHTML, /lb/);
+  apply({ ...d, point: 2, returning: 0, compare2: 0 });
+  assert.match(elements.loadPair.innerHTML, /Forward cleat load/);
+  assert.doesNotMatch(elements.loadPair.innerHTML, /winch|Midships/);
+  console.log(
+    "Midships winch return, line and cleat peaks, limits and direct tie-off passed.",
+  );
+}
+
+mockWindow.location.hash = "#midships";
+restore();
+assert.equal(read().point, 1);
+assert.equal(read().returning, 1);
+assert.match(elements.loadPair.innerHTML, /Midships cleat load/);
+assert.equal(read().waveMode, 0);

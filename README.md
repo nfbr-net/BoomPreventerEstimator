@@ -49,7 +49,7 @@ The boom underside at the gooseneck station is modelled at the gooseneck pivot h
 
 Two reflected positions normally fit. The model assumes the lead resisting inward swing. Confirm the plotted side and fore-and-aft position. Use an independent deck survey if the lead is uncertain or almost aligned. A change of boom position requires fresh spans. A deck survey keeps the fitting fixed across different boom positions.
 
-Older setups keep their original survey and stored measurements. Select any extra routes again to include them in comparisons. The Lagoon example compares the forward and centre cleats with the shroud check off. Enable that check when rig measurements are available.
+Older setups keep their original survey and stored measurements. Select any extra routes again to include them in comparisons. The Lagoon example compares the forward and midships cleats with the shroud check off. Enable that check when rig measurements are available.
 
 ## Model
 
@@ -187,7 +187,7 @@ After committing and running the tests, run `node build.cjs` to emit the committ
 
 ## Eyes, knots and age
 
-New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with an example new 12 mm polyester preventer and two bowlines. Check the actual line and both ends. Existing saved setups keep their settings.
+New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
 
 Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
 
@@ -196,3 +196,7 @@ The **25% warning** appears when estimated line tension reaches one quarter of t
 A spliced reference already includes the eye. The weaker end governs. The lower estimate appears in checks and under **Show breaking forces**. It cannot establish a working limit. Stop using suspect rope and seek qualified advice. Enter verified working limits last. Changing the rope strength assumptions clears the rope working limit.
 
 [View published ranges, sources, assumptions and the worked example](ROPE-STRENGTH.md).
+
+## Midships cleat and cockpit winch
+
+The [Lagoon 450F example](https://nfbr.net/boom-preventer/#midships) uses the midships cleat as the turning point. The forward cleat remains available for comparison. The displayed cleat load combines the pulls towards the boom and the winch, assuming equal tension in both sections. The 25% warning applies to line tension. Enter the cleat and block working limits separately. Remaining assembly strength is unknown without matching data for the winch return. Verify the suitability of the cleat and supporting structure with a qualified marine rigger.

@@ -6,7 +6,7 @@
 
 Open **Rope strength and working limits** in step 2. Select **Estimate from connections and condition**. Choose the actual connection at the boom and at the loaded deck end. Check for other joins and select the rope's condition. Use **Used or history unknown** when the exposure example does not fit.
 
-The [Lagoon 450F default](https://nfbr.net/boom-preventer/#lagoon450f) assumes new 12 mm polyester double braid, a bowline at each end and no other loaded knots. These editable assumptions require independent verification aboard.
+The [Lagoon 450F default](https://nfbr.net/boom-preventer/#lagoon450f) assumes new 12 mm polyester double braid, a bowline at the boom and a return via the midships cleat to a cockpit winch. These editable assumptions require independent verification aboard.
 
 ## Where the numbers come from
 

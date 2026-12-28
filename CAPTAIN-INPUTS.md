@@ -130,7 +130,7 @@ The specialist force, speed and energy settings are assumptions unless you have 
 
 ## Eyes, knots and age
 
-New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with an example new 12 mm polyester preventer and two bowlines. Check the actual line and both ends. Existing saved setups keep their settings.
+New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
 
 Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
 

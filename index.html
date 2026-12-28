@@ -660,9 +660,9 @@ SOFTWARE.
     }
     .cards {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin: 17px 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 0 6px;
     }
     .card {
       padding: 17px 19px;
@@ -677,6 +677,31 @@ SOFTWARE.
     .card:first-child p {
       color: #c3d7e5;
     }
+    .cards .card:nth-child(2) {
+      background: #006762;
+      color: white;
+      border-color: #006762;
+    }
+    .cards .card:nth-child(2) p {
+      color: #e5f8f7;
+    }
+    .cards .card b,
+    .cards .card .quarterBadge {
+      display: block;
+      background: #ffebcf;
+      color: #773100;
+      padding: 3px 5px;
+      margin: 4px 0;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .loadBasis {
+      font-size: 13px;
+      margin: 0 0 14px;
+    }
+    #loadPair {
+      break-inside: avoid;
+    }
     .card strong {
       display: block;
       font-size: 30px;
@@ -686,12 +711,6 @@ SOFTWARE.
     .card strong small {
       font-size: 16px;
       color: inherit;
-    }
-    .card:nth-child(2) strong {
-      color: var(--sea);
-    }
-    .card:nth-child(3) strong {
-      color: #ba5219;
     }
     table {
       width: 100%;
@@ -829,7 +848,7 @@ SOFTWARE.
         left: 7px;
       }
       .cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         overflow-wrap: anywhere;
       }
     }
@@ -1580,6 +1599,7 @@ SOFTWARE.
       </div>
     </aside>
     <section>
+      <div id="loadPair"></div>
       <article>
         <p id="sourceReport"></p>
         <button class="phone" id="backField" onclick="scrollGroup()" hidden>
@@ -2064,7 +2084,7 @@ SOFTWARE.
   </dialog>
   <script>
     const by = (id) => document.getElementById(id),
-      names = ["Chainplate", "Centre cleat", "Forward cleat", "Other"],
+      names = ["Chainplate", "Midships cleat", "Forward cleat", "Other"],
       refs = ["Full main", "Reef 1", "Reef 2", "Reef 3"],
       defaults = { boat: 0, us: 0 },
       options = { us: ["Metric", "US"] },
@@ -2521,6 +2541,57 @@ SOFTWARE.
       return reachedQuarter(d, load)
         ? '<strong class="quarterBadge">25% warning</strong>'
         : "";
+    }
+    function fittingLabel(d) {
+      return d.point === 1 || d.point === 2 ? "Cleat" : "Fitting";
+    }
+    function pairedLoads(d, line, deck) {
+      const value = (n) => amount(n, "kN", 1).replace(" ", "&nbsp;");
+      return (
+        "Line " +
+        value(line) +
+        (d.returning
+          ? "<br>" + fittingLabel(d) + " " + value(deck)
+          : "")
+      );
+    }
+    function loadPair(d, r, roll) {
+      if (
+        !Number.isFinite(r.lineLoad) ||
+        !Number.isFinite(r.peakDeck) ||
+        r.reason ||
+        (roll && !r.roll?.high)
+      )
+        return "";
+      const badge = (v, limit, label) =>
+        limit > 0 && v >= limit ? "<b>" + label + " limit reached</b>" : "";
+      const deckName = d.point === 3 ? "Deck fitting" : names[d.point];
+      return (
+        '<div class="cards"><div class="card">Line tension<strong>' +
+        amount(r.lineLoad, "kN", 1) +
+        "</strong><p>" +
+        (d.returning ? "Preventer and winch line" : "Preventer") +
+        "</p>" +
+        quarterBadge(d, r.lineLoad) +
+        badge(r.lineLoad, d.lineWLL, "Line") +
+        '</div><div class="card">' +
+        deckName +
+        " load<strong>" +
+        amount(r.peakDeck, "kN", 1) +
+        "</strong><p>" +
+        (d.returning ? "Combined pull at the block" : "Line tied off here") +
+        "</p>" +
+        badge(r.peakDeck, d["deckWLL" + d.point], fittingLabel(d)) +
+        (d.returning ? badge(r.peakDeck, d.blockWLL, "Block") : "") +
+        '</div></div><p class="loadBasis">' +
+        (roll
+          ? "Peak loads over one roll"
+          : d.shock
+            ? "Peak loads during the first catch"
+            : "Highest loads at initial hold or stretched equilibrium, including intermediate fitting loads") +
+        (d.returning ? " · Return to cockpit winch" : "") +
+        "</p>"
+      );
     }
     function linePanel(d, load) {
       const [wll, remaining, original, warning] = lineReferences(d);
@@ -4233,8 +4304,10 @@ SOFTWARE.
         d.waveMode = 1;
         n = 3;
       }
+      const midshipsLink = window.location?.hash === "#midships";
+      if (midshipsLink) n = 3;
       const referenceLink =
-        broachLink || window.location?.hash === "#lagoon450f";
+        midshipsLink || broachLink || window.location?.hash === "#lagoon450f";
       shared = referenceLink || !!window.location?.hash.startsWith("#setup=");
       try {
         const hash = shared
@@ -5469,7 +5542,8 @@ SOFTWARE.
                     return (
                       "<td>" +
                       (p
-                        ? amount(p.line, "kN", 1) + quarterBadge(raw, p.line)
+                        ? pairedLoads(raw, p.line, p.deck) +
+                          quarterBadge(raw, p.line)
                         : "Unresolved") +
                       "</td>"
                     );
@@ -5486,7 +5560,7 @@ SOFTWARE.
       const load = (i, w) => {
         const p = windPoint(raw, i, w);
         return p
-          ? amount(p.line, "kN") + quarterBadge(raw, p.line)
+          ? pairedLoads(raw, p.line, p.deck) + quarterBadge(raw, p.line)
           : "Unresolved";
       };
       const rows = refs
@@ -5503,7 +5577,7 @@ SOFTWARE.
         )
         .join("");
       return (
-        '<div class="slowResult"><h3>Sudden slowdown · preventer tension</h3><p>Running directly downwind at ' +
+        '<div class="slowResult"><h3>Sudden slowdown · estimated loads</h3><p>Running directly downwind at ' +
         fmt(raw.tws, 1) +
         " kn true. Boat speed drops from " +
         fmt(raw.beforeKn, 1) +
@@ -5541,7 +5615,15 @@ SOFTWARE.
         .filter((v) => v.limit > 0 && (breaking || !v.breaking))
         .map((v, i) => ({ ...v, letter: String.fromCharCode(65 + i) }));
     }
-    function windPlot(data, kind, limits, end, cursor, width) {
+    function windPlot(
+      data,
+      kind,
+      limits,
+      end,
+      cursor,
+      width,
+      deckTitle = "Block and deck load",
+    ) {
       const W = max(286, width),
         left = 48,
         right = W - 106,
@@ -5573,9 +5655,7 @@ SOFTWARE.
         " " +
         (bottom + 45) +
         '" role="img" aria-label="' +
-        (kind === "line"
-          ? "Preventer tension"
-          : "Turning block and deck attachment load") +
+        (kind === "line" ? "Preventer tension" : deckTitle) +
         " in " +
         symbol("kN") +
         ' against apparent wind in knots" data-left="' +
@@ -5627,7 +5707,7 @@ SOFTWARE.
         label(
           5,
           15,
-          (kind === "line" ? "Preventer tension" : "Block and deck load") +
+          (kind === "line" ? "Preventer tension" : deckTitle) +
             " (" +
             symbol("kN") +
             ")",
@@ -5957,7 +6037,7 @@ SOFTWARE.
           .join("");
         by("windValues").innerHTML =
           "<table><thead><tr><th>Sail</th><th>Line</th>" +
-          (deck ? "<th>Deck</th>" : "") +
+          (deck ? "<th>" + fittingLabel(raw) + "</th>" : "") +
           "<th>Reached</th></tr></thead><tbody>" +
           rows +
           "</tbody></table>";
@@ -5969,11 +6049,20 @@ SOFTWARE.
               "<h3>" +
               (kind === "line"
                 ? "Preventer tension"
-                : "Turning block and deck attachment") +
+                : (raw.point === 3 ? "Deck fitting" : names[raw.point]) +
+                  " load at turning block") +
               " (" +
               symbol("kN") +
               ")</h3>" +
-              windPlot(data, kind, limits, end, k, width),
+              windPlot(
+                data,
+                kind,
+                limits,
+                end,
+                k,
+                width,
+                (raw.point === 3 ? "Deck fitting" : names[raw.point]) + " load",
+              ),
           )
           .join("");
       };
@@ -6067,6 +6156,14 @@ SOFTWARE.
             "<td>" +
             (Number.isFinite(force)
               ? amount(force, "kN", roll ? 3 : 2) +
+                (raw.returning &&
+                Number.isFinite(result?.peakDeck) &&
+                (!roll || raw.preload)
+                  ? "<br>" +
+                    fittingLabel(raw) +
+                    " " +
+                    amount(roll ? result.peakDeck : result.fitting, "kN", 1)
+                  : "") +
                 quarterBadge(raw, result?.lineLoad)
               : "Unresolved") +
             "</td>" +
@@ -6113,8 +6210,8 @@ SOFTWARE.
             ? "Peak tension"
             : "Acting alone"
           : raw.shock
-            ? "First catch"
-            : "Initial hold") +
+            ? "Line at first catch"
+            : "Line at initial hold") +
         "</th>" +
         (windDriven ? '<th class="match">Same load at</th>' : "") +
         "</tr></thead><tbody>" +
@@ -7573,7 +7670,7 @@ SOFTWARE.
             load =
               (input.waveInfo ? fmt(input.wind, 1) + " kn AWS<br>" : "") +
               (Number.isFinite(r?.T)
-                ? amount(r.T, "kN") +
+                ? pairedLoads(raw, r.lineLoad, r.peakDeck) +
                   (reachedQuarter(raw, r.lineLoad) ? " · 25% warning" : "")
                 : "Unresolved");
           } catch {
@@ -7584,7 +7681,7 @@ SOFTWARE.
             active +
             "\" onclick=\"writeValue('direction'," +
             (i + 5) +
-            ');update()" style="flex:1;min-width:82px;white-space:normal;' +
+            ');update()" style="flex:1;min-width:82px;padding-inline:4px;white-space:normal;' +
             (active ? "background:#006865;color:white" : "") +
             '">+' +
             delta +
@@ -7688,6 +7785,7 @@ SOFTWARE.
       }
     }
     function renderSetup() {
+      by("loadPair").innerHTML = "";
       rigFrame = null;
       let d = read();
       updateSources(d);
@@ -8277,7 +8375,7 @@ SOFTWARE.
               : "fitting";
         const name = [
           "Chainplate",
-          "Centre cleat",
+          "Midships cleat",
           "Forward cleat",
           "Other fitting",
           "Cockpit winch",
@@ -8452,7 +8550,7 @@ SOFTWARE.
           amount(abs(chain[1]), "m") +
           " from centreline." +
           (centre
-            ? " Centre cleat comparison · " +
+            ? " Midships cleat comparison · " +
               compareAcross(chain[1], centre[1]) +
               "."
             : "") +
@@ -8531,6 +8629,7 @@ SOFTWARE.
       let r = g.rows[d.point],
         msg = [];
       if (r.reason) msg.push(r.reason);
+      if (stage === 3) by("loadPair").innerHTML = loadPair(d, r, roll);
       if (direct(d, d.point))
         msg.push(
           "Check the deck fitting in the top view. If it is on the wrong side of the boom, go back to step 2 and choose “Measure from deck marks”.",
@@ -8676,38 +8775,25 @@ SOFTWARE.
           "No stretched balance found before centreline, loss of leverage or the travel limit. The initial load alone is incomplete.",
         );
       by("message").innerHTML = msg.map(warn).join("");
-      const card = (name, n, u, desc) =>
-        '<div class="card">' +
-        name +
-        "<strong>" +
-        (us && u === "mm" ? tapeText(n, u) : displayNumber(n, u)) +
-        " <small>" +
-        symbol(u) +
-        "</small></strong><p>" +
-        desc +
-        "</p></div>";
       by("results").innerHTML =
         linePanel(d, r.lineLoad) +
-        '<p class="report-note"><b>Preventer failure can cause serious injury or death.</b> Do not size hardware from this report. For comparison only. Do not rely on these estimates for engineering, equipment selection, installation, operation or safe wind limits.</p><div class="cards">' +
-        card(
-          d.shock ? "Tension at first stop" : "Initial line tension",
-          r.T,
-          "kN",
-          d.returning ? "Also winch line pull" : "At the boom underside",
-        ) +
-        card(
-          "Deck fitting load",
-          r.fitting,
-          "kN",
-          d.returning ? "Combined pull on block" : "Tied off at fitting",
-        ) +
-        card(
-          "Total stretch",
-          r.stretch * 1000,
-          "mm",
-          d.snub ? "Line and snubber" : "Loaded line",
-        ) +
-        '</div><article><div class="row pad"><h2>Attachment comparison</h2><small>' +
+        '<p class="report-note"><b>Preventer failure can cause serious injury or death.</b> Do not size hardware from this report. For comparison only. Do not rely on these estimates for engineering, equipment selection, installation, operation or safe wind limits.</p>' +
+        (Number.isFinite(r.T)
+          ? '<p class="pad">' +
+            (d.shock ? "At first stop" : "At initial hold") +
+            " · Line tension " +
+            amount(r.T, "kN", 1) +
+            " · " +
+            fittingLabel(d) +
+            " load " +
+            amount(r.fitting, "kN", 1) +
+            " · Total stretch " +
+            (us
+              ? tapeText(r.stretch * 1000, "mm")
+              : amount(r.stretch * 1000, "mm", 1)) +
+            "</p>"
+          : "") +
+        '<article><div class="row pad"><h2>Attachment comparison</h2><small>' +
         (slat
           ? "Slatting"
           : d.drive
@@ -9098,7 +9184,7 @@ SOFTWARE.
         // Illustrative preventer, not factory Lagoon equipment.
         strengthMode: 2,
         boomTie: 1,
-        deckTie: 1,
+        deckTie: 0,
         extraTie: 1,
         sunHistory: 1,
         mount: 1,
@@ -9114,9 +9200,9 @@ SOFTWARE.
         refZ: 0.1,
         baseline: Math.hypot(4.698, 0.9),
         tz: 0.2,
-        compare1: 1,
-        returning: 0,
-        point: 2,
+        compare2: 1,
+        returning: 1,
+        point: 1,
       };
       d.tip = d.z + d.tipDiff - d.tipDeck;
       d.verticalGap = d.z + (d.tipDiff * d.block) / d.L - d.carDeck - 0.05;
@@ -9603,7 +9689,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.32 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.33 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
