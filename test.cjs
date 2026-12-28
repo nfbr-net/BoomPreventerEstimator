@@ -32,6 +32,7 @@ const mockWindow = {
   },
 };
 const {
+  changeUnits,
   restore,
   encode,
   decode,
@@ -48,7 +49,7 @@ const {
   "document",
   "window",
   source +
-    ";return {restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -61,6 +62,7 @@ assert.throws(() => solve({ ...defaults, mode: 1, span: 50 }));
 const known = {
   ...defaults,
   L: 4,
+  energyMode: 1,
   foot: 3.5,
   setback: 0,
   attach: 4,
@@ -159,3 +161,69 @@ assert.throws(() => decode("#setup=oops"));
 console.log(
   "Setback, independent stations, autosave and shared URL isolation passed.",
 );
+
+const moving = {
+  ...defaults,
+  massMode: 0,
+  shock: 1,
+  speed: 2,
+  chord: 0.3,
+  bag: 1,
+};
+const run = solve(moving);
+const k = run.kinetic;
+const radius = Math.sqrt(moving.L ** 2 - (moving.tip - moving.z) ** 2);
+near(
+  k.E,
+  0.5 * k.I * (2 / radius) ** 2 +
+    run.M * 1000 * 2 * Math.asin(0.3 / (2 * radius)),
+);
+assert.ok(run.M > base.M);
+assert.equal(solve({ ...moving, drive: 1 }).M, defaults.moment);
+assert.ok(k.I > solve({ ...moving, bag: 0 }).kinetic.I);
+assert.ok(solve({ ...moving, rootMass: 12, endMass: 18 }).kinetic.I > k.I);
+assert.ok(solve({ ...moving, area0: 60 }).kinetic.gsm > k.gsm);
+assert.equal(solve({ ...moving, reef: 1 }).kinetic.gsm, k.gsm);
+near(solve({ ...moving, reef: 1 }).kinetic.bundled, (12 * k.gsm) / 1000);
+assert.equal(solve({ ...moving, gsm: 375 }).kinetic.gsm, 375);
+const metal = solve({ ...moving, massMode: 1 }).kinetic;
+near(metal.sparMass, 4 + 2 * 2700 * (3200 + 2750 + 2300) * 1e-6);
+assert.ok(metal.I > solve({ ...moving, massMode: 1, spar: 1 }).kinetic.I);
+assert.throws(() => solve({ ...moving, chord: 10 }));
+assert.ok(run.rows[2].T > base.rows[2].T);
+apply(moving);
+elements.us.value = "1";
+changeUnits();
+assert.equal(read().us, 1);
+near(read().L, 6);
+assert.ok(Math.abs(elements.L.value - 6 / 0.3048) < 0.0005);
+assert.ok(elements.results.innerHTML.includes("lbf"));
+assert.ok(elements.results.innerHTML.includes("ft·lbf"));
+elements.L.value = "20";
+near(read().L, 6.096);
+elements.us.value = "0";
+changeUnits();
+near(read().L, 6.096);
+console.log(
+  "SI/US conversion, energy, reef mass, material, hardware and lazybag checks passed.",
+);
+
+near(run.bagMass, 4.116);
+near(run.bagArea, radius * 0.16);
+near(base.bagMass, 0);
+near(base.bagMoment, 0);
+assert.ok(solve({ ...moving, reef: 1 }).bagArea > run.bagArea);
+near(solve({ ...moving, reef: 1 }).bagMass, run.bagMass);
+console.log("Automatic lazybag checks passed.");
+
+const auto = { ...moving, massMode: 2 };
+for (let spar = 0; spar < 3; spar++) {
+  const masses = [0, 1, 2].map(
+    (build) => solve({ ...auto, spar, build }).kinetic.sparMass,
+  );
+  assert.ok(masses[0] < masses[1] && masses[1] < masses[2]);
+  near(result({ ...defaults, spar, build: 2 }).T, result(defaults).T);
+  near(solve({ ...moving, spar, build: 2 }).kinetic.I, k.I);
+}
+near(solve(auto).kinetic.sparMass, 39.28);
+console.log("Nine boom presets and measured mass precedence passed.");

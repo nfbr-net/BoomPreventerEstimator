@@ -615,6 +615,15 @@ SOFTWARE.
     </svg>
     <h1>Boom Preventer Estimator</h1>
     <nav>
+      <select
+        aria-label="Units"
+        style="width: auto; color: #16334a"
+        id="us"
+        onchange="changeUnits()"
+      >
+        <option value="0">Metric</option>
+        <option value="1">US customary</option>
+      </select>
       <button onclick="by('help').showModal()">ⓘ &nbsp; Method</button
       ><button onclick="share()">Copy setup link</button
       ><button onclick="save()">Save file</button
@@ -746,9 +755,55 @@ SOFTWARE.
       rotation θ in radians, the increase x in boom-to-fitting distance stores
       x²/(2C) = E + Mθ at arrest. The solver searches to centreline or loss of
       leverage, whichever comes first. It reports line and fitting forces at
-      arrest. Near-limit solutions can be missed. Enter E in joules, for example
-      ½ Iω² for a known rotational inertia and angular speed. Zero energy still
-      models a suddenly applied torque.
+      arrest. Near-limit solutions can be missed. Enter E in the displayed
+      energy units, for example ½ Iω² for a known rotational inertia and angular
+      speed. Zero energy still models a suddenly applied torque.
+    </p>
+    <p>
+      Motion uses three uniform boom sections with independent masses. Each
+      contributes m(a² + ab + b²)/3 for horizontal radii a to b. Additional
+      hardware is a point mass. The optional preset uses an illustrative 6 m ×
+      5.88 kg/m aluminium reference (<a
+        href="https://support.seldenmast.com/files/1397201406/595-068-E.pdf"
+        >Seldén B200 section</a
+      >). Bare mass scales with length squared, with equal thirds. Assumed
+      material factors are aluminium 1, carbon 0.65 and wood 1.25. Construction
+      factors are racing 0.8, cruising 1 and offshore 1.2. Only the reference
+      section weight is manufacturer data. These factors and length scaling are
+      unvalidated scenarios. They imply no strength rating. Use measured masses
+      or net material area × section length × density. Example densities of 2700
+      kg/m³ for aluminium and 1580 kg/m³ for carbon laminate are editable via
+      the density override. Include fittings in the actual masses or as
+      additional hardware, never both. Flying fabric and trim approximate a
+      triangular sheet with inertia m × horizontal clew reach² / 6. Reefed cloth
+      and the lazybag are assumed uniformly distributed over the boom. Exclude
+      cloth stowed in the mast. Bag windage acts at half the horizontal boom
+      reach. These illustrative estimates assume 1.05 m of fabric width at 320
+      g/m² plus 0.25 kg per metre of stiffeners and 0.6 kg of fittings. Extra
+      exposed height is assumed to be 0.16 m plus 0.05 m per reef over the
+      projected boom length, with effective coefficient 1. Actual bag shape,
+      fabric, coverage and sail overlap vary. Exclude bag weight from other
+      inputs.
+    </p>
+    <p>
+      Starting rotational energy is ½ I(v/R)² for horizontal tip speed v and
+      radius R. A straight tip displacement c adds driving work M × 2
+      asin(c/(2R)) before engagement. Constant moment continues through stretch.
+      Known engagement energy includes all pre-catch motion. A known moment
+      includes all windage. See
+      <a
+        href="https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
+        >OpenStax rotational mechanics</a
+      >.
+    </p>
+    <p>
+      Fabric estimates are illustrative, uncalibrated assumptions. The model
+      uses 350 g/m² for woven polyester and 320 for cruising laminate at 45 m²,
+      scaled by (full area / 45)^0.32 and limited to 150–520 g/m². Reefing
+      changes exposed area without changing fabric weight per area. A supplier
+      override takes priority. US units use decimal feet, pounds of mass,
+      pounds-force and actual square yards for cloth. Wind stays in knots.
+      Internal calculations use metric units.
     </p>
     <p>
       Ignores roll, waves, friction, damping, line mass, changing sail force,
@@ -777,8 +832,8 @@ SOFTWARE.
     const by = (id) => document.getElementById(id),
       names = ["Chainplate", "Centre cleat", "Forward cleat", "Other"],
       refs = ["Full main", "Reef 1", "Reef 2", "Reef 3"],
-      defaults = { boat: 0 },
-      options = {},
+      defaults = { boat: 0, us: 0 },
+      options = { us: ["Metric", "US"] },
       limits = {};
     let html = "",
       group = 0;
@@ -793,9 +848,54 @@ SOFTWARE.
         title +
         '</summary><div class="fields">';
     }
+    const units = {},
+      cache = {};
+    let us = 0;
+    const conversions = {
+      "mm²": ["in²", 1 / 25.4 ** 2],
+      "kg/m³": ["lb/ft³", 0.3048 ** 3 / 0.45359237],
+      m: ["ft", 1 / 0.3048],
+      mm: ["in", 1 / 25.4],
+      "m²": ["ft²", 1 / 0.3048 ** 2],
+      kg: ["lb", 1 / 0.45359237],
+      "kg/m": ["lb/ft", 0.3048 / 0.45359237],
+      "g/m²": ["oz/yd²", 0.9144 ** 2 / 28.349523125],
+      "m/s": ["ft/s", 1 / 0.3048],
+      kN: ["lbf", 1000 / 4.4482216152605],
+      "kN·m": ["ft·lbf", 1000 / 1.3558179483314],
+      J: ["ft·lbf", 1 / 1.3558179483314],
+    };
+    const factor = (u) => (us && conversions[u] ? conversions[u][1] : 1);
+    const symbol = (u) => (us && conversions[u] ? conversions[u][0] : u);
+    const amount = (x, u, n = 2) => fmt(x * factor(u), n) + " " + symbol(u);
+    function writeValue(k, v) {
+      if (k === "bag") {
+        by(k).checked = !!v;
+        return;
+      }
+      const el = by(k),
+        u = units[k],
+        f = factor(u);
+      if (u !== undefined) {
+        el.min = limits[k][0] * f;
+        el.max = limits[k][1] * f;
+        if (el.nextElementSibling)
+          el.nextElementSibling.textContent = symbol(u);
+        if (el.style) el.style.paddingRight = 12 + 7 * symbol(u).length + "px";
+      }
+      el.value = Number.isFinite(v) ? Number((v * f).toPrecision(5)) : "";
+      cache[k] = [el.value, v];
+    }
+    function changeUnits() {
+      const d = read();
+      us = d.us;
+      for (const k in units) writeValue(k, d[k]);
+      update();
+    }
     function field(k, title, v, unit = "m", min = 0, max = 1000) {
       defaults[k] = v;
       limits[k] = [min, max];
+      units[k] = unit;
       html +=
         "<label>" +
         title +
@@ -880,6 +980,32 @@ SOFTWARE.
     menu("shock", "Which load case?", [
       "Steady hold",
       "Sudden load + kinetic energy",
+    ]);
+    defaults.bag = 0;
+    options.bag = ["No", "Yes"];
+    html +=
+      '<label class="wide" style="display:block;font-size:14px"><input style="width:auto;appearance:auto;margin-right:8px" id="bag" type="checkbox">Estimate lazybag weight and windage</label>';
+    menu("energyMode", "Energy at line engagement", [
+      "Estimate from boom, sail and wind",
+      "Enter known energy",
+    ]);
+    menu("spar", "Boom material", ["Aluminium", "Carbon", "Wood"]);
+    menu("build", "Construction", ["Racing", "Cruising", "Offshore"], 1);
+    menu(
+      "massMode",
+      "Boom mass source",
+      [
+        "Measured masses by third",
+        "Material and net section areas",
+        "Estimate from material and construction",
+      ],
+      2,
+    );
+    html += '<p id="preset"></p>';
+    menu("cloth", "Mainsail material", [
+      "Woven polyester (Dacron)",
+      "Cruising laminate",
+      "Other / known fabric weight",
     ]);
     html += '</div><div id="panel2">';
     start("Set the reference points", true);
@@ -990,6 +1116,25 @@ SOFTWARE.
       "¹ Horizontal distance from the gooseneck pin along the boom direction to the assumed centre of effort. Recheck boom heights and position after reefing.",
     );
 
+    html +=
+      '<p id="massHelp"><b>Moving mass</b><br>Use section weights for the selected spar, including internal gear. Each section covers one third of the boom. Defaults are illustrative. Specify additional hardware separately.</p>';
+    field("net0", "Inner area", 3200, "mm²", 0, 1e6);
+    field("net1", "Middle area", 2750, "mm²", 0, 1e6);
+    field("net2", "Outer area", 2300, "mm²", 0, 1e6);
+    field("density", "Density override", 0, "kg/m³", 0, 30000);
+    field("rootMass", "Inner third", 18, "kg");
+    field("midMass", "Middle third", 15, "kg");
+    field("endMass", "Outer third", 12, "kg");
+    field("gear", "Extra hardware", 4, "kg");
+    field("gearAt", "From pin", 3.8);
+    field("gsm", "Cloth override", 0, "g/m²", 0, 5000);
+    field("extras", "Battens & trim", 5, "kg");
+    html += '<p id="clothHelp"></p>';
+    field("speed", "Initial tip speed", 0, "m/s", 0, 100);
+    field("chord", "Free tip travel", 0.3);
+    html +=
+      '<p id="motionHelp">Use a scenario speed and the straight distance between tip positions before the line becomes taut. The diagram shows the taut position. If speed is already known at engagement, set travel to zero. Never induce a gybe to measure speed.</p>';
+    html += '<p id="bagHelp"></p>';
     field("energy", "At engagement", 500, "J", 0, 1e8);
     hint(
       "Results update as you type. Select an attachment in the table to compare it in the diagrams.",
@@ -1022,7 +1167,8 @@ SOFTWARE.
     let boat = 0;
     function apply(d) {
       boat = d.boat;
-      for (let k in defaults) if (k != "boat") by(k).value = d[k];
+      us = d.us;
+      for (let k in defaults) if (k != "boat") writeValue(k, d[k]);
       update();
     }
     function changeBoat(i) {
@@ -1033,7 +1179,17 @@ SOFTWARE.
     function read() {
       let d = { boat };
       for (let k in defaults)
-        if (k != "boat") d[k] = by(k).value === "" ? NaN : Number(by(k).value);
+        if (k === "bag") {
+          d.bag = Number(by(k).checked);
+        } else if (k != "boat") {
+          const v = by(k).value;
+          d[k] =
+            v === ""
+              ? NaN
+              : cache[k]?.[0] === v
+                ? cache[k][1]
+                : Number(v) / factor(units[k]);
+        }
       return d;
     }
 
@@ -1048,6 +1204,7 @@ SOFTWARE.
     }
     function decode(hash) {
       const [version, n, d] = JSON.parse(decodeURIComponent(hash.slice(7)));
+      upgrade(d);
       if (version !== 3 || ![1, 2, 3].includes(n) || !valid(d)) throw Error();
       return [n, d];
     }
@@ -1164,6 +1321,31 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      if (!Object.hasOwn(d, "build")) d.build = 1;
+      if (!Object.hasOwn(d, "us")) {
+        for (const k of [
+          "massMode",
+          "net0",
+          "net1",
+          "net2",
+          "density",
+          "bag",
+          "us",
+          "spar",
+          "cloth",
+          "rootMass",
+          "midMass",
+          "endMass",
+          "gear",
+          "gearAt",
+          "gsm",
+          "extras",
+          "speed",
+          "chord",
+        ])
+          d[k] = defaults[k];
+        d.energyMode = 1;
+      }
       if (!Object.hasOwn(d, "setback")) {
         d.setback = 0;
         d.foot = d.L;
@@ -1226,11 +1408,88 @@ SOFTWARE.
           d["tape" + i] ? tapes(next, locate(d, i)) : null,
         );
         converted.forEach((pair, i) => {
-          if (pair) by("f" + i).value = fmt(pair[1], 8);
+          if (pair) writeValue("f" + i, pair[1]);
         });
-        by("baseline").value = fmt(next.baseline, 8);
+        writeValue("baseline", next.baseline);
         by("refType").value = type;
       } catch {}
+    }
+    // Illustrative scenarios only. Construction classes are not engineering ratings.
+    function sparSections(d) {
+      if (d.massMode === 0) return [d.rootMass, d.midMass, d.endMass];
+      if (d.massMode === 1) {
+        const density = d.density || [2700, 1580, 0][d.spar];
+        check(density > 0, "Enter the material density for this boom.");
+        return [d.net0, d.net1, d.net2].map(
+          (a) => (a * 1e-6 * density * d.L) / 3,
+        );
+      }
+      const m =
+        35.28 *
+        (d.L / 6) ** 2 *
+        [1, 0.65, 1.25][d.spar] *
+        [0.8, 1, 1.2][d.build];
+      return [m / 3, m / 3, m / 3];
+    }
+    function motion(d, R, angle, M) {
+      if (!d.shock || d.energyMode) return { E: d.shock ? d.energy : 0 };
+      const full = d.area0,
+        active = d["area" + d.reef];
+      check(
+        full > 0 && active > 0 && active <= full,
+        "Check full and reefed sail areas in step 3.",
+      );
+      check(
+        d.gear === 0 || d.gearAt <= d.L,
+        "Extra hardware must lie within the boom.",
+      );
+      check(
+        d.cloth !== 2 || d.gsm > 0,
+        "Enter the known cloth weight for this material.",
+      );
+      // Illustrative sizing curves, independent of wind and reef selection.
+      const gsm =
+        d.gsm ||
+        Math.round(
+          min(520, max(150, (d.cloth === 0 ? 350 : 320) * (full / 45) ** 0.32)),
+        );
+      const flying = (active * gsm) / 1000,
+        bundled = ((full - active) * gsm) / 1000;
+      const r = R / d.L,
+        foot = d.foot * r;
+      const [root, mid, end] = sparSections(d);
+      const sparI =
+        (R ** 2 * (root + 7 * mid + 19 * end)) / 27 +
+        d.gear * (r * d.gearAt) ** 2;
+      const sailI =
+        ((flying + d.extras) * foot ** 2) / 6 + (bundled * R ** 2) / 3;
+      const bagI = d.bag ? (d.bagMass * R ** 2) / 3 : 0;
+      const I = sparI + sailI + bagI;
+      check(root + mid + end > 0 && I > 0, "Enter boom section masses.");
+      check(
+        d.chord <= 2 * R * sin((PI / 2 - angle) / 2) + 1e-9,
+        "Free travel starts beyond the 90° boom position. Reduce the tip travel or check the taut position.",
+      );
+      const swing = 2 * asin(min(1, d.chord / (2 * R)));
+      const omega = d.speed / R,
+        wind = M * 1000 * swing;
+      const boomKE = 0.5 * sparI * omega ** 2,
+        sailKE = 0.5 * sailI * omega ** 2;
+      const bagKE = 0.5 * bagI * omega ** 2,
+        E = boomKE + sailKE + bagKE + wind;
+      return {
+        E,
+        I,
+        bagKE,
+        gsm,
+        flying,
+        bundled,
+        boomKE,
+        sailKE,
+        wind,
+        tipSpeed: R * sqrt((2 * E) / I),
+        sparMass: root + mid + end + d.gear,
+      };
     }
     function solve(d) {
       check(
@@ -1307,6 +1566,15 @@ SOFTWARE.
         !d.shock || d.strain > 0 || d.snub,
         "The shock case needs positive compliance.",
       );
+      // Screening assumptions for a full-length cover, independent of the reefed cloth mass.
+      const bagMass = d.bag ? d.L * (1.05 * 0.32 + 0.25) + 0.6 : 0;
+      const bagArea = d.bag ? R * (0.16 + 0.05 * d.reef) : 0;
+      const bagMoment =
+        d.bag && !d.drive
+          ? (0.0006125 * ((d.wind * 1852) / 3600) ** 2 * bagArea * R) / 2
+          : 0;
+      M += bagMoment;
+      const kinetic = motion({ ...d, bagMass }, R, angle, M);
       function route(p) {
         const state = (a) => {
           let r = boom(d.attach, a),
@@ -1329,9 +1597,11 @@ SOFTWARE.
           C = (length * d.strain) / 100 / d.ref + cs;
         let T = steady,
           rotation = 0;
-        if (d.shock && (M || d.energy)) {
+        if (d.shock && (M || kinetic.E)) {
           const balance = (t) =>
-            (state(angle - t).l - q.l) ** 2 / (2 * C) - M * t - d.energy / 1000;
+            (state(angle - t).l - q.l) ** 2 / (2 * C) -
+            M * t -
+            kinetic.E / 1000;
           let hi = 0,
             lo = 0;
           for (let i = 1; i <= 2048; i++) {
@@ -1376,6 +1646,10 @@ SOFTWARE.
         angle,
         M,
         points,
+        bagMass,
+        bagArea,
+        bagMoment,
+        kinetic,
         rows: points.slice(0, 4).map(route),
         sheet: len(diff(boom(d.block), car)),
       };
@@ -1644,17 +1918,87 @@ SOFTWARE.
         moment: d.drive,
         wind: !d.drive,
         coef: !d.drive,
-        reef: !d.drive,
+        reef: !d.drive || (d.shock && !d.energyMode),
         travel: d.snub,
         sref: d.snub,
         cap: d.snub,
-        energy: d.shock,
+        energy: d.shock && d.energyMode,
+        energyMode: d.shock,
+        ...Object.fromEntries(
+          [
+            "massMode",
+            "cloth",
+            "rootMass",
+            "midMass",
+            "endMass",
+            "gear",
+            "gearAt",
+            "gsm",
+            "extras",
+            "speed",
+            "chord",
+          ].map((k) => [k, d.shock && !d.energyMode]),
+        ),
       }))
         by(id).closest("label").hidden = !show;
       refs.forEach((_, i) => {
         for (let k of ["area", "arm"])
           by(k + i).closest("label").hidden = d.drive || d.reef !== i;
       });
+      by("bagHelp").hidden = !d.bag;
+      by("bagHelp").textContent =
+        "Lazybag · " +
+        (d.drive
+          ? "Known moment must already include windage."
+          : "Automatic estimate from boom length and reef number. See Method for assumptions.") +
+        " Mass contributes only to estimated motion.";
+      const estimating = d.shock && !d.energyMode;
+      for (let k of ["massHelp", "clothHelp", "motionHelp"])
+        by(k).hidden = !estimating;
+      for (const k of ["net0", "net1", "net2", "density"])
+        by(k).closest("label").hidden = !estimating || d.massMode !== 1;
+      for (const k of ["rootMass", "midMass", "endMass"])
+        by(k).closest("label").hidden = !estimating || d.massMode !== 0;
+      by("build").closest("label").hidden = d.massMode !== 2;
+      let preset = "";
+      if (d.massMode === 2 && d.L > 0)
+        preset =
+          options.spar[d.spar] +
+          " · " +
+          options.build[d.build] +
+          " · estimated bare spar " +
+          amount(sparSections(d)[0] * 3, "kg", 1) +
+          ". ";
+      by("preset").textContent =
+        preset +
+        (estimating
+          ? "Confirm the estimate or use measured section data."
+          : "Mass affects estimated motion only. Select sudden load to model motion.");
+      if (estimating) {
+        by("area0").closest("label").hidden = false;
+        by("area" + d.reef).closest("label").hidden = false;
+        by("massHelp").textContent =
+          options.spar[d.spar] +
+          " boom · enter actual mass per third from the pin, including internal gear. Add hardware separately. Example masses are independent of material.";
+        if (d.massMode === 1)
+          by("massHelp").textContent =
+            options.spar[d.spar] +
+            " · enter average solid cross-sectional area for each third, excluding hollow space. Use manufacturer section drawings. " +
+            (d.spar < 2
+              ? "Zero density override uses " +
+                amount([2700, 1580][d.spar], "kg/m³", 1) +
+                "."
+              : "Enter actual density.");
+        if (d.massMode === 2)
+          by("massHelp").textContent =
+            preset +
+            "Illustrative preset. Add hardware separately and check Method before use.";
+        by("clothHelp").textContent =
+          (d.cloth === 2
+            ? "Enter fabric weight."
+            : "Zero uses a rough area-based fabric estimate. Override with supplier data.") +
+          (us ? " Use ounces per square yard, not sailmaker ounces." : "");
+      }
       const ref = shortName(d),
         hasTape = indices.some((i) => d["tape" + i]);
       function caption(id, title) {
@@ -1676,12 +2020,12 @@ SOFTWARE.
             const [x, y] = locate(d, i);
             if (Number.isFinite(x + y))
               by("location" + i).textContent =
-                fmt(abs(x)) +
-                " m " +
+                amount(abs(x), "m") +
+                " " +
                 (x < 0 ? "forward" : "aft") +
                 " · " +
-                fmt(y) +
-                " m outboard";
+                amount(y, "m") +
+                " outboard";
           } catch {}
       }
       by("tag").textContent =
@@ -1705,7 +2049,9 @@ SOFTWARE.
         ["Tip", d.L, "#173c5b"],
       ].sort((a, b) => a[1] - b[1]);
       by("ruler").innerHTML =
-        '<div class="row"><h2>Along the boom</h2><small>From gooseneck pin · metres</small></div><div class="rail">' +
+        '<div class="row"><h2>Along the boom</h2><small>From gooseneck pin · ' +
+        (us ? "feet" : "metres") +
+        '</small></div><div class="rail">' +
         stations
           .map(
             ([name, x, c]) =>
@@ -1727,7 +2073,7 @@ SOFTWARE.
               '">' +
               name +
               " " +
-              fmt(x) +
+              fmt(x * factor("m")) +
               "</strong>",
           )
           .join("") +
@@ -1786,9 +2132,9 @@ SOFTWARE.
         '<div class="card">' +
         name +
         "<strong>" +
-        fmt(n) +
+        fmt(n * factor(u), u === "kN" && us ? 0 : 2) +
         " <small>" +
-        u +
+        symbol(u) +
         "</small></strong><p>" +
         desc +
         "</p></div>";
@@ -1816,7 +2162,15 @@ SOFTWARE.
         (d.drive ? "Known moment" : refs[d.reef] + " · " + d.wind + " kn") +
         " · " +
         (d.shock ? "Sudden load" : "Steady hold") +
-        "</small></div><table><thead><tr><th>Attachment</th><th>Line (m)</th><th>Arm (m)</th><th>Tension (kN)</th><th>Fitting (kN)</th></tr></thead><tbody>" +
+        "</small></div><table><thead><tr><th>Attachment</th><th>Line (" +
+        symbol("m") +
+        ")</th><th>Arm (" +
+        symbol("m") +
+        ")</th><th>Tension (" +
+        symbol("kN") +
+        ")</th><th>Fitting (" +
+        symbol("kN") +
+        ")</th></tr></thead><tbody>" +
         g.rows
           .map(
             (v, i) =>
@@ -1827,33 +2181,87 @@ SOFTWARE.
               ')">' +
               names[i] +
               "</button></td><td>" +
-              fmt(v.length) +
+              fmt(v.length * factor("m")) +
               "</td><td>" +
-              fmt(v.arm) +
+              fmt(v.arm * factor("m")) +
               "</td><td>" +
-              fmt(v.T) +
+              fmt(v.T * factor("kN")) +
               "</td><td>" +
-              fmt(v.fitting) +
+              fmt(v.fitting * factor("kN")) +
               "</td></tr>",
           )
           .join("") +
         '</tbody></table><div id="numbers"><small>Boom out <b>' +
         fmt((g.angle * 180) / PI, 1) +
         "°</b></small><small>Sheet span <b>" +
-        fmt(g.sheet) +
-        " m</b></small><small>Yaw moment <b>" +
-        fmt(g.M) +
-        " kN·m</b></small><small>Down at eye <b>" +
-        fmt(r.down) +
-        " kN</b></small>" +
+        amount(g.sheet, "m") +
+        "</b></small><small>Yaw moment <b>" +
+        amount(g.M, "kN·m") +
+        "</b></small><small>Down at eye <b>" +
+        amount(r.down, "kN") +
+        "</b></small>" +
         (d.shock
           ? "<small>Travel <b>" +
             fmt((r.rotation * 180) / PI, 1) +
             "°</b></small><small>Static <b>" +
-            fmt(r.steady) +
-            " kN</b></small>"
+            amount(r.steady, "kN") +
+            "</b></small>"
           : "") +
         "</div></article>";
+      if (d.shock || d.bag) {
+        const k = g.kinetic,
+          work = g.M * 1000 * r.rotation;
+        const items = [];
+        if (d.bag)
+          items.push(
+            ["Estimated lazybag mass", amount(g.bagMass, "kg")],
+            ["Estimated extra wind area", amount(g.bagArea, "m²")],
+          );
+        if (d.bag && !d.drive)
+          items.push(["Lazybag moment", amount(g.bagMoment, "kN·m")]);
+        if (estimating) {
+          items.push(
+            ["Boom + hardware", amount(k.sparMass, "kg")],
+            ["Fabric", amount(k.gsm, "g/m²", 1)],
+            ["Flying cloth", amount(k.flying, "kg")],
+            ["Reefed cloth", amount(k.bundled, "kg")],
+            ["Initial boom energy", amount(k.boomKE, "J", 1)],
+            ["Initial sail energy", amount(k.sailKE, "J", 1)],
+          );
+          if (d.bag)
+            items.push(["Initial lazybag energy", amount(k.bagKE, "J", 1)]);
+          items.push(
+            ["Driving work before catch", amount(k.wind, "J", 1)],
+            ["Tip speed at catch", amount(k.tipSpeed, "m/s")],
+          );
+        }
+        if (d.shock) {
+          items.push(["Energy at engagement", amount(k.E, "J", 1)]);
+          if (Number.isFinite(work))
+            items.push(
+              ["Driving work during stretch", amount(work, "J", 1)],
+              ["Total energy at arrest", amount(k.E + work, "J", 1)],
+            );
+        }
+        by("results").innerHTML +=
+          '<article class="pad" style="margin-top:14px"><h2>' +
+          (d.shock ? "Energy balance" : "Lazybag windage") +
+          "</h2>" +
+          items
+            .map(
+              ([a, b]) =>
+                '<div class="row" style="border-bottom:1px solid #edf1f4;padding:6px 0"><span>' +
+                a +
+                "</span><b>" +
+                b +
+                "</b></div>",
+            )
+            .join("") +
+          (estimating && !d.gsm
+            ? "<p>Illustrative cloth curve. Verify against the sailmaker’s actual specification.</p>"
+            : "") +
+          "</article>";
+      }
     }
     by("form").oninput = (e) => {
       if (e.target.id.startsWith("tape")) {
@@ -1863,7 +2271,7 @@ SOFTWARE.
           const p = locate({ ...d, ["tape" + i]: 1 - d["tape" + i] }, i);
           const pair = d["tape" + i] ? tapes(d, p) : p;
           const keys = d["tape" + i] ? ["m", "f"] : ["x", "y"];
-          keys.forEach((k, j) => (by(k + i).value = fmt(pair[j], 8)));
+          keys.forEach((k, j) => writeValue(k + i, pair[j]));
         } catch {}
       }
       if (e.target.id === "mode") {
@@ -1871,9 +2279,9 @@ SOFTWARE.
           let d = read(),
             g = solve({ ...d, mode: 1 - d.mode });
           if (d.mode) {
-            by("span").value = fmt(g.sheet, 8);
+            writeValue("span", g.sheet);
             by("branch").value = Number(g.angle < atan2(g.car[1], g.car[0]));
-          } else by("offset").value = fmt(g.boom(d.L)[1], 8);
+          } else writeValue("offset", g.boom(d.L)[1]);
         } catch {}
       }
       update();
@@ -1888,7 +2296,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.4
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.8
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
         >Source &amp; MIT licence</a

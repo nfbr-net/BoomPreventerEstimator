@@ -25,3 +25,13 @@ The [NASA force equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronauti
 Run node test.cjs with Node.js 22 or newer. The checks exercise the embedded model and SVG generation. Publish only index.html with its licence notice. Report issues with a sanitised setup and the expected result.
 
 [MIT licence](LICENSE)
+
+## Units, mass and energy
+
+The header switches between metric and US customary display. Input and saved data use metric internally with wind in knots. US cloth weight uses actual square yards, distinct from the sailmaker ounce.
+
+Choose sudden load and estimated energy to include motion. The boom can use three measured masses, three net material areas and density, or an illustrative material and construction preset. The preset uses 35.28 kg at 6 m for cruising aluminium, based on the [Seldén B200 section weight](https://support.seldenmast.com/files/1397201406/595-068-E.pdf). Length scaling, relative construction and material factors, fabric curves and lazybag dimensions are unvalidated assumptions documented in Method. No strength or suitability rating is implied. Use measured inputs when available.
+
+The cloth model uses full sail area to estimate fabric weight. Active area drives wind loading. Reefed material is assumed to remain along the boom. The optional lazybag needs no measurements. A supplied total moment must include its windage.
+
+The [rotational energy balance](https://openstax.org/books/university-physics-volume-1/pages/10-key-equations) adds initial kinetic energy and work over free travel, then driving work during stretch. Enter zero free travel if the tip speed is already specified at engagement. With zero starting speed and fixed driving moment over fixed travel, mass changes speed at engagement but the driving work stays the same. Use scenario inputs only. Never induce a gybe to obtain measurements.
