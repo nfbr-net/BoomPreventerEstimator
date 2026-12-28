@@ -32,6 +32,8 @@ const mockWindow = {
   },
 };
 const {
+  convertSurvey,
+  example,
   verticalCase,
   changeUnits,
   restore,
@@ -50,7 +52,7 @@ const {
   "document",
   "window",
   source +
-    ";return {verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -337,4 +339,56 @@ apply(viaMarks);
 assert.ok(!/NaN|undefined/.test(elements.views.innerHTML));
 console.log(
   "Local deck heights, vertical-tape heights and pin-relative tip passed.",
+);
+
+const origin = {
+  ...defaults,
+  refDeck: 0.3,
+  refZ: 0.07,
+  deck2: -0.5,
+  setback: 0.47,
+};
+const surveyed = convertSurvey(origin, 1);
+const measuredPoint = solve(origin).points[2];
+for (const cal of [0, 1, 2])
+  for (const bMode of [0, 1]) {
+    const test = { ...surveyed, cal, bMode };
+    solve(test).points[2].forEach((x, i) => near(x, measuredPoint[i]));
+    near(result(test).T, result(origin).T);
+  }
+apply(surveyed);
+for (const mode of [1, 2, 3, 4, 5, 0]) {
+  elements.obstacle2.value = String(mode);
+  elements.form.oninput({ target: { id: "obstacle2" } });
+  const study = solve(read());
+  study.points[2].forEach((x, i) => near(x, measuredPoint[i]));
+  near(study.rows[1].T, solve(origin).rows[1].T);
+}
+assert.throws(() => solve({ ...surveyed, bc: 100 }));
+assert.throws(() => solve({ ...surveyed, b2: 100 }));
+near(solve({ ...surveyed, across2: 1 }).points[2][1], -measuredPoint[1]);
+near(result(convertSurvey(surveyed, 0)).T, result(origin).T);
+for (const sheetType of [0, 1, 2, 3]) {
+  const d = { ...example(), sheetType, carDeck: 0.33 };
+  const g = solve(d);
+  near(solve({ ...d, mode: 1, span: g.sheet }).angle, g.angle);
+  apply(d);
+  if (sheetType === 1) {
+    assert.equal(g.spans.length, 2);
+    const move = verticalCase(d, g, g.rows[2], 0);
+    assert.ok(
+      (move.changes[0] < 0 && move.changes[1] < 0) ||
+        move.changes.some((x) => x > 0),
+    );
+    assert.match(elements.views.innerHTML, /Port sheet/);
+    assert.doesNotMatch(elements.views.innerHTML, /Traveller car/);
+  }
+  assert.ok(
+    !/NaN|undefined|Infinity/.test(
+      elements.views.innerHTML + elements.results.innerHTML,
+    ),
+  );
+}
+console.log(
+  "Three-reference survey, cabin obstruction fallbacks, twin sheets, fixed, bridle and traveller checks passed.",
 );
