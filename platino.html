@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Platino and amidships preventers · NFBR</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+        color: #17364e;
+        background: #f1f5f8;
+      }
+      header {
+        background: #102b42;
+        color: white;
+      }
+      main,
+      nav,
+      .hero {
+        width: min(1110px, 93%);
+        margin: auto;
+      }
+      nav,
+      .row,
+      .legend,
+      label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav {
+        padding: 16px 0;
+        border-bottom: 1px solid #ffffff35;
+      }
+      a {
+        color: #006c69;
+        text-underline-offset: 3px;
+      }
+      nav a,
+      .hero a {
+        color: #83ecdc;
+      }
+      nav a {
+        font-weight: 650;
+        text-decoration: none;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 650;
+        padding: 7px 13px;
+        border: 1px solid #96b1c1;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+      }
+      button:hover {
+        background: #007871;
+        color: white;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 12px;
+      }
+      h1 {
+        font-size: clamp(30px, 4.4vw, 54px);
+        line-height: 1.06;
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: clamp(21px, 2.5vw, 30px);
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .hero {
+        padding: 32px 0 26px;
+      }
+      .hero p {
+        max-width: 850px;
+        color: #e0edf5;
+      }
+      .over {
+        font-size: 12px;
+        text-transform: uppercase;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        color: #00766f;
+        margin-bottom: 10px;
+      }
+      .hero .over {
+        color: #72decf;
+      }
+      section,
+      article {
+        background: white;
+        border: 1px solid #d4e0e8;
+        border-radius: 15px;
+        padding: clamp(15px, 2.4vw, 29px);
+        margin: 18px 0;
+      }
+      .split,
+      .plots,
+      .settings {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .split {
+        grid-template-columns: 1fr 1.2fr;
+        align-items: center;
+      }
+      .plots > * {
+        min-width: 0;
+      }
+      article {
+        margin: 0;
+        height: 100%;
+      }
+      p:last-child {
+        margin: 0;
+      }
+      .small,
+      small,
+      figcaption {
+        font-size: 14px;
+        color: #456076;
+      }
+      figure {
+        margin: 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+        fill: #34546b;
+      }
+      .note {
+        background: #fff4dd;
+        padding: 14px 17px;
+        border-left: 4px solid #d18a29;
+        font-size: 14px;
+        color: #694009;
+      }
+      .readout {
+        padding: 15px 18px;
+        border-radius: 10px;
+        background: #e7f6f3;
+        margin: 14px 0;
+      }
+      .settings {
+        gap: 10px 28px;
+      }
+      label {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      input {
+        width: 100%;
+        margin: 2px 0 8px;
+        accent-color: #007c75;
+        cursor: pointer;
+      }
+      label {
+        display: block;
+      }
+      output {
+        display: block;
+        color: #005e59;
+        font-variant-numeric: tabular-nums;
+      }
+      .legend {
+        justify-content: flex-start;
+        font-size: 14px;
+        gap: 18px;
+        margin-top: 15px;
+      }
+      .cat {
+        color: #007770;
+      }
+      .mono {
+        color: #a34314;
+      }
+      .legend b:before {
+        content: "";
+        display: inline-block;
+        width: 20px;
+        vertical-align: middle;
+        border-top: 3px solid;
+        margin-right: 6px;
+      }
+      .legend .mono:before {
+        border-top-style: dashed;
+      }
+      .table {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 10px 8px;
+        border-bottom: 1px solid #dce7ee;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        background: #edf4f8;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      details {
+        margin: 14px 0;
+      }
+      details p {
+        margin-top: 10px;
+      }
+      footer {
+        padding-bottom: 35px;
+        font-size: 14px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #dd922d;
+      }
+      @media (max-width: 800px) {
+        .split,
+        .plots,
+        .settings {
+          grid-template-columns: 1fr;
+        }
+        .split {
+          gap: 12px;
+        }
+        nav {
+          font-size: 14px;
+        }
+        article {
+          height: auto;
+        }
+        svg text {
+          font-size: 14px;
+        }
+        .settings {
+          gap: 5px;
+        }
+      }
+      @media print {
+        header {
+          background: white;
+          color: #102b42;
+        }
+        .hero p,
+        .hero a,
+        .hero .over {
+          color: inherit;
+        }
+        nav,
+        button,
+        input {
+          display: none;
+        }
+        article,
+        figure,
+        table {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="./index.html">← Boom Preventer Estimator</a
+        ><button id="units">Switch to US</button>
+      </nav>
+      <div class="hero">
+        <div class="over">
+          NFBR &nbsp; / &nbsp; Case study &nbsp; · &nbsp; 13 June 2016
+        </div>
+        <h1>Platino and amidships preventers</h1>
+        <p>
+          A rope can be very tight and still do little to stop the boom swinging
+          in. What changes when the deck fitting is farther out on a catamaran?
+        </p>
+        <a href="#compare">Try the catamaran comparison ↓</a>
+      </div>
+    </header>
+    <main>
+      <section class="split">
+        <div>
+          <div class="over">01 &nbsp; The investigation</div>
+          <h2>What happened on Platino?</h2>
+          <p>
+            On passage from New Zealand to Fiji, <em>Platino</em> turned sharply
+            to starboard in heavy weather. The wind pushed on the other side of
+            the mainsail. Maritime NZ considered the sea conditions and an
+            autopilot malfunction the likely combination behind the turn.
+          </p>
+          <p>
+            The preventer ran through a block on an eye on the starboard rail
+            behind the shrouds and back to a winch. Investigators concluded that
+            the weaker extension rope broke first, probably at its joining knot.
+            The remaining knot jammed at the block and the rail eye sheared off.
+          </p>
+          <p>
+            The boom swung across the boat. One crew member was fatally struck
+            by rigging. Another went overboard and was never recovered.
+          </p>
+          <p class="small">
+            <a
+              href="https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=28"
+              >Maritime NZ final report</a
+            >
+            · Summary and figures 6–10, July 2018.
+          </p>
+        </div>
+        <figure>
+          <div class="over">Figure 7 &nbsp; / &nbsp; Plan view only</div>
+          <h2>Why a small angle matters</h2>
+          <p>
+            Imagine looking straight down. As the rope lines up with the boom,
+            less of its pull acts sideways.
+          </p>
+          <div id="angle"></div>
+          <div id="contrast" class="readout"></div>
+          <figcaption>
+            Maritime NZ estimated about 6° for the actual route and 27° for a
+            possible bow route. This curve uses those approximate angles. It
+            leaves out nearly two metres of height difference, rope stretch and
+            the moving boom. These are ratios, not measured accident loads.
+          </figcaption>
+        </figure>
+      </section>
+      <div class="note">
+        <b>For learning only.</b> Loads in kg and lb are forces. A real gybe can
+        produce much higher loads. Do not use these graphs to choose hardware,
+        approve a cleat or decide a safe wind speed. Have a qualified marine
+        rigger check the complete installation.
+      </div>
+      <section id="compare">
+        <div class="row">
+          <div class="over">02 &nbsp; Controlled comparison</div>
+          <button id="reset">Reset example</button>
+        </div>
+        <h2>Does a wider deck help?</h2>
+        <p>
+          Here <b>amidships</b> means a fitting near the middle of the boat’s
+          length. <b>Mid-boom</b> means the rope attaches halfway along the
+          boom. Change one at a time to see the difference.
+        </p>
+        <p id="fixed"></p>
+        <div class="split">
+          <div>
+            <div class="settings" id="settings"></div>
+            <div class="row">
+              <button id="mid">Amidships example</button
+              ><button id="bow">Forward example</button>
+            </div>
+          </div>
+          <figure>
+            <div id="plan"></div>
+            <figcaption>
+              Schematic top view · Bow to the left. The dots set the fitting
+              positions. Hull outlines are illustrative. The blue line is the
+              boom. The downward drop is included in the calculations below.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="legend">
+          <b class="cat">Wider catamaran</b
+          ><b class="mono">Narrower monohull</b>
+        </div>
+        <div id="insight" class="readout" aria-live="polite"></div>
+        <div class="table" id="numbers"></div>
+        <p class="small">
+          The top-view angle is the smaller angle between the rope and boom
+          lines. Downward pull is the vertical part of the rope tension on the
+          boom. The rope can pull down hard even when it barely resists the
+          swing.
+        </p>
+      </section>
+      <div class="plots">
+        <article>
+          <div class="over">03 &nbsp; Move the deck fitting</div>
+          <h2>Forward or amidships?</h2>
+          <p>
+            Move the fitting aft on a narrow boat and the rope can line up with
+            the boom.
+          </p>
+          <div id="deck"></div>
+          <div id="slideX"></div>
+          <p id="deckText" class="small"></p>
+        </article>
+        <article>
+          <div class="over">04 &nbsp; Move the boom attachment</div>
+          <h2>Mid-boom or farther out?</h2>
+          <p>
+            Keep the same turning force. Moving the attachment changes both the
+            leverage and the direction of the rope.
+          </p>
+          <div id="spar"></div>
+          <div id="slideR"></div>
+          <p class="small">
+            The example ignores bending of the boom. Your spar and its fittings
+            may not be designed for the position shown.
+          </p>
+        </article>
+      </div>
+      <section>
+        <h2>Read the curves</h2>
+        <p id="cap"></p>
+        <p>
+          Extra width can help when it puts the deck fitting farther from the
+          line of the boom. It can also make a smaller difference, or work
+          against you, as the boom swings out. The hull type alone tells you
+          very little. Check the actual deck point and vertical drop.
+        </p>
+        <p>
+          With a return to the cockpit, both sides of the rope pull on the
+          turning block. The graphs show rope tension. Use the main estimator to
+          compare the pull on the fitting and the effects of stretch.
+        </p>
+      </section>
+      <section id="own" hidden></section>
+      <section>
+        <h2>What the examples leave out</h2>
+        <p>
+          The same sideways push acts on both boats. The diagrams keep the boom
+          level and the hull upright. They do not simulate heel, roll, gusts,
+          slack, initial tension, chafe, shock or failure. The example
+          dimensions are fictional. Neither hull represents <em>Platino</em>.
+        </p>
+        <details>
+          <summary>How the numbers are calculated</summary>
+          <p>
+            The first graph uses 1 ÷ sin(angle) in a flat plan. For the other
+            graphs, take the straight 3D rope from the boom attachment to the
+            deck point. Divide its sideways component perpendicular to the
+            horizontal boom by its full length. This is the useful fraction of
+            tension.
+          </p>
+          <p>
+            Multiply that fraction by the horizontal distance from the pin to
+            the attachment to get the effective lever arm. Divide the chosen
+            turning moment by this arm to get line tension. If the arm is zero
+            or negative the rope cannot resist inward rotation. Downward pull is
+            tension times vertical drop divided by rope length.
+          </p>
+        </details>
+        <h3>Read the sources</h3>
+        <p>
+          <a
+            href="https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=29"
+            >Maritime NZ · Platino investigation, figures 7 and 8</a
+          >
+          explains the angle comparison. See the
+          <a
+            href="https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=59"
+            >preventer recommendations</a
+          >
+          on planning and practice.
+        </p>
+        <p>
+          <a href="https://cruisingclub.org/article/preventer-compare"
+            >Cruising Club of America · Preventers, a comparison of
+            approaches</a
+          >
+          discusses the convenience of a midships system alongside the risks of
+          poor angles, downward loads and boom damage.
+        </p>
+      </section>
+      <footer>
+        <a href="./index.html">Back to the estimator</a> · Experimental geometry
+        comparison · NFBR
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id),
+        cat = "#007770",
+        mono = "#ac491a",
+        navy = "#183955";
+      const { hypot, sin, cos, asin, abs, PI, round } = Math;
+      const params = new URLSearchParams(location.hash.slice(1));
+      let us = params.get("us") === "1";
+      const dist = (x) => {
+        if (!us) return +x.toFixed(3) + " m";
+        const n = round((abs(x) / 0.0254) * 8),
+          r = n % 8,
+          d = r % 4 === 0 ? 4 : r % 2 === 0 ? 2 : 1;
+        return (
+          (x < 0 ? "−" : "") +
+          Math.floor(n / 96) +
+          "′ " +
+          Math.floor((n % 96) / 8) +
+          (r ? " " + r / d + "/" + 8 / d : "") +
+          "″"
+        );
+      };
+      const load = (x) =>
+        Number.isFinite(x)
+          ? round(x * (us ? 2.20462262 : 1)) + (us ? " lb" : " kg")
+          : "—";
+      const mult = (a) => 1 / sin((a * PI) / 180);
+      function lead(x, y, drop, r, a) {
+        const cross = y * cos(a) - x * sin(a),
+          along = x * cos(a) + y * sin(a) - r;
+        const length = hypot(cross, along, drop),
+          arm = length ? (r * cross) / length : 0;
+        const t = arm > 1e-6 ? 400 / arm : null;
+        return {
+          arm,
+          t,
+          down: t === null ? null : (t * drop) / length,
+          angle:
+            hypot(cross, along) > 1e-9
+              ? (Math.atan2(abs(cross), abs(along)) * 180) / PI
+              : null,
+        };
+      }
+      const controls = [
+        ["x", "Deck fitting from pin", -4, 2, 0.05, 1.2],
+        ["tip", "Tip from centreline", 1, 5.8, 0.05, 4.5],
+        ["drop", "Vertical drop", 0, 3.5, 0.05, 2],
+        ["r", "Pin to boom attachment", 2, 6, 0.05, 4],
+        ["wide", "Cat fitting from centreline", 2.5, 4, 0.05, 3.25],
+        ["narrow", "Mono fitting from centreline", 1, 2.4, 0.05, 1.85],
+      ];
+      const value = (k) => +el(k).value;
+      const position = (x) =>
+        x === 0
+          ? "Level with pin"
+          : dist(abs(x)) + (x > 0 ? " aft" : " forward");
+      function svg(label, h, body) {
+        return (
+          '<svg viewBox="0 0 460 ' +
+          h +
+          '" role="img" aria-label="' +
+          label +
+          '">' +
+          body +
+          "</svg>"
+        );
+      }
+      function line(x, y, u, v, c = "#dae4ec", w = 1, d = "") {
+        return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${d}"/>`;
+      }
+      function txt(x, y, t, anchor = "middle", c = navy) {
+        return `<text x="${x}" y="${y}" text-anchor="${anchor}" style="fill:${c}">${t}</text>`;
+      }
+      function dot(x, y, c) {
+        return `<circle cx="${x}" cy="${y}" r="5" stroke="white" stroke-width="1.5" fill="${c}"/>`;
+      }
+      function graph(label, start, end, top, xt, series, at, axis) {
+        const X = (x) => 63 + (377 * (x - start)) / (end - start),
+          Y = (y) => 215 - (180 * y) / top;
+        let body = txt(63, 19, axis, "start");
+        for (let i = 0; i <= 4; i++) {
+          const v = (top * i) / 4;
+          body +=
+            line(63, Y(v), 440, Y(v)) +
+            txt(
+              54,
+              Y(v) + 4,
+              axis.startsWith("Tension")
+                ? round(v * (us ? 2.20462262 : 1))
+                : v + "×",
+              "end",
+            );
+        }
+        for (const [v, name] of xt) body += txt(X(v), 237, name);
+        if (at !== null)
+          body += line(X(at), 35, X(at), 215, "#657c92", 1.5, "3 4");
+        for (const [fn, c, d] of series) {
+          let path = "",
+            move = true;
+          for (let i = 0; i <= 420; i++) {
+            const x = start + ((end - start) * i) / 420,
+              v = fn(x);
+            if (!Number.isFinite(v) || v > top) {
+              move = true;
+              continue;
+            }
+            path +=
+              (move ? "M" : "L") + X(x).toFixed(2) + " " + Y(v).toFixed(2);
+            move = false;
+          }
+          body +=
+            '<path fill="none" stroke="' +
+            c +
+            '" stroke-width="3" stroke-dasharray="' +
+            d +
+            '" d="' +
+            path +
+            '"/>';
+          if (at !== null) {
+            let v = fn(at);
+            if (Number.isFinite(v) && v <= top) body += dot(X(at), Y(v), c);
+          }
+        }
+        if (at === null)
+          for (const [v, name, c] of [
+            [6, "6° · rail", mono],
+            [27, "27° · bow", cat],
+          ]) {
+            const x = X(v),
+              y = Y(mult(v));
+            body +=
+              line(x, y, x, 215, c, 1.5, "3 3") +
+              dot(x, y, c) +
+              txt(x - 9, y - 9, name, "end", c);
+          }
+        body += txt(251, 264, label);
+        return svg(label, 278, body);
+      }
+      function plan(x, a, r, wide, narrow) {
+        const X = (t) => 184 + 39 * t,
+          Y = (t) => 266 - 39 * t;
+        let body = "";
+        for (const y of [wide, -wide])
+          body += `<path d="M12 ${Y(y)} Q55 ${Y(y) - 16} 432 ${Y(y) - 13}v26 Q60 ${Y(y) + 16} 12 ${Y(y)}Z" fill="#dfefed" stroke="#74b2af"/>`;
+        body += `<path d="M12 266 Q98 ${Y(narrow * 1.6)} 432 ${Y(narrow * 0.78)} L432 ${Y(-narrow * 0.78)} Q98 ${Y(-narrow * 1.6)} 12 266Z" fill="#f4e6d5" opacity=".6" stroke="#cb935c"/>`;
+        body +=
+          line(13, 266, 440, 266, "#6f8190", 1, "4 5") +
+          txt(34, 286, "Bow") +
+          txt(184, 288, "Gooseneck") +
+          line(184, 266, X(6 * cos(a)), Y(6 * sin(a)), navy, 6) +
+          dot(184, 266, navy);
+        for (const [y, c, d] of [
+          [wide, cat, ""],
+          [narrow, mono, "7 4"],
+        ]) {
+          body +=
+            line(X(x), Y(y), X(r * cos(a)), Y(r * sin(a)), c, 3, d) +
+            dot(X(x), Y(y), c);
+        }
+        body +=
+          dot(X(r * cos(a)), Y(r * sin(a)), navy) +
+          txt(X(6 * cos(a)), Y(6 * sin(a)) - 13, "Tip");
+        return svg("Two possible preventer leads seen from above", 448, body);
+      }
+      function table(rows) {
+        return (
+          "<table><thead><tr><th>Deck fitting</th><th>Top-view angle</th><th>Line tension</th><th>Down on boom</th></tr></thead><tbody>" +
+          rows
+            .map(
+              ([name, q]) =>
+                "<tr><td>" +
+                name +
+                "</td><td>" +
+                (q.angle === null ? "—" : q.angle.toFixed(1) + "°") +
+                "</td><td>" +
+                (q.t === null ? "No resistance" : load(q.t)) +
+                "</td><td>" +
+                load(q.down) +
+                "</td></tr>",
+            )
+            .join("") +
+          "</tbody></table>"
+        );
+      }
+      function own() {
+        const box = el("own");
+        try {
+          const z = JSON.parse(params.get("rig"));
+          if (!Array.isArray(z) || !z.length || z.length > 4) return;
+          const rows = z.map((row) => {
+            if (
+              !Array.isArray(row) ||
+              row.length !== 6 ||
+              !row.every((v) => Number.isFinite(v) && abs(v) < 1e5) ||
+              ![0, 1, 2, 3].includes(row[0]) ||
+              row[4] <= 0
+            )
+              throw Error();
+            return [
+              ["Chainplate", "Centre cleat", "Forward cleat", "Other"][row[0]],
+              lead(...row.slice(1)),
+            ];
+          });
+          box.innerHTML =
+            '<div class="over">05 &nbsp; From the estimator</div><h2>Your selected deck positions</h2><p>These use the starting geometry from the estimator when you opened this page. Check for example values. The sliders above change only the fictional boats.</p><p>For comparison, the same sideways push of ' +
+            load(100) +
+            " at " +
+            dist(4) +
+            ' is applied here. Actual wind, line stretch and boom motion are excluded. A negative downward load means upward pull.</p><div class="table">' +
+            table(rows) +
+            "</div>";
+          box.hidden = false;
+        } catch {
+          box.hidden = true;
+        }
+      }
+      function draw() {
+        el("units").textContent = us ? "Switch to metric" : "Switch to US";
+        const x = value("x"),
+          r = value("r"),
+          a = asin(value("tip") / 6),
+          h = value("drop"),
+          w = value("wide"),
+          n = value("narrow");
+        for (const [id] of controls)
+          el("out" + id).textContent =
+            id === "x" ? position(x) : dist(value(id));
+        el("fixed").textContent =
+          "Both examples have a " +
+          dist(6) +
+          " boom. Imagine a steady sideways push of " +
+          load(100) +
+          " at " +
+          dist(4) +
+          " from the gooseneck. Only the distance of the deck fitting from the centreline differs between the two boats.";
+        const model = (y, p = x, l = r) => lead(p, y, h, l, a);
+        const wide = model(w),
+          narrow = model(n);
+        for (const key of ["x", "r"]) {
+          el(key + "Plot").value = value(key);
+          el(key + "Value").textContent = el("out" + key).textContent;
+          el(key + "Reading").innerHTML =
+            '<b class="cat">Cat · ' +
+            (wide.t === null ? "No resistance" : load(wide.t)) +
+            '</b> &nbsp; <b class="mono">Mono · ' +
+            (narrow.t === null ? "No resistance" : load(narrow.t)) +
+            "</b>";
+        }
+        el("plan").innerHTML = plan(x, a, r, w, n);
+        el("numbers").innerHTML = table([
+          ['<b class="cat">Catamaran</b>', wide],
+          ['<b class="mono">Monohull</b>', narrow],
+        ]);
+        el("insight").textContent =
+          wide.t === null
+            ? "Neither rope pulls the boom away from the centreline here."
+            : narrow.t === null
+              ? "Only the wider lead resists inward swing here. The narrower lead has reached or crossed the boom line."
+              : "For this position the catamaran line carries " +
+                load(wide.t) +
+                " and the monohull line carries " +
+                load(narrow.t) +
+                ". " +
+                (abs(wide.t / narrow.t - 1) < 0.005
+                  ? "The tensions are nearly equal."
+                  : "The wider lead needs " +
+                    round(abs(wide.t / narrow.t - 1) * 100) +
+                    "% " +
+                    (wide.t < narrow.t ? "less" : "more") +
+                    " tension.");
+        const axis = "Tension (" + (us ? "lb" : "kg") + ")";
+        const ticks = (vs) =>
+          vs.map((v) => [v, us ? (v * 3.28084).toFixed(1) : v]);
+        el("deck").innerHTML = graph(
+          "Forward  ←  From pin (" + (us ? "ft" : "m") + ")  →  Aft",
+          -4,
+          2,
+          1200,
+          ticks([-4, -3, -2, -1, 0, 1, 2]),
+          [
+            [(v) => model(w, v).t, cat, ""],
+            [(v) => model(n, v).t, mono, "7 4"],
+          ],
+          x,
+          axis,
+        );
+        el("spar").innerHTML = graph(
+          "Pin to attachment (" + (us ? "ft" : "m") + ")",
+          2,
+          6,
+          1200,
+          ticks([2, 3, 4, 5, 6]),
+          [
+            [(v) => model(w, x, v).t, cat, ""],
+            [(v) => model(n, x, v).t, mono, "7 4"],
+          ],
+          r,
+          axis,
+        );
+        el("deckText").textContent =
+          "With the same boom angle, the mono loses its resisting pull at " +
+          position(n / Math.tan(a)) +
+          " and the cat at " +
+          position(w / Math.tan(a)) +
+          ". These points can lie beyond the chart.";
+        el("cap").textContent =
+          "Solid teal is the catamaran. Dashed orange is the monohull. The vertical marker follows your selection. Curves stop above " +
+          load(1200) +
+          " or when the rope can no longer resist the swing. A missing curve does not mean zero load.";
+        own();
+      }
+      el("angle").innerHTML = graph(
+        "Angle between rope and boom",
+        90,
+        5,
+        12,
+        [90, 75, 60, 45, 30, 15, 5].map((v) => [v, v + "°"]),
+        [[mult, navy, ""]],
+        null,
+        "Times the sideways push",
+      );
+      el("contrast").innerHTML =
+        "<b>6° → " +
+        mult(6).toFixed(2) +
+        "× &nbsp; · &nbsp; 27° → " +
+        mult(27).toFixed(2) +
+        "×</b><br>For the same sideways push at the same point, the 6° lead needs about " +
+        (mult(6) / mult(27)).toFixed(1) +
+        " times the tension of the 27° lead.";
+      el("settings").innerHTML = controls
+        .map(
+          ([id, title, min, max, step, v]) =>
+            `<div><label for="${id}">${title}<output id="out${id}" for="${id}"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"></div>`,
+        )
+        .join("");
+      for (const [key, box] of [
+        ["x", "slideX"],
+        ["r", "slideR"],
+      ]) {
+        const [id, title, min, max, step, v] = controls.find(
+          (c) => c[0] === key,
+        );
+        el(box).innerHTML =
+          `<label for="${key}Plot">${title}<output id="${key}Value"></output></label><input type="range" id="${key}Plot" min="${min}" max="${max}" step="${step}" value="${v}"><p class="small" id="${key}Reading"></p>`;
+        el(key + "Plot").oninput = () => {
+          el(key).value = el(key + "Plot").value;
+          draw();
+        };
+      }
+      el("settings").oninput = draw;
+      el("units").onclick = () => {
+        us = !us;
+        draw();
+      };
+      el("mid").onclick = () => {
+        el("x").value = 1.2;
+        draw();
+      };
+      el("bow").onclick = () => {
+        el("x").value = -3.65;
+        draw();
+      };
+      el("reset").onclick = () => {
+        for (const [id, , , , , v] of controls) el(id).value = v;
+        draw();
+      };
+      draw();
+    </script>
+  </body>
+</html>

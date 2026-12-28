@@ -1166,3 +1166,65 @@ console.log(
     "Both boom tip choices, unit changes and setup-specific tape instructions passed.",
   );
 }
+{
+  const page = fs.readFileSync(__dirname + "/platino.html", "utf8");
+  const js = page.split("<script>")[1].split("</script>")[0];
+  const simulation = (hash) => {
+    const nodes = {},
+      getElementById = (id) => (nodes[id] ??= {});
+    const scope = new Function(
+      "document",
+      "location",
+      js.slice(0, js.lastIndexOf("draw()")) +
+        ";return {draw,lead,controls,mult}",
+    )({ getElementById }, { hash });
+    for (const [id, , , , , v] of scope.controls) getElementById(id).value = v;
+    scope.draw();
+    return { ...scope, nodes };
+  };
+  for (const side of [0, 1]) {
+    const d = {
+      ...newSetup(),
+      side,
+      car: side ? 0 : 2,
+      compare0: 1,
+      compare1: 1,
+      compare3: 1,
+    };
+    apply(d);
+    const url = new URL(
+      elements.study.href,
+      "https://nfbr.net/boom-preventer/",
+    );
+    const { nodes, lead, mult, draw } = simulation(url.hash);
+    const g = solve(d),
+      rig = JSON.parse(new URLSearchParams(url.hash.substring(1)).get("rig"));
+    assert.equal(rig.length, 4);
+    for (const [i, ...data] of rig) near(lead(...data).arm, g.rows[i].arm);
+    assert.match(nodes.own.innerHTML, /Forward cleat/);
+    near(mult(90), 1);
+    near(mult(30), 2);
+    near(lead(4, 2, 0, 4, 0).t, 100);
+    near(lead(4, 2, 2, 4, 0).t, 100 * Math.SQRT2);
+    assert.equal(lead(4, 0, 1, 4, 0).t, null);
+    assert.equal(lead(4, -1, 0, 4, 0).t, null);
+    assert.match(nodes.insight.textContent, /198 kg.*841 kg/);
+    nodes.units.onclick();
+    assert.match(nodes.insight.textContent, /lb/);
+    nodes.bow.onclick();
+    assert.equal(nodes.xPlot.value, -3.65);
+    nodes.rPlot.value = 3;
+    nodes.rPlot.oninput();
+    near(nodes.r.value, 3);
+    nodes.tip.value = 5.8;
+    nodes.x.value = 2;
+    draw();
+    assert.match(nodes.insight.textContent, /Neither/);
+    for (const id of ["plan", "deck", "spar", "angle", "numbers"])
+      assert.doesNotMatch(nodes[id].innerHTML, /NaN|undefined|Infinity/);
+  }
+  assert.ok(!simulation("#rig=oops").nodes.own.innerHTML);
+  console.log(
+    "Platino angle ratios, 3D moments, graph controls, non-resisting leads and estimator import passed.",
+  );
+}

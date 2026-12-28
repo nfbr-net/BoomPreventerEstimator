@@ -347,6 +347,13 @@ SOFTWARE.
       border-color: #009d99;
       color: #007572;
     }
+    header a.study {
+      color: #85eee0;
+      font-size: 13px;
+      font-weight: 650;
+      text-underline-offset: 3px;
+      padding: 6px;
+    }
     header button {
       background: transparent;
       border-color: #486175;
@@ -998,6 +1005,14 @@ SOFTWARE.
       >
         <span>Metric</span><span>US</span>
       </button>
+      <a
+        class="study"
+        id="study"
+        href="platino.html"
+        target="_blank"
+        rel="noopener"
+        >Platino · Cat vs mono ↗</a
+      >
       <button onclick="glossary()">Glossary</button
       ><button onclick="by('help').showModal()">ⓘ &nbsp; Method</button
       ><button onclick="share()">Copy setup link</button
@@ -6166,8 +6181,24 @@ SOFTWARE.
         amount(abs(delta), "m") + (delta < 0 ? " inboard" : " farther outboard")
       );
     }
+    // Send only the starting geometry of enabled leads to the separate study.
+    function studyLink(d, g) {
+      const args = ["us=" + Number(us)];
+      if (g) {
+        const eye = g.boom(d.attach),
+          reach = hypot(eye[0], eye[1]);
+        const rows = names.flatMap((_, i) => {
+          if (!chosen(d, i)) return [];
+          const p = g.points[i];
+          return [[i, p[0], p[1], eye[2] - p[2], reach, g.angle]];
+        });
+        args.push("rig=" + encodeURIComponent(JSON.stringify(rows)));
+      }
+      return "platino.html#" + args.join("&");
+    }
     function update() {
       let d = read();
+      by("study").href = studyLink(d);
       by("unitSwitch").setAttribute?.("aria-checked", String(!!us));
       by("usNote").hidden = !us;
       by("loadUnits").textContent = us
@@ -6861,6 +6892,7 @@ SOFTWARE.
       let g;
       try {
         g = solve(raw);
+        by("study").href = studyLink(d, g);
         by("branch").closest("label").hidden = by("branchHelp").hidden =
           !g.twoPositions;
         if (g.twoPositions && by("branch").options)
@@ -7430,7 +7462,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.27 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.28 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

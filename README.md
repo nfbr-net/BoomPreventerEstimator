@@ -4,6 +4,14 @@
 
 **Experimental engineering model.** The defaults are fictional. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
 
+## Platino and amidships preventers
+
+[Open the separate case study](https://nfbr.net/boom-preventer/platino.html). For offline use keep platino.html beside index.html. Open **Platino · Cat vs mono** in the estimator to include the starting positions of the selected fittings. The link puts the geometry and unit choice in a URL fragment. The study does not edit your setup.
+
+The [Maritime NZ investigation](https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=29) describes the extension line and rail eye failures. Figures 7–8 compare the angles of the actual and hypothetical forward leads in plan. The [Cruising Club of America comparison](https://cruisingclub.org/article/preventer-compare) also considers midships arrangements and boom bending.
+
+The study varies deck position and boom attachment independently. A steady 100 kg sideways force at 4 m supplies the same turning moment in both examples. Each 3D rope resists that moment through its horizontal component across the boom. The comparison excludes dynamic loads, bending, heel and motion. It cannot reconstruct the accident loads or certify a fitting.
+
 ## Safety and limitations
 
 Actual loads may exceed the displayed estimates. The rating comparisons provide no safety factor or certification. A plotted chainplate, cleat or other attachment may be unsuitable. A qualified marine rigger should review all components and their supporting structure. Stay clear of loaded lines and the boom. Never induce a gybe to take measurements.
