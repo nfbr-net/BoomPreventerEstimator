@@ -44,13 +44,19 @@ Run node test.cjs with Node.js 22 or newer. The checks exercise the embedded mod
 
 ## Units, mass and energy
 
-The header switches between metric and US customary display. Input and saved data use metric internally with wind in knots. US cloth weight uses actual square yards, distinct from the sailmaker ounce.
+The Metric / US switch keeps the underlying values. In US mode enter tape distances as decimal feet or feet and inches (6′ 2 1/2″). For custom rope diameter use inches (1/2). Product menus use nominal inch designations. Displayed distances round to 1/64 inch. Input and saved data use metric internally with wind in knots. US cloth weight uses actual square yards, distinct from the sailmaker ounce.
 
 Choose sudden load and estimated energy to include motion. The boom can use three measured masses, three net material areas and density, or an illustrative material and construction preset. The preset uses 35.28 kg at 6 m for cruising aluminium, based on the [Seldén B200 section weight](https://support.seldenmast.com/files/1397201406/595-068-E.pdf). Length scaling, relative construction and material factors, fabric curves and lazybag dimensions are unvalidated assumptions documented in Method. No strength or suitability rating is implied. Use measured inputs when available.
 
 The cloth model uses full sail area to estimate fabric weight. Active area drives wind loading. Reefed material is assumed to remain along the boom. The optional lazybag needs no measurements. A supplied total moment must include its windage.
 
 The [rotational energy balance](https://openstax.org/books/university-physics-volume-1/pages/10-key-equations) adds initial kinetic energy and work over free travel, then driving work during stretch. Enter zero free travel if the tip speed is already specified at engagement. In the constant-moment case, with zero starting speed and fixed driving moment over fixed travel, mass changes speed at engagement but the driving work stays the same. Use scenario inputs only. Never induce a gybe to obtain measurements.
+
+## Diagram positions
+
+Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the pin and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
+
+Only a simulation that approaches equilibrium shows a settled estimate. If the line unloads, or the time window ends first, a possible balance is conditional on continued restraint and damping. The last sample may still be moving. The optional sections in steps 1 and 3 expose engineering assumptions and overrides.
 
 ## Catamaran stretch and rebound
 

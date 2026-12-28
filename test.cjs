@@ -32,6 +32,10 @@ const mockWindow = {
   },
 };
 const {
+  tapeValue,
+  tapeText,
+  positions,
+  pullAngle,
   ropeData,
   elasticity,
   componentChecks,
@@ -56,7 +60,7 @@ const {
   "document",
   "window",
   source +
-    ";return {ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -205,7 +209,7 @@ elements.us.value = "1";
 changeUnits();
 assert.equal(read().us, 1);
 near(read().L, 6);
-assert.ok(Math.abs(elements.L.value - 6 / 0.3048) < 0.0005);
+assert.equal(elements.L.value, "19′ 8 7/32″");
 assert.ok(elements.results.innerHTML.includes("lbf"));
 assert.ok(elements.results.innerHTML.includes("ft·lbf"));
 elements.L.value = "20";
@@ -460,4 +464,70 @@ findTerms("zzzzzz");
 assert.match(elements.terms.innerHTML, /No matching/);
 console.log(
   "Product data, series elasticity, energy, leverage, component limits and glossary passed.",
+);
+
+apply({ ...example(), us: 1 });
+for (const [textValue, inches] of [
+  ["1/2", 0.5],
+  ["3/16", 0.1875],
+  ["1 1/4", 1.25],
+  ["1-1/2", 1.5],
+  ["13/32", 13 / 32],
+  [".75", 0.75],
+]) {
+  near(tapeValue(textValue, "mm"), 25.4 * inches);
+}
+near(tapeValue("6′ 2 1/2″", "m"), 74.5 * 0.0254);
+near(tapeValue("-1' 2\"", "m"), -14 * 0.0254);
+near(tapeValue("6.5", "m"), 6.5 * 0.3048);
+for (const x of [-1.2, 0, 0.02, 4.8, 11, 30])
+  assert.ok(Math.abs(tapeValue(tapeText(x, "m"), "m") - x) < 0.0002);
+for (const bad of ["1/0", "five", "3..2", "-", "/"])
+  assert.ok(!Number.isFinite(tapeValue(bad, "mm")));
+for (const d of [example(), checkSetup, { ...poly, shock: 1 }, poly]) {
+  const g = solve(d),
+    r = g.rows[d.point],
+    p = positions(d, g, r);
+  near(p[0].T, d.shock ? 0 : r.T);
+  if (d.shock) {
+    near(p[1].T, r.T);
+    near(p[1].x, r.rotation);
+  }
+  for (const phase of p) {
+    const e = g.boom(d.attach, g.angle - phase.x),
+      o = g.boom(0),
+      q = g.points[d.point];
+    const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+    near(
+      Math.cos((phase.pull * Math.PI) / 180),
+      (dist(e, o) ** 2 + dist(e, q) ** 2 - dist(o, q) ** 2) /
+        (2 * dist(e, o) * dist(e, q)),
+    );
+  }
+  apply(d);
+  go(3);
+  assert.equal(elements.poses.hidden, false);
+  assert.equal(elements.poses.innerHTML.includes("Maximum stretch"), !!d.shock);
+  elements.pose0.onclick();
+  assert.equal(
+    (elements.views.innerHTML.match(/Initial · taut|Initial hold/g) || [])
+      .length,
+    6,
+  );
+  elements.pose1.onclick();
+  assert.doesNotMatch(
+    elements.views.innerHTML + elements.poses.innerHTML,
+    /NaN|undefined|Infinity/,
+  );
+}
+apply(example());
+go(3);
+assert.match(elements.poses.innerHTML, /Line went slack/);
+elements.pose2.onclick();
+assert.match(elements.readout.textContent, /Static balance/);
+assert.match(elements.readout.textContent, /Pull/);
+go(1);
+assert.ok(elements.poses.hidden);
+console.log(
+  "Fractional US inputs, 3D pull angles, phase selection, slack and steady cases passed.",
 );

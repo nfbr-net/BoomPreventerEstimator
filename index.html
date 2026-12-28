@@ -722,6 +722,72 @@ SOFTWARE.
         display: none;
       }
     }
+
+    #unitSwitch {
+      display: flex;
+      gap: 0;
+      padding: 3px;
+      border-radius: 24px;
+      background: #071d2c;
+    }
+    #unitSwitch span {
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+    #unitSwitch[aria-checked="false"] span:first-child,
+    #unitSwitch[aria-checked="true"] span:last-child {
+      background: #73ead7;
+      color: #0c3042;
+    }
+    #poses {
+      padding: 0 16px 14px;
+    }
+    #poses > div {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    #poses button {
+      text-align: left;
+      white-space: normal;
+      line-height: 1.5;
+      padding: 9px;
+      border-top: 3px solid var(--ink);
+    }
+    #poses b,
+    #poses strong {
+      display: block;
+      color: var(--ink);
+    }
+    #poses button[aria-pressed="true"] {
+      background: #eef8fa;
+      outline: 1px solid var(--ink);
+    }
+    #poses button strong {
+      font-size: 15px;
+    }
+    #poses p {
+      font-size: 12px;
+      margin: 0;
+    }
+    #form .advanced {
+      grid-column: 1/-1;
+      background: #f6fafc;
+      border-radius: 8px;
+    }
+    .advanced summary {
+      font-size: 13px;
+      padding: 10px;
+    }
+    .advanced .fields {
+      padding: 10px;
+    }
+    @media print {
+      #poses button {
+        display: block !important;
+      }
+    }
   </style>
   <header>
     <svg width="37" height="37" viewBox="0 0 40 40">
@@ -736,15 +802,16 @@ SOFTWARE.
     </svg>
     <h1>Boom Preventer Estimator</h1>
     <nav>
-      <select
-        aria-label="Units"
-        style="width: auto; color: #16334a"
-        id="us"
-        onchange="changeUnits()"
+      <input type="hidden" id="us" />
+      <button
+        id="unitSwitch"
+        role="switch"
+        aria-label="US customary units"
+        aria-checked="false"
+        onclick="by('us').value=1-us;changeUnits()"
       >
-        <option value="0">Metric</option>
-        <option value="1">US customary</option>
-      </select>
+        <span>Metric</span><span>US</span>
+      </button>
       <button onclick="glossary()">Glossary</button
       ><button onclick="by('help').showModal()">ⓘ &nbsp; Method</button
       ><button onclick="share()">Copy setup link</button
@@ -780,6 +847,10 @@ SOFTWARE.
         <button id="reset" onclick="resetBoat()">↺ Reset</button>
       </div>
       <p id="status" role="status" style="padding: 0 18px 9px"></p>
+      <p id="usNote" hidden style="padding: 0 18px; font-size: 12px">
+        Use feet and inches (6′ 2 1/2″) or decimal feet. For rope use inches
+        (1/2). Display rounded to 1/64″.
+      </p>
       <div id="form"></div>
       <div class="row pad actions">
         <button id="previous" onclick="go(stage-1)">Back</button
@@ -805,6 +876,7 @@ SOFTWARE.
           ><span style="--c: #008b89">Mainsheet</span
           ><span style="--c: #8063b6">Winch return</span>
         </div>
+        <section id="poses" hidden></section>
       </article>
       <p id="supportNote" style="margin: 9px 4px">
         Blue dashes · three-point rig in plan. The opposite chainplate is
@@ -1462,6 +1534,11 @@ SOFTWARE.
 
     const terminology = [
       [
+        "Geometry",
+        "Preventer pull angle",
+        "At the boom attachment, look back towards the gooseneck pin and then towards the first deck fitting. The angle between these two directions includes height. The yaw lever arm also depends on how much of the pull is horizontal.",
+      ],
+      [
         "Rig",
         "Preventer",
         "A line led from the boom to a deck fitting to resist an unintended swing across the boat.",
@@ -1779,7 +1856,55 @@ SOFTWARE.
     };
     const factor = (u) => (us && conversions[u] ? conversions[u][1] : 1);
     const symbol = (u) => (us && conversions[u] ? conversions[u][0] : u);
-    const amount = (x, u, n = 2) => fmt(x * factor(u), n) + " " + symbol(u);
+
+    function tapeText(x, u) {
+      if (!Number.isFinite(x)) return "—";
+      const feet = u === "m",
+        ticks = Math.round((Math.abs(x) * (feet ? 1000 : 1) * 64) / 25.4);
+      const whole = Math.floor(ticks / 64);
+      let rem = ticks % 64,
+        den = 64;
+      while (rem && rem % 2 === 0) {
+        rem /= 2;
+        den /= 2;
+      }
+      const inch = feet ? whole % 12 : whole;
+      const part =
+        (inch || !rem ? String(inch) : "") +
+        (rem ? (inch ? " " : "") + rem + "/" + den : "");
+      return (
+        (x < 0 && ticks ? "-" : "") +
+        (feet ? Math.floor(whole / 12) + "′ " : "") +
+        part +
+        (feet ? "″" : "")
+      );
+    }
+    function tapeValue(raw, u) {
+      const input = String(raw).trim().replace(/[′’]/g, "'").replace(/″/g, '"');
+      if (!input) return NaN;
+      if (!us || !["mm", "m"].includes(u)) return Number(input) / factor(u);
+      const m = input.match(
+        /^([+-]?)(?:(\d+)\s*(?:'|ft)\s*)?(?:(\d+(?:\.\d+)?|\.\d+)(?!\d*\/))?(?:[\s-]*(\d+)\/(\d+))?\s*("|in)?$/i,
+      );
+      if (
+        !m ||
+        (m[5] !== undefined && Number(m[5]) === 0) ||
+        !(m[2] || m[3] || m[4]) ||
+        (u === "mm" && m[2])
+      )
+        return NaN;
+      const inches =
+        Number(m[3] || 0) + (m[4] ? Number(m[4]) / Number(m[5]) : 0);
+      const val =
+        Number(m[2] || 0) * 12 +
+        inches * (u === "m" && !m[2] && !m[6] ? 12 : 1);
+      return (m[1] === "-" ? -1 : 1) * val * (u === "m" ? 0.0254 : 25.4);
+    }
+    const amount = (x, u, n = 2) =>
+      us && ["m", "mm"].includes(u) && Number.isFinite(x)
+        ? tapeText(x, u) + (u === "mm" ? " in" : "")
+        : fmt(x * factor(u), n) + " " + symbol(u);
+
     function writeValue(k, v) {
       if (k === "bag") {
         by(k).checked = !!v;
@@ -1788,14 +1913,23 @@ SOFTWARE.
       const el = by(k),
         u = units[k],
         f = factor(u);
+      const fractional = us && ["m", "mm"].includes(u);
+      if (["m", "mm"].includes(u)) el.type = fractional ? "text" : "number";
       if (u !== undefined) {
         el.min = limits[k][0] * f;
         el.max = limits[k][1] * f;
         if (el.nextElementSibling)
-          el.nextElementSibling.textContent = symbol(u);
-        if (el.style) el.style.paddingRight = 12 + 7 * symbol(u).length + "px";
+          el.nextElementSibling.textContent =
+            fractional && u === "m" ? "" : symbol(u);
+        if (el.style)
+          el.style.paddingRight =
+            fractional && u === "m" ? "6px" : 12 + 7 * symbol(u).length + "px";
       }
-      el.value = Number.isFinite(v) ? Number((v * f).toPrecision(5)) : "";
+      el.value = Number.isFinite(v)
+        ? fractional
+          ? tapeText(v, u)
+          : Number((v * f).toPrecision(5))
+        : "";
       cache[k] = [el.value, v];
     }
     function changeUnits() {
@@ -1874,7 +2008,7 @@ SOFTWARE.
       1,
     );
 
-    menu("rope", "Rope material and construction", [
+    menu("rope", "Line construction", [
       "Custom · measured stretch",
       "Polyester / Dacron double braid · XLS3",
       "Performance HMPE blend · MLX3",
@@ -1885,7 +2019,7 @@ SOFTWARE.
     for (let i = 1; i < lines.length; i++)
       menu(
         "size" + i,
-        "Nominal diameter",
+        "Line diameter",
         lines[i].sizes.map((r) => r[0] + " mm"),
         lines[i].sizes.findIndex((r) => r[0] === 12),
       );
@@ -1930,14 +2064,31 @@ SOFTWARE.
       "Device with measured extension",
       "Nylon rope section in series",
     ]);
+    html +=
+      '<details class="advanced" id="sourceModes"><summary>Optional · override load estimates</summary><div class="fields">';
     menu("drive", "How is the sail load estimated?", [
       "Apparent wind estimate",
       "Known turning moment",
     ]);
 
-    menu("shock", "How does the boom move?", [
+    menu("energyMode", "Energy at line engagement", [
+      "Estimate from boom, sail and wind",
+      "Enter known energy",
+    ]);
+    menu(
+      "massMode",
+      "Boom mass source",
+      [
+        "Measured masses by third",
+        "Material and net section areas",
+        "Estimate from material and construction",
+      ],
+      2,
+    );
+    html += "</div></details>";
+    menu("shock", "What do you want to compare?", [
       "Steady hold",
-      "Sudden catch · constant turning moment",
+      "Sudden catch · fixed driving load",
       "Catamaran · stretch and rebound",
     ]);
     menu("direction", "Apparent wind from", [
@@ -1956,22 +2107,8 @@ SOFTWARE.
     options.bag = ["No", "Yes"];
     html +=
       '<label class="wide" style="display:block;font-size:14px"><input style="width:auto;appearance:auto;margin-right:8px" id="bag" type="checkbox">Estimate lazybag weight and windage</label>';
-    menu("energyMode", "Energy at line engagement", [
-      "Estimate from boom, sail and wind",
-      "Enter known energy",
-    ]);
     menu("spar", "Boom material", ["Aluminium", "Carbon", "Wood"]);
     menu("build", "Construction", ["Racing", "Cruising", "Offshore"], 1);
-    menu(
-      "massMode",
-      "Boom mass source",
-      [
-        "Measured masses by third",
-        "Material and net section areas",
-        "Estimate from material and construction",
-      ],
-      2,
-    );
     html += '<p id="preset"></p>';
     menu("cloth", "Mainsail material", [
       "Woven polyester (Dacron)",
@@ -2034,7 +2171,7 @@ SOFTWARE.
     field("block", "Mainsheet station", 4.5);
     field("attach", "Preventer station", 4);
     hint(
-      "¹ Pin to clew along the spar for the selected reef. This locates the sail on the drawing. Set the force arm independently in step 3.",
+      "¹ Pin to clew along the spar for the selected reef. This locates the sail on the drawing. Check the assumed sail force position in optional settings.",
     );
     start("Locate the boom and sheets", true);
     field("offset", "Tip offset", 4.5);
@@ -2184,7 +2321,7 @@ SOFTWARE.
     field("travel", "Added extension", 120, "mm");
     field("sref", "Device test load", 5, "kN");
     field("cap", "Maximum travel", 250, "mm");
-    start("Check component ratings", true);
+    start("Component ratings · optional", false);
     hint(
       "Enter verified limits for this installation and load direction. Zero means unknown. Use the supplier’s working limit for each component. A break force is a separate reference, never a working limit.",
     );
@@ -2207,7 +2344,14 @@ SOFTWARE.
     html += '</div></details></div><div id="panel3" class="fields pad">';
     html +=
       '<p id="reviewLine"></p><div class="row wide"><button onclick="jumpTo(\'rope\')">Change rope</button><button onclick="jumpTo(\'lineWLL\')">Enter ratings</button></div>';
-    hint("<b>Set the driving load</b>");
+    hint("<b>Check wind and sail area</b>");
+    field("wind", "Apparent wind", 22, "kn", 0, 300);
+    refs.forEach((s, i) =>
+      field("area" + i, s + " area", [52, 40, 30, 21][i], "m²"),
+    );
+    field("chord", "Free tip travel", 0.3);
+    html +=
+      '<p id="motionHelp">How far can the tip move before the line tightens? Use a straight distance. Use zero if already taut. Never induce a gybe to measure this.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Optional · load and mass assumptions</summary><div class="fields">';
     field("moment", "Turning moment", 4, "kN·m");
     html +=
       '<p id="heightHint">Vertical sensitivity · choose a tip rise and drop to test at first arrest. Topping lift assumed slack. Vang base is on the centreline.</p>';
@@ -2217,11 +2361,9 @@ SOFTWARE.
     field("vangZ", "Base above deck", 0.25);
     field("vangDeck", "Deck at base ±", 0, "m", -100);
     field("vangForce", "Vang pull", 1, "kN");
-    field("wind", "Apparent wind", 22, "kn", 0, 300);
     field("coef", "Sail force coefficient", 1, "", 0, 10);
 
     refs.forEach((s, i) => {
-      field("area" + i, s + " area", [52, 40, 30, 21][i], "m²");
       field("arm" + i, "Sail force arm¹", [2.1, 1.9, 1.7, 1.5][i]);
     });
     hint(
@@ -2243,11 +2385,8 @@ SOFTWARE.
     field("extras", "Battens & trim", 5, "kg");
     html += '<p id="clothHelp"></p>';
     field("speed", "Initial tip speed", 0, "m/s", 0, 100);
-    field("chord", "Free tip travel", 0.3);
-    html +=
-      '<p id="motionHelp">Use a scenario speed and the straight distance between tip positions before the line becomes taut. The geometry inputs describe the taut position. If speed is already known at engagement, set travel to zero. Never induce a gybe to measure speed.</p>';
-    html += '<p id="bagHelp"></p>';
     field("energy", "At engagement", 500, "J", 0, 1e8);
+    html += "</div></details>";
     hint(
       "Results update as you type. Select an attachment in the table to compare it in the diagrams.",
     );
@@ -2291,6 +2430,11 @@ SOFTWARE.
     }
     let boat = 0;
     function apply(d) {
+      by("sourceModes").open = by("physics").open = !!(
+        d.drive ||
+        d.energyMode ||
+        d.massMode !== 2
+      );
       boat = d.boat;
       us = d.us;
       for (let k in defaults) if (k != "boat") writeValue(k, d[k]);
@@ -2315,7 +2459,7 @@ SOFTWARE.
               ? NaN
               : cache[k]?.[0] === v
                 ? cache[k][1]
-                : Number(v) / factor(units[k]);
+                : tapeValue(v, units[k]);
         }
       return d;
     }
@@ -3317,18 +3461,18 @@ SOFTWARE.
         if (d.snub === 1 && T * cs * 1000 > d.cap)
           return fail("Snubber travel limit exceeded.");
         let factor = d.returning ? len(diff(unit(tail), q.u)) : 1;
-        const eq = d.shock
+        const eq = dynamic
           ? null
           : restingPosition(state, angle, M, curve, initialLength);
         const validEq = eq && (d.snub !== 1 || eq.T * cs * 1000 <= d.cap);
         const balance = validEq
           ? { ...eq, stretch: curve.extension(eq.T) }
           : null;
-        const lineLoad = max(T, balance?.T || 0);
+        const lineLoad = d.shock ? T : max(T, balance?.T || 0);
         let peakDeck = T * factor;
         if (d.returning) {
           const turn = unit(tail);
-          const reach = balance?.x || rotation;
+          const reach = d.shock ? rotation : balance?.x || 0;
           for (let j = 1; j <= 128 && reach > 0; j++) {
             const u = state(angle - (reach * j) / 128);
             peakDeck = max(
@@ -3375,7 +3519,114 @@ SOFTWARE.
         sheet: len(diff(boom(d.block), car)),
       };
     }
-    function draw(d, g, view, rotation = 0) {
+    function pullAngle(d, g, x) {
+      const eye = g.boom(d.attach, g.angle - x);
+      const a = unit(diff(g.boom(0), eye)),
+        b = unit(diff(g.points[d.point], eye));
+      return (
+        (Math.acos(
+          max(
+            -1,
+            min(
+              1,
+              a.reduce((v, n, i) => v + n * b[i], 0),
+            ),
+          ),
+        ) *
+          180) /
+        PI
+      );
+    }
+    function positions(d, g, r) {
+      const h = r.history;
+      const initial = h?.samples[0] || { x: 0, T: d.shock ? 0 : r.T };
+      const peak = h?.peak || { x: r.rotation, T: r.T };
+      const settled = h ? h.eq : r.balance;
+      return [
+        [
+          initial,
+          d.shock ? "Initial · taut" : "Initial hold",
+          "#35588f",
+          "7 4",
+        ],
+        [d.shock ? peak : null, "Maximum stretch", "#ac4208", ""],
+        [
+          settled,
+          h?.stop.startsWith("Near equilibrium")
+            ? "Settled estimate"
+            : "Possible balance",
+          "#007363",
+          "2 4",
+        ],
+      ]
+        .filter(([z]) => z)
+        .map(([z, title, color, dash]) => ({
+          ...z,
+          source: z,
+          title,
+          color,
+          dash,
+          pull: pullAngle(d, g, z.x),
+        }));
+    }
+    function plotPositions(d, g, r, current, show) {
+      const poses = positions(d, g, r);
+      const active =
+        poses.find((p) => p.source === current) ||
+        poses.find((p) => abs(p.x - current.x) < 1e-9);
+      const layers = poses.filter((p) => p !== active);
+      if (active) layers.push(active);
+      by("views").innerHTML = [0, 1, 2]
+        .map((i) => draw(d, g, i, current.x, layers))
+        .join("");
+      const box = by("poses");
+      box.hidden = false;
+      const notes = !d.shock
+        ? "Steady hold has no shock peak. "
+        : r.history?.stop.startsWith("Line unloaded")
+          ? "Line went slack. A final position cannot be predicted. "
+          : !r.history?.stop.startsWith("Near equilibrium")
+            ? "Settling unconfirmed. "
+            : "";
+      box.innerHTML =
+        "<div>" +
+        poses
+          .map(
+            (p, i) =>
+              '<button id="pose' +
+              i +
+              '" style="--ink:' +
+              p.color +
+              '" aria-pressed="' +
+              (active === p) +
+              '"><b>' +
+              ["┄ ", "━ ", "┈ "][
+                p.dash ? (p.dash.startsWith("7") ? 0 : 2) : 1
+              ] +
+              p.title +
+              "</b><strong>" +
+              amount(p.T, "kN", 2) +
+              "</strong>" +
+              fmt(p.pull, 1) +
+              "° pull · " +
+              fmt(((g.angle - p.x) * 180) / PI, 1) +
+              "° out</button>",
+          )
+          .join("") +
+        "</div><p>Select a position to highlight it in all views. Pull is measured at the boom attachment, between the directions to the gooseneck pin and deck fitting. Out is the boom angle from the centreline. " +
+        notes +
+        (!r.history?.eq && !r.balance ? "No resting balance found." : "") +
+        "</p>";
+      poses.forEach(
+        (p, i) =>
+          (by("pose" + i).onclick = () => {
+            show(p.source);
+            by("pose" + i).focus?.({ preventScroll: true });
+          }),
+      );
+    }
+
+    function draw(d, g, view, rotation = 0, poses = []) {
       const boom = (l) => g.boom(l, g.angle - rotation);
       const { s, car, points } = g,
         top = view === 0,
@@ -3700,7 +3951,7 @@ SOFTWARE.
         line(points[d.point], points[4], purple, 3, "7 5");
         dot(points[4], purple, 5, "Winch");
       }
-      if (rotation) line(boom(0), g.boom(d.L), "#859bab", 2, "6 4");
+
       line(boom(0), boom(d.L), navy, top ? 7 : 5);
       for (const lower of g.lowers) line(lower, boom(d.block), teal, 3, "5 4");
       line(boom(d.attach), points[d.point], orange, 3.5);
@@ -3718,6 +3969,23 @@ SOFTWARE.
       dot(boom(d.foot), "#976928", 4, "Mainsail clew");
       dot(boom(d.block), teal, 5, "Mainsheet station");
       dot(boom(d.attach), orange, 5, "Preventer station");
+      for (const z of poses) {
+        const endpoint = g.boom(d.L, g.angle - z.x);
+        const eye = g.boom(d.attach, g.angle - z.x);
+        const active = abs(z.x - rotation) < 1e-9;
+        const title =
+          z.title +
+          " · " +
+          amount(z.T, "kN") +
+          " · " +
+          fmt(z.pull, 1) +
+          "° pull";
+        svg += "<g><title>" + title + "</title>";
+        line(boom(0), endpoint, z.color, active ? 2.6 : 1.8, z.dash);
+        line(eye, points[d.point], z.color, active ? 2.4 : 1.8, z.dash);
+        dot(endpoint, z.color, active ? 5 : 3.5, title);
+        svg += "</g>";
+      }
       if (view === 2) label(boom(0), "Gooseneck", navy, 30, -12);
       dot(points[d.point], orange, 6, names[d.point]);
       if (top) {
@@ -3905,11 +4173,9 @@ SOFTWARE.
         (eq ? '<button id="eq">Static balance</button>' : "") +
         '</div><div id="readout" style="margin:10px 0"></div><p>' +
         h.stop +
-        " · Dashed grey shows the initial boom. Static balance is a possible resting point. Settling depends on damping and other restraints.</p>";
+        " · Static balance is a possible resting point. Settling depends on damping and other restraints.</p>";
       function show(z) {
-        by("views").innerHTML = [0, 1, 2]
-          .map((i) => draw(d, g, i, z.x))
-          .join("");
+        plotPositions(d, g, g.rows[d.point], z, show);
         const px = (width * z.t) / end;
         by("cursor").setAttribute?.("d", z === eq ? "" : "M" + px + " 0V80");
         by("scrub").value = Math.max(0, samples.indexOf(z));
@@ -3917,6 +4183,7 @@ SOFTWARE.
           z === eq ? "Static balance" : fmt(z.t, 3) + " s",
           "Boom " + fmt(((g.angle - z.x) * 180) / PI, 1) + "°",
           "Line " + amount(z.T, "kN"),
+          "Pull " + fmt(pullAngle(d, g, z.x), 1) + "°",
           "Driving moment " + amount(z.m, "kN·m"),
         ].join(" · ");
       }
@@ -3982,6 +4249,15 @@ SOFTWARE.
     }
     function update() {
       let d = read();
+      by("unitSwitch").setAttribute?.("aria-checked", String(!!us));
+      by("usNote").hidden = !us || stage === 3;
+      for (const [k, [low, high]] of Object.entries(limits)) {
+        by(k).setCustomValidity?.(
+          Number.isFinite(d[k]) && d[k] >= low && d[k] <= high
+            ? ""
+            : "Check this measurement and its units.",
+        );
+      }
       persist(d);
       for (let i = 1; i < lines.length; i++) {
         const el = by("size" + i);
@@ -3993,6 +4269,9 @@ SOFTWARE.
       }
       by("ropeInfo").innerHTML = lineInfo(d);
       by("reviewLine").textContent =
+        (ropeData(d).product?.material
+          ? ropeData(d).product.material + " · "
+          : "") +
         ropeData(d).name +
         (d.snub === 2
           ? " + " + snubberData(d).name
@@ -4109,7 +4388,7 @@ SOFTWARE.
       const estimating = d.shock && (!d.energyMode || d.shock === 2);
       if (by("shock").options) by("shock").options[2].disabled = !!d.boat;
       by("modelHint").textContent = d.boat
-        ? "Monohull · fixed geometry only. Heel and rebound are not modelled."
+        ? "Monohull · fixed hull. Heel and rebound are not modelled."
         : d.shock === 2
           ? "Level catamaran · follows the first arrest and rebound. " +
             (d.drive
@@ -4145,7 +4424,7 @@ SOFTWARE.
       by("preset").textContent =
         preset +
         (estimating
-          ? "Confirm the estimate or use measured section data."
+          ? "Check the example values in step 3."
           : "Mass affects estimated motion only. Select sudden load to model motion.");
       if (estimating) {
         by("area0").closest("label").hidden = false;
@@ -4172,6 +4451,19 @@ SOFTWARE.
             : "Zero uses a rough area-based fabric estimate. Override with supplier data.") +
           (us ? " Use ounces per square yard, not sailmaker ounces." : "");
       }
+      by("assumptions").textContent =
+        (d.drive
+          ? "Using a specified moment."
+          : "Assumed sail force at " +
+            amount(d["arm" + d.reef], "m") +
+            " from the pin, coefficient " +
+            d.coef +
+            ".") +
+        (estimating ? " " + preset : "") +
+        (d.shock && !d.energyMode
+          ? " Starting speed " + amount(d.speed, "m/s") + "."
+          : "");
+
       by("rig").closest("label").hidden = !!d.boat;
       for (const k of ["stayX", "stayY", "stayZ", "maxOut"])
         by(k).closest("label").hidden = !!(d.boat || d.rig);
@@ -4331,6 +4623,8 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      by("poses").hidden = true;
+      by("poses").innerHTML = "";
       by("response").hidden = true;
       by("ruler").innerHTML = "";
       let g;
@@ -4385,7 +4679,7 @@ SOFTWARE.
       ].sort((a, b) => a[1] - b[1]);
       by("ruler").innerHTML =
         '<div class="row"><h2>Along the boom</h2><small>From gooseneck pin · ' +
-        (us ? "feet" : "metres") +
+        (us ? "feet and inches" : "metres") +
         '</small></div><div class="rail">' +
         stations
           .map(
@@ -4408,7 +4702,7 @@ SOFTWARE.
               '">' +
               name +
               " " +
-              fmt(x * factor("m")) +
+              (us ? tapeText(x, "m") : fmt(x)) +
               "</strong>",
           )
           .join("") +
@@ -4452,7 +4746,13 @@ SOFTWARE.
         msg.push(
           "The calculated motion requires more mainsheet span. Check for restraint before interpreting these loads.",
         );
-      if (r.history && stage === 3) showTrace(d, g, r.history);
+      if (stage === 3 && !r.reason) {
+        if (r.history) showTrace(d, g, r.history);
+        else {
+          const show = (z) => plotPositions(d, g, r, z, show);
+          show({ x: r.rotation, T: r.T });
+        }
+      }
       if (!d.setback)
         msg.push(
           "The mast front and pin coincide. For older setups remeasure deck offsets from the front face before setting the pin setback.",
@@ -4517,7 +4817,9 @@ SOFTWARE.
         '<div class="card">' +
         name +
         "<strong>" +
-        fmt(n * factor(u), u === "kN" && us ? 0 : 2) +
+        (us && u === "mm"
+          ? tapeText(n, u)
+          : fmt(n * factor(u), u === "kN" && us ? 0 : 2)) +
         " <small>" +
         symbol(u) +
         "</small></strong><p>" +
@@ -4570,9 +4872,9 @@ SOFTWARE.
               ')">' +
               names[i] +
               "</button></td><td>" +
-              fmt(v.length * factor("m")) +
+              (us ? tapeText(v.length, "m") : fmt(v.length)) +
               "</td><td>" +
-              fmt(v.arm * factor("m")) +
+              (us ? tapeText(v.arm, "m") : fmt(v.arm)) +
               "</td><td>" +
               fmt(v.T * factor("kN")) +
               "</td><td>" +
@@ -4661,6 +4963,8 @@ SOFTWARE.
       }
     }
     by("form").oninput = (e) => {
+      if (["drive", "energyMode", "massMode", "vang"].includes(e.target.id))
+        by("physics").open = true;
       if (
         [
           "snub",
@@ -4788,7 +5092,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.18 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.19 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
