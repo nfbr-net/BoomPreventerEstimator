@@ -673,6 +673,12 @@ SOFTWARE.
           ><span style="--c: #8063b6">Winch return</span>
         </div>
       </article>
+      <article
+        id="response"
+        class="pad"
+        style="margin-top: 14px"
+        hidden
+      ></article>
       <article id="ruler" class="pad"></article>
       <div id="message" role="alert"></div>
       <div id="results" aria-live="polite"></div>
@@ -704,7 +710,8 @@ SOFTWARE.
       visual check only. The model uses the independently supplied sail area and
       force arm or yaw moment. Measure horizontal distances along and across the
       boat, and vertical heights from that datum. Use the same units throughout.
-      Hull outlines are illustrative. Diagrams show the initial taut position.
+      Hull outlines are illustrative. Diagrams start at engagement. Step 3 opens
+      the time response at first arrest.
     </p>
     <p>
       For two tape distances, use the genoa tack pin on a catamaran or the bow
@@ -750,14 +757,44 @@ SOFTWARE.
       travel limit. Beyond that limit results are withheld.
     </p>
     <p>
-      The optional shock case starts taut with zero preload, specified kinetic
-      energy E at engagement and constant driving moment M. For centreward
-      rotation θ in radians, the increase x in boom-to-fitting distance stores
-      x²/(2C) = E + Mθ at arrest. The solver searches to centreline or loss of
-      leverage, whichever comes first. It reports line and fitting forces at
-      arrest. Near-limit solutions can be missed. Enter E in the displayed
-      energy units, for example ½ Iω² for a known rotational inertia and angular
-      speed. Zero energy still models a suddenly applied torque.
+      <b>Level catamaran time response.</b> The boom rotates about a vertical
+      axis at a fixed pitch. At each time step the effective normal airflow at
+      radius r equals the component of apparent air velocity normal to the boom
+      minus r times inward angular speed. The signed pressure approximation uses
+      that speed times its absolute value for the sail and bag separately. Its
+      moment can grow or fall. A specified total moment instead stays constant.
+      Direction presets are scenarios with no measured angles. A bow quarter is
+      halfway between ahead and the beam on the boom side.
+    </p>
+    <p>
+      Fourth-order Runge–Kutta integrates torque divided by rotational inertia.
+      The spring only pulls when extended. The simulation updates its lever arm
+      and stops at slack on rebound, a near-balanced state or a time limit. The
+      time display starts at engagement. The peak cards and comparison table
+      describe first arrest, even when viewing other samples. The static marker
+      solves for zero net torque at zero speed. Relative airflow can damp
+      motion. With constant torque there is no damping. No physical breaking
+      limits are inferred.
+    </p>
+    <p>
+      The height comparison keeps the first arrest yaw fixed. It changes the
+      actual stretched length of the preventer and checks sheet span. An
+      optional tension vang changes only the vertical moment check. Positive
+      moments lower the tip. Topping lift, sheet restraint, sail shape, twist,
+      battens, heel and vertical acceleration are outside the time solver.
+      Monohulls retain only steady and constant-moment estimates. No heel model
+      is included.
+    </p>
+    <p>
+      The constant-moment shock case starts taut with zero preload, specified
+      kinetic energy E at engagement and constant driving moment M. For
+      centreward rotation θ in radians, the increase x in boom-to-fitting
+      distance stores x²/(2C) = E + Mθ at arrest. The solver searches to
+      centreline or loss of leverage, whichever comes first. It reports line and
+      fitting forces at arrest. Near-limit solutions can be missed. Enter E in
+      the displayed energy units, for example ½ Iω² for a known rotational
+      inertia and angular speed. Zero energy still models a suddenly applied
+      torque.
     </p>
     <p>
       Motion uses three uniform boom sections with independent masses. Each
@@ -788,9 +825,10 @@ SOFTWARE.
     <p>
       Starting rotational energy is ½ I(v/R)² for horizontal tip speed v and
       radius R. A straight tip displacement c adds driving work M × 2
-      asin(c/(2R)) before engagement. Constant moment continues through stretch.
-      Known engagement energy includes all pre-catch motion. A known moment
-      includes all windage. See
+      asin(c/(2R)) before engagement. This constant-moment formula applies only
+      to the first-arrest shortcut. The time response integrates changing torque
+      instead. Known engagement energy includes all pre-catch motion. A known
+      moment includes all windage. See
       <a
         href="https://openstax.org/books/university-physics-volume-1/pages/10-key-equations"
         >OpenStax rotational mechanics</a
@@ -979,7 +1017,20 @@ SOFTWARE.
 
     menu("shock", "Which load case?", [
       "Steady hold",
-      "Sudden load + kinetic energy",
+      "First arrest · constant moment",
+      "Catamaran · stretch and rebound",
+    ]);
+    menu("direction", "Apparent wind from", [
+      "Beam on boom side",
+      "Bow quarter on boom side",
+      "Stern quarter on boom side",
+      "Directly ahead",
+      "Normal to boom at engagement",
+    ]);
+    html += '<p id="modelHint"></p>';
+    menu("vang", "Is a pulling vang fitted?", [
+      "No vang",
+      "Yes · include in vertical check",
     ]);
     defaults.bag = 0;
     options.bag = ["No", "Yes"];
@@ -1105,6 +1156,13 @@ SOFTWARE.
     html += '</div></details></div><div id="panel3" class="fields pad">';
     hint("<b>Set the driving load</b>");
     field("moment", "Yaw moment", 4, "kN·m");
+    html +=
+      '<p id="heightHint">Vertical sensitivity · choose a tip rise and drop to test at first arrest. Topping lift assumed slack. Vang base is on the centreline.</p>';
+    field("heightTest", "Tip change ±", 0.25);
+    field("vangEye", "Vang eye from pin", 1.5);
+    field("vangBase", "Base aft of front", 0.25, "m", -100);
+    field("vangZ", "Base height", 0.25);
+    field("vangForce", "Vang pull", 1, "kN");
     field("wind", "Apparent wind", 22, "kn", 0, 300);
     field("coef", "Effective coeff.", 1, "", 0, 10);
 
@@ -1133,7 +1191,7 @@ SOFTWARE.
     field("speed", "Initial tip speed", 0, "m/s", 0, 100);
     field("chord", "Free tip travel", 0.3);
     html +=
-      '<p id="motionHelp">Use a scenario speed and the straight distance between tip positions before the line becomes taut. The diagram shows the taut position. If speed is already known at engagement, set travel to zero. Never induce a gybe to measure speed.</p>';
+      '<p id="motionHelp">Use a scenario speed and the straight distance between tip positions before the line becomes taut. The geometry inputs describe the taut position. If speed is already known at engagement, set travel to zero. Never induce a gybe to measure speed.</p>';
     html += '<p id="bagHelp"></p>';
     field("energy", "At engagement", 500, "J", 0, 1e8);
     hint(
@@ -1173,6 +1231,8 @@ SOFTWARE.
     }
     function changeBoat(i) {
       if (boat !== i) switchRef(i);
+      if (i !== boat && Number(by("shock").value) !== 0)
+        by("shock").value = i ? 1 : 2;
       boat = i;
       update();
     }
@@ -1231,14 +1291,18 @@ SOFTWARE.
     function restore() {
       ready = false;
       let n = 1,
-        d = defaults,
-        notice = "";
+        d = { ...defaults, shock: 2 },
+        notice = "",
+        loaded = false;
       shared = !!window.location?.hash.startsWith("#setup=");
       try {
         const hash = shared
           ? window.location.hash
           : window.localStorage?.getItem(storageKey);
-        if (hash) [n, d] = decode(hash);
+        if (hash) {
+          [n, d] = decode(hash);
+          loaded = true;
+        }
       } catch {
         notice = "Setup could not be read · showing examples";
       }
@@ -1247,7 +1311,7 @@ SOFTWARE.
       ready = true;
       if (notice) statusText(notice);
       else if (shared) statusText("Shared setup · edits saved in this URL");
-      else if (d !== defaults) statusText("✓ Restored from this browser");
+      else if (loaded) statusText("✓ Restored from this browser");
       else statusText("Example setup · edits save in this browser");
     }
     async function share() {
@@ -1265,7 +1329,7 @@ SOFTWARE.
     window.onhashchange = restore;
     function resetBoat() {
       if (confirm("Replace all measurements with the example setup?")) {
-        apply(defaults);
+        apply({ ...defaults, shock: 2 });
         go(1);
       }
     }
@@ -1321,6 +1385,16 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      for (let k of [
+        "direction",
+        "heightTest",
+        "vang",
+        "vangEye",
+        "vangBase",
+        "vangZ",
+        "vangForce",
+      ])
+        if (!Object.hasOwn(d, k)) d[k] = defaults[k];
       if (!Object.hasOwn(d, "build")) d.build = 1;
       if (!Object.hasOwn(d, "us")) {
         for (const k of [
@@ -1491,6 +1565,168 @@ SOFTWARE.
         sparMass: root + mid + end + d.gear,
       };
     }
+    // Positive rotation is toward the centreline. Torque in kN m, inertia in kg m².
+    function catWind(d, angle, R, bagArea) {
+      const V = (d.wind * 1852) / 3600;
+      const dir = [0, PI / 4, -PI / 4, PI / 2, angle][d.direction];
+      const arm = d["arm" + d.reef],
+        area = d["area" + d.reef] * d.coef;
+      return (x, v, bagOnly = false) => {
+        if (d.drive) return bagOnly ? 0 : d.moment;
+        const normal = V * cos(angle - x - dir);
+        function torque(radius, area) {
+          const w = normal - v * radius;
+          return 0.0006125 * area * radius * w * abs(w);
+        }
+        return (bagOnly ? 0 : torque(arm, area)) + torque(R / 2, bagArea);
+      };
+    }
+    // Integrate angular position, speed and the work of the driving torque together.
+    function advance(y, h, I, wind, spring) {
+      const [x, v, w] = y;
+      function slope(a, b) {
+        const m = wind(a, b);
+        return [b, ((m - spring(a)) * 1000) / I, m * b * 1000];
+      }
+      const a = slope(x, v),
+        b = slope(x + (a[0] * h) / 2, v + (a[1] * h) / 2);
+      const c = slope(x + (b[0] * h) / 2, v + (b[1] * h) / 2),
+        e = slope(x + c[0] * h, v + c[1] * h);
+      return y.map((z, i) => z + (h * (a[i] + 2 * b[i] + 2 * c[i] + e[i])) / 6);
+    }
+    function crossing(y, h, step, passed) {
+      let lo = 0,
+        hi = h;
+      for (let i = 0; i < 30; i++) {
+        const mid = (lo + hi) / 2;
+        if (passed(step(y, mid))) hi = mid;
+        else lo = mid;
+      }
+      return [step(y, hi), hi];
+    }
+    function engagement(d, k, R, wind) {
+      if (d.energyMode)
+        return {
+          ...k,
+          E: d.energy,
+          tipSpeed: R * sqrt((2 * d.energy) / k.I),
+          wind: 0,
+        };
+      const start = -2 * asin(d.chord / (2 * R));
+      let y = [start, d.speed / R, 0];
+      const step = (y, h) => advance(y, h, k.I, wind, () => 0);
+      for (let i = 0; y[0] < 0 && i < 12000; i++) {
+        let z = step(y, 0.001);
+        if (z[0] >= 0) z = crossing(y, 0.001, step, (u) => u[0] >= 0)[0];
+        check(
+          z.every(Number.isFinite) && z[1] > 0 && z[0] >= y[0],
+          "The boom does not reach the taut position under this wind. Check wind direction, speed and travel.",
+        );
+        y = z;
+      }
+      check(y[0] >= 0, "The boom did not engage in 12 seconds.");
+      const E = (k.I * y[1] ** 2) / 2;
+      check(
+        abs(E - (k.boomKE + k.sailKE + k.bagKE + y[2])) < 0.001 * max(1, E),
+        "Free travel could not be resolved. Check inertia and speed.",
+      );
+      return { ...k, E, tipSpeed: R * y[1], wind: y[2] };
+    }
+    function catResponse(d, k, angle, p, R, wind, C, cs, l0) {
+      const radius = (d.attach * R) / d.L;
+      const dz = d.z + ((d.tip - d.z) * d.attach) / d.L - p[2];
+      const I = k.I;
+      function at(x) {
+        const a = angle - x,
+          X = radius * cos(a),
+          Y = radius * sin(a);
+        const l = hypot(X - p[0], Y - p[1], dz);
+        const arm = (X * p[1] - Y * p[0]) / l;
+        const T = max(0, l - l0) / C;
+        return { arm, T, torque: T * arm };
+      }
+      const spring = (x) => at(x).torque;
+      const step = (y, h) => advance(y, h, I, wind, spring);
+      let y = [0, sqrt((2 * k.E) / I), 0],
+        time = 0,
+        peak = null,
+        stop = "End of time window";
+      const sample = ([x, v, work], t) => ({
+        x,
+        v,
+        work,
+        t,
+        T: at(x).T,
+        m: wind(x, v),
+      });
+      const samples = [sample(y, 0)];
+      const fail = (reason) => ({ reason });
+      if (!y[1] && wind(0, 0) <= 0)
+        return fail("No inward motion at engagement.");
+      const dt = min(0.002, (0.045 * sqrt((C * I) / 1000)) / radius);
+      if (!(dt > 1e-6))
+        return fail("The spring is too stiff for this time step.");
+      const every = max(1, Math.floor(0.008 / dt));
+      for (let i = 0; i < 30000 && time < 5; i++) {
+        let z = step(y, dt),
+          h = dt;
+        const turn = !peak && z[1] <= 0;
+        if (turn) [z, h] = crossing(y, h, step, (u) => u[1] <= 0);
+        if (!z.every(Number.isFinite))
+          return fail(
+            "Time integration failed. Check the inertia and stiffness.",
+          );
+        if (z[0] >= angle || at(z[0]).arm <= 0)
+          return fail("Centreline or loss of leverage reached before arrest.");
+        if (d.snub && at(z[0]).T * cs * 1000 > d.cap)
+          return fail("Snubber travel limit exceeded during motion.");
+        if (peak && z[0] <= 0) {
+          [z, h] = crossing(y, h, step, (u) => u[0] <= 0);
+          stop =
+            "Line unloaded on rebound. Further travel depends on the mainsheet.";
+          samples.push(sample(z, time + h));
+          break;
+        }
+        time += h;
+        y = z;
+        const snap = sample(y, time);
+        if (turn) {
+          peak = snap;
+          if (
+            abs(0.5 * C * peak.T ** 2 * 1000 - peak.work - k.E) >
+            0.002 * max(1, k.E + abs(peak.work))
+          )
+            return fail("Energy check failed. Review inputs.");
+        }
+        if (turn || i % every === 0) samples.push(snap);
+        if (
+          peak &&
+          time > peak.t + 0.1 &&
+          abs(y[1]) < 0.0005 &&
+          abs(spring(y[0]) - wind(y[0], 0)) < 0.0001
+        ) {
+          stop = "Near equilibrium in this model";
+          samples.push(snap);
+          break;
+        }
+      }
+      if (!peak)
+        return fail("No first arrest resolved within the simulation window.");
+      // Find the first restoring equilibrium between the taut and first arrest positions.
+      let eq = null;
+      if (wind(0, 0) > 0 && spring(peak.x) >= wind(peak.x, 0)) {
+        let lo = 0,
+          hi = peak.x;
+        for (let j = 0; j < 50; j++) {
+          const a = (lo + hi) / 2;
+          if (spring(a) > wind(a, 0)) hi = a;
+          else lo = a;
+        }
+        eq = sample([hi, 0, 0], null);
+      }
+      return { peak, samples, stop, eq };
+    }
+
     function solve(d) {
       check(
         valid(d),
@@ -1569,12 +1805,39 @@ SOFTWARE.
       // Screening assumptions for a full-length cover, independent of the reefed cloth mass.
       const bagMass = d.bag ? d.L * (1.05 * 0.32 + 0.25) + 0.6 : 0;
       const bagArea = d.bag ? R * (0.16 + 0.05 * d.reef) : 0;
-      const bagMoment =
+      let bagMoment =
         d.bag && !d.drive
           ? (0.0006125 * ((d.wind * 1852) / 3600) ** 2 * bagArea * R) / 2
           : 0;
       M += bagMoment;
-      const kinetic = motion({ ...d, bagMass }, R, angle, M);
+      const dynamic = d.shock === 2;
+      if (dynamic && d.vang)
+        check(
+          d.vangEye > 0 && d.vangEye <= d.L,
+          "Check the vang eye distance along the boom.",
+        );
+      check(
+        !dynamic || !d.boat,
+        "Time response is only available for a level catamaran.",
+      );
+      const wind = catWind(d, angle, R, bagArea);
+      if (dynamic) {
+        M = wind(0, 0);
+        bagMoment = wind(0, 0, true);
+      }
+      let kinetic = motion(
+        {
+          ...d,
+          bagMass,
+          ...(dynamic && d.energyMode
+            ? { energyMode: 0, chord: 0, speed: 0 }
+            : {}),
+        },
+        R,
+        angle,
+        M,
+      );
+      if (dynamic) kinetic = engagement(d, kinetic, R, wind);
       function route(p) {
         const state = (a) => {
           let r = boom(d.attach, a),
@@ -1597,7 +1860,24 @@ SOFTWARE.
           C = (length * d.strain) / 100 / d.ref + cs;
         let T = steady,
           rotation = 0;
-        if (d.shock && (M || kinetic.E)) {
+        let history;
+        if (dynamic) {
+          history = catResponse(
+            d,
+            kinetic,
+            angle,
+            p,
+            R,
+            wind,
+            C,
+            cs,
+            initialLength,
+          );
+          if (history.reason) return fail(history.reason);
+          rotation = history.peak.x;
+          q = state(angle - rotation);
+          T = history.peak.T;
+        } else if (d.shock && (M || kinetic.E)) {
           const balance = (t) =>
             (state(angle - t).l - q.l) ** 2 / (2 * C) -
             M * t -
@@ -1632,7 +1912,8 @@ SOFTWARE.
         return {
           ...base,
           T,
-          steady,
+          history,
+          steady: steady >= 0 ? steady : undefined,
           rotation,
           stretch: C * T,
           fitting: T * factor,
@@ -1654,8 +1935,9 @@ SOFTWARE.
         sheet: len(diff(boom(d.block), car)),
       };
     }
-    function draw(d, g, view) {
-      const { s, car, boom, points } = g,
+    function draw(d, g, view, rotation = 0) {
+      const boom = (l) => g.boom(l, g.angle - rotation);
+      const { s, car, points } = g,
         top = view === 0,
         rear = view === 1;
       const W = top ? 560 : 370,
@@ -1678,7 +1960,8 @@ SOFTWARE.
         [A, -F, -0.65],
         [B, F, 0],
         mast,
-        boom(d.L),
+        g.boom(d.L),
+        g.boom(d.L, g.angle - (g.rows[d.point].rotation || 0)),
         ...track,
         ...points.slice(0, d.returning ? 5 : 4),
       ].map(project);
@@ -1872,10 +2155,19 @@ SOFTWARE.
       points.slice(0, 4).forEach((p, i) => {
         if (top || i === d.point) dot(p, grey, 4, names[i]);
       });
+      if (d.vang && d.shock === 2)
+        line(
+          boom(d.vangEye),
+          [d.vangBase - d.setback, 0, d.vangZ],
+          "#617786",
+          2,
+          "3 3",
+        );
       if (d.returning) {
         line(points[d.point], points[4], purple, 3, "7 5");
         dot(points[4], purple, 5, "Winch");
       }
+      if (rotation) line(boom(0), g.boom(d.L), "#859bab", 2, "6 4");
       line(boom(0), boom(d.L), navy, top ? 7 : 5);
       line(car, boom(d.block), teal, 3, "5 4");
       line(boom(d.attach), points[d.point], orange, 3.5);
@@ -1901,6 +2193,174 @@ SOFTWARE.
         "</g></svg></figure>"
       );
     }
+    // Inspect the same yaw at different tip heights without re-solving the catch.
+    function verticalCase(d, g, r, delta) {
+      const a = g.angle - r.rotation,
+        h = d.tip - d.z + delta;
+      if (!(abs(h) < d.L) || d.tip + delta < 0) return null;
+      const radius = sqrt(d.L ** 2 - h * h);
+      const station = (l) => [
+        ((l * radius) / d.L) * cos(a),
+        ((l * radius) / d.L) * sin(a),
+        d.z + (l * h) / d.L,
+      ];
+      const eye = station(d.attach),
+        sheet = station(d.block),
+        clew = station(d.foot),
+        deck = g.points[d.point];
+      const span = len(diff(sheet, g.car));
+      const extension = max(
+        0,
+        len(diff(deck, eye)) - len(diff(deck, g.boom(d.attach))),
+      );
+      const cs = d.snub ? d.travel / 1000 / d.sref : 0,
+        C = (r.length * d.strain) / 100 / d.ref + cs;
+      const T = extension / C;
+      // Positive moments tend to lower the tip. Include the radial force on a pitched spar.
+      function pull(from, to, force) {
+        const u = unit(diff(to, from));
+        const down = -u[2] * force,
+          radial = force * (u[0] * cos(a) + u[1] * sin(a));
+        return {
+          down,
+          moment: hypot(from[0], from[1]) * down + (from[2] - d.z) * radial,
+        };
+      }
+      const preventer = pull(eye, deck, T);
+      const mainsheet = pull(sheet, g.car, 1);
+      const vang = d.vang
+        ? pull(
+            station(d.vangEye),
+            [d.vangBase - d.setback, 0, d.vangZ],
+            d.vangForce,
+          )
+        : { down: 0, moment: 0 };
+      return {
+        T,
+        extension,
+        valid: !d.snub || T * cs * 1000 <= d.cap,
+        down: preventer.down,
+        span,
+        delta,
+        sheetRatio: mainsheet.down,
+        sheetMoment: mainsheet.moment,
+        vang,
+        clewLift: (preventer.moment + vang.moment) / hypot(clew[0], clew[1]),
+      };
+    }
+    function heightPanel(d, g, r) {
+      const cases = [-d.heightTest, 0, d.heightTest].map((delta) =>
+        verticalCase(d, g, r, delta),
+      );
+      const mid = cases[1];
+      const rows = cases
+        .map((c, i) => {
+          if (!c)
+            return '<tr><td colspan="4">Outside boom reach or below deck</td></tr>';
+          const percent = mid.T > 0 ? (c.T / mid.T - 1) * 100 : NaN;
+          return (
+            '<tr class="' +
+            (i === 1 ? "sel" : "") +
+            '"><td>' +
+            amount(d.tip + c.delta, "m") +
+            "</td><td>" +
+            (c.valid ? amount(c.T, "kN") : "Travel limit") +
+            "</td><td>" +
+            (c.valid && Number.isFinite(percent)
+              ? (percent > 0 ? "+" : "") + fmt(percent, 1) + "%"
+              : "—") +
+            "</td><td>" +
+            amount((c.span - g.sheet) * 1000, "mm", 1) +
+            "</td></tr>"
+          );
+        })
+        .join("");
+      const note =
+        mid.span > g.sheet + 0.0001
+          ? "The mainsheet must lengthen or pay out to reach first arrest. A taut fixed sheet could prevent this motion."
+          : mid.span < g.sheet - 0.0001
+            ? "The block spacing shortens at first arrest. A fixed-length, initially taut sheet may go slack."
+            : "Block spacing is effectively unchanged.";
+      return (
+        '<article style="margin-top:14px"><div class="pad"><h2>Could the boom rise or drop?</h2><p>First arrest · keep the same yaw and original rope length while varying tip height. This tests sensitivity only.</p></div><table><thead><tr><th>Tip height</th><th>Line tension</th><th>Change</th><th>Sheet span Δ</th></tr></thead><tbody>' +
+        rows +
+        "</tbody></table>" +
+        '<div class="pad"><p>' +
+        note +
+        " Span changes are relative to engagement.</p><p><b>At the middle height</b> · Preventer pulls " +
+        amount(abs(mid.down), "kN") +
+        (mid.down >= 0 ? " down" : " up") +
+        " at the eye. " +
+        (d.vang
+          ? "Vang contributes " + amount(mid.vang.down, "kN") + " downward. "
+          : "No vang. ") +
+        "Topping lift assumed slack.</p>" +
+        "<p>Equivalent upward force at the clew to balance these moments alone is " +
+        amount(mid.clewLift, "kN") +
+        ". Each unit of total mainsheet pull between the blocks adds " +
+        fmt(mid.sheetRatio, 3) +
+        " units of downward force at its eye. The actual sheet tension, boom weight, vertical sail forces and support reactions are outside this balance.</p><p>Wind load passes through the sail to the mast and the tack, head and clew. Leech tension can lift the boom at the clew. Height cannot be predicted from the attachment geometry alone.</p></div></article>"
+      );
+    }
+
+    function showTrace(d, g, h) {
+      const container = by("response"),
+        { peak, samples, eq } = h;
+      container.hidden = false;
+      const last = samples.at(-1),
+        end = max(last.t, 0.000001),
+        width = 620,
+        height = 80;
+      const coords = samples
+        .map(
+          (z) =>
+            fmt((z.t / end) * width) +
+            "," +
+            fmt(height - (74 * z.T) / max(0.000001, peak.T)),
+        )
+        .join(" ");
+      container.innerHTML =
+        '<div class="row"><h2>Catamaran · stretch and rebound</h2><small>First arrest at ' +
+        fmt(peak.t, 3) +
+        " s</small></div>" +
+        "<p>Preventer tension · " +
+        amount(peak.T, "kN") +
+        " at first arrest · " +
+        fmt(end, 2) +
+        " s shown</p>" +
+        '<svg viewBox="0 -4 620 88" style="width:100%;height:92px" preserveAspectRatio="none"><path d="M0 80H620" stroke="#c4d4da"/><polyline points="' +
+        coords +
+        '" stroke="#007a78" stroke-width="2.4" fill="none"/><path id="cursor" stroke="#df691f" stroke-width="2"/></svg>' +
+        '<input id="scrub" aria-label="Position in response" type="range" min="0" max="' +
+        (samples.length - 1) +
+        '" style="appearance:auto;padding:0;accent-color:#007a78">' +
+        '<div class="row"><button id="taut">Taut</button><button id="peak">First arrest</button><button id="end">Last sample</button>' +
+        (eq ? '<button id="eq">Static balance</button>' : "") +
+        '</div><div id="readout" style="margin:10px 0"></div><p>' +
+        h.stop +
+        " · Dashed grey shows the initial boom. Static balance is a possible resting point. Settling depends on damping and other restraints.</p>";
+      function show(z) {
+        by("views").innerHTML = [0, 1, 2]
+          .map((i) => draw(d, g, i, z.x))
+          .join("");
+        const px = (width * z.t) / end;
+        by("cursor").setAttribute?.("d", z === eq ? "" : "M" + px + " 0V80");
+        by("scrub").value = Math.max(0, samples.indexOf(z));
+        by("readout").textContent = [
+          z === eq ? "Static balance" : fmt(z.t, 3) + " s",
+          "Boom " + fmt(((g.angle - z.x) * 180) / PI, 1) + "°",
+          "Line " + amount(z.T, "kN"),
+          "Driving moment " + amount(z.m, "kN·m"),
+        ].join(" · ");
+      }
+      by("scrub").oninput = (e) => show(samples[Number(e.target.value)]);
+      by("taut").onclick = () => show(samples[0]);
+      by("peak").onclick = () => show(peak);
+      by("end").onclick = () => show(last);
+      if (eq) by("eq").onclick = () => show(eq);
+      show(peak);
+    }
+
     function pick(i) {
       by("point").value = i;
       update();
@@ -1911,6 +2371,14 @@ SOFTWARE.
       for (let i of [0, 1])
         by("boat" + i).classList.toggle("active", i === boat);
       for (let [id, show] of Object.entries({
+        vang: d.shock === 2,
+        heightTest: d.shock === 2,
+        ...Object.fromEntries(
+          ["vangEye", "vangBase", "vangZ", "vangForce"].map((k) => [
+            k,
+            d.shock === 2 && d.vang,
+          ]),
+        ),
         offset: !d.mode,
         span: d.mode,
         branch: d.mode,
@@ -1918,12 +2386,13 @@ SOFTWARE.
         moment: d.drive,
         wind: !d.drive,
         coef: !d.drive,
-        reef: !d.drive || (d.shock && !d.energyMode),
+        reef: !d.drive || d.shock === 2 || (d.shock && !d.energyMode),
         travel: d.snub,
         sref: d.snub,
         cap: d.snub,
         energy: d.shock && d.energyMode,
         energyMode: d.shock,
+        direction: d.shock === 2 && !d.drive,
         ...Object.fromEntries(
           [
             "massMode",
@@ -1952,9 +2421,29 @@ SOFTWARE.
           ? "Known moment must already include windage."
           : "Automatic estimate from boom length and reef number. See Method for assumptions.") +
         " Mass contributes only to estimated motion.";
-      const estimating = d.shock && !d.energyMode;
+      by("heightHint").hidden = d.shock !== 2;
+      const estimating = d.shock && (!d.energyMode || d.shock === 2);
+      if (by("shock").options) by("shock").options[2].disabled = !!d.boat;
+      by("modelHint").textContent = d.boat
+        ? "Monohull · fixed geometry only. Heel and rebound are not modelled."
+        : d.shock === 2
+          ? "Level catamaran · follows the first arrest and rebound. " +
+            (d.drive
+              ? "Prescribed constant torque."
+              : "Wind force varies with boom position and speed.")
+          : "Choose stretch and rebound for the level catamaran time response.";
+      if (estimating)
+        for (const k of [
+          "massMode",
+          "cloth",
+          "gear",
+          "gearAt",
+          "gsm",
+          "extras",
+        ])
+          by(k).closest("label").hidden = false;
       for (let k of ["massHelp", "clothHelp", "motionHelp"])
-        by(k).hidden = !estimating;
+        by(k).hidden = !estimating || (k === "motionHelp" && !!d.energyMode);
       for (const k of ["net0", "net1", "net2", "density"])
         by(k).closest("label").hidden = !estimating || d.massMode !== 1;
       for (const k of ["rootMass", "midMass", "endMass"])
@@ -2031,6 +2520,7 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      by("response").hidden = true;
       by("ruler").innerHTML = "";
       let g;
       try {
@@ -2089,6 +2579,15 @@ SOFTWARE.
       let r = g.rows[d.point],
         msg = [];
       if (r.reason) msg.push(r.reason);
+      if (d.boat)
+        msg.push(
+          "Monohull · heel and rebound excluded. Treat this as a fixed-hull comparison.",
+        );
+      if (r.history && verticalCase(d, g, r, 0).span > g.sheet + 0.0001)
+        msg.push(
+          "The calculated motion requires more mainsheet span. Check for restraint before interpreting these loads.",
+        );
+      if (r.history && stage === 3) showTrace(d, g, r.history);
       if (!d.setback)
         msg.push(
           "The mast front and pin coincide. For older setups remeasure deck offsets from the front face before setting the pin setback.",
@@ -2161,7 +2660,11 @@ SOFTWARE.
         '</div><article><div class="row pad"><h2>Attachment comparison</h2><small>' +
         (d.drive ? "Known moment" : refs[d.reef] + " · " + d.wind + " kn") +
         " · " +
-        (d.shock ? "Sudden load" : "Steady hold") +
+        (d.shock === 2
+          ? "Catamaran · first arrest"
+          : d.shock
+            ? "Constant moment"
+            : "Steady hold") +
         "</small></div><table><thead><tr><th>Attachment</th><th>Line (" +
         symbol("m") +
         ")</th><th>Arm (" +
@@ -2203,14 +2706,15 @@ SOFTWARE.
         (d.shock
           ? "<small>Travel <b>" +
             fmt((r.rotation * 180) / PI, 1) +
-            "°</b></small><small>Static <b>" +
+            "°</b></small><small>Initial hold <b>" +
             amount(r.steady, "kN") +
             "</b></small>"
           : "") +
         "</div></article>";
+      if (r.history) by("results").innerHTML += heightPanel(d, g, r);
       if (d.shock || d.bag) {
         const k = g.kinetic,
-          work = g.M * 1000 * r.rotation;
+          work = r.history ? r.history.peak.work : g.M * 1000 * r.rotation;
         const items = [];
         if (d.bag)
           items.push(
@@ -2228,12 +2732,14 @@ SOFTWARE.
             ["Initial boom energy", amount(k.boomKE, "J", 1)],
             ["Initial sail energy", amount(k.sailKE, "J", 1)],
           );
-          if (d.bag)
+          if (d.energyMode) items.splice(items.length - 2, 2);
+          if (d.bag && !d.energyMode)
             items.push(["Initial lazybag energy", amount(k.bagKE, "J", 1)]);
-          items.push(
-            ["Driving work before catch", amount(k.wind, "J", 1)],
-            ["Tip speed at catch", amount(k.tipSpeed, "m/s")],
-          );
+          if (!d.energyMode)
+            items.push(
+              ["Driving work before catch", amount(k.wind, "J", 1)],
+              ["Tip speed at catch", amount(k.tipSpeed, "m/s")],
+            );
         }
         if (d.shock) {
           items.push(["Energy at engagement", amount(k.E, "J", 1)]);
@@ -2296,7 +2802,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.8
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.10
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
         >Source &amp; MIT licence</a

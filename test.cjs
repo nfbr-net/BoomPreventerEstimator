@@ -32,6 +32,7 @@ const mockWindow = {
   },
 };
 const {
+  verticalCase,
   changeUnits,
   restore,
   encode,
@@ -49,7 +50,7 @@ const {
   "document",
   "window",
   source +
-    ";return {changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -227,3 +228,41 @@ for (let spar = 0; spar < 3; spar++) {
 }
 near(solve(auto).kinetic.sparMass, 39.28);
 console.log("Nine boom presets and measured mass precedence passed.");
+const cat = { ...defaults, shock: 2 };
+const current = solve(cat),
+  q = current.rows[2],
+  h = q.history;
+
+apply(cat);
+go(3);
+
+assert.ok(h.peak.m > current.M);
+assert.ok(h.samples.some((z) => z.v < 0));
+assert.ok(h.eq.T < q.T);
+assert.ok(Math.abs(h.samples.at(-1).T - h.eq.T) < 0.01);
+assert.ok(
+  Math.abs(current.kinetic.E + h.peak.work - 500 * q.T * q.stretch) < 0.01,
+);
+const constant = { ...cat, drive: 1, energyMode: 1, energy: 300 };
+assert.ok(
+  Math.abs(result(constant).T - result({ ...constant, shock: 1 }).T) < 0.0001,
+);
+assert.match(result(constant).history.stop, /unloaded/);
+assert.throws(() => solve({ ...cat, boat: 1 }));
+for (const delta of [-0.25, 0, 0.25]) {
+  const c = verticalCase(cat, current, q, delta);
+  if (!delta) near(c.T, q.T);
+  console.log(delta, c.T, c.down, c.span - current.sheet, c.clewLift);
+}
+const withVang = { ...cat, vang: 1 };
+assert.ok(
+  verticalCase(withVang, current, q, 0).clewLift >
+    verticalCase(cat, current, q, 0).clewLift,
+);
+elements.taut.onclick();
+elements.peak.onclick();
+elements.eq.onclick();
+assert.ok(!/NaN|Infinity|undefined/.test(elements.results.innerHTML));
+console.log(
+  "Rebound, first peak, equilibrium, vertical geometry and time controls passed.",
+);

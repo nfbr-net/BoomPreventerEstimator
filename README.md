@@ -16,7 +16,7 @@
 
 ## Model
 
-See **Method** in the app for equations and boundaries. The preventer alone balances the assumed yaw moment. The lever arm comes from the vertical component of a cross product. The turning load includes both rope legs at equal tension. Steady stretch assumes fixed geometry. The optional arrest calculation follows a rotating boom and a linear spring with no preload. It stops reporting loads when no arrest is found within the model or snubber travel is exceeded. A dash indicates an unavailable value. Select a row for its warning.
+See **Method** in the app for equations and boundaries. For steady holding, the preventer alone balances the assumed yaw moment. The lever arm comes from the vertical component of a cross product. The turning load includes both rope legs at equal tension. Steady stretch assumes fixed geometry. The constant-moment arrest calculation follows a rotating boom and a linear spring with no preload. It stops reporting loads when no arrest is found within the model or snubber travel is exceeded. A dash indicates an unavailable value. Select a row for its warning.
 
 The [NASA force equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) explains the coefficient approach. [Harken](https://gallery.harken.com/gallery/49fdd822-a6f4-4953-a4be-b696514cccec.pdf) illustrates turning loads. The [MAIB CV21 investigation](https://assets.publishing.service.gov.uk/media/58ee0b5040f0b606e7000166/MAIBInvReport07_2017.pdf) describes hazards of an accidental gybe. These references do not validate the example inputs or the estimator.
 
@@ -34,4 +34,13 @@ Choose sudden load and estimated energy to include motion. The boom can use thre
 
 The cloth model uses full sail area to estimate fabric weight. Active area drives wind loading. Reefed material is assumed to remain along the boom. The optional lazybag needs no measurements. A supplied total moment must include its windage.
 
-The [rotational energy balance](https://openstax.org/books/university-physics-volume-1/pages/10-key-equations) adds initial kinetic energy and work over free travel, then driving work during stretch. Enter zero free travel if the tip speed is already specified at engagement. With zero starting speed and fixed driving moment over fixed travel, mass changes speed at engagement but the driving work stays the same. Use scenario inputs only. Never induce a gybe to obtain measurements.
+The [rotational energy balance](https://openstax.org/books/university-physics-volume-1/pages/10-key-equations) adds initial kinetic energy and work over free travel, then driving work during stretch. Enter zero free travel if the tip speed is already specified at engagement. In the constant-moment case, with zero starting speed and fixed driving moment over fixed travel, mass changes speed at engagement but the driving work stays the same. Use scenario inputs only. Never induce a gybe to obtain measurements.
+
+## Catamaran stretch and rebound
+
+For an existing setup select Catamaran, then Catamaran · stretch and rebound under the load case. Under Calculate / Display, scrub the time trace to compare the line going taut, first arrest, rebound and possible static balance. First-arrest loads stay in the comparison table. New example setups use this mode. The monohull model excludes heel and has no time response.
+
+The level catamaran model integrates yaw, angular speed and work at fixed boom pitch. The assumed wind force depends on the signed normal component of apparent air velocity relative to the moving boom. A prescribed moment instead stays constant. The integration ends at loss of tension, near balance or the time limit. The line is an ideal spring and the changing air force can damp motion. A slack line could engage again. The model cannot predict that second impact.
+
+The height check separately varies pitch at the same arrest yaw and original rope length. It shows the change in tension and block spacing. Mainsheet lead gives a force direction but its actual tension is unknown. The equivalent upward clew force balances the preventer and optional pulling vang moments alone. Topping lift is slack by assumption. The check does not solve the vertical motion of the rig or model a square-top sail's aerodynamic shape. For context on mainsheet, vang and leech interaction see [North Sails](https://www.northsails.com/en-us/blogs/north-sails-blog/t-10-tuning-guide).
+
