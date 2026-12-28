@@ -1537,3 +1537,51 @@ assert.equal(read().waveMode, 0);
   assert.match(page, /id="sheetBar" hidden/);
   console.log("Measurement sheet placement and setup persistence passed.");
 }
+
+{
+  const saved = mockWindow.localStorage.getItem("nfbr.boom.v3");
+  mockWindow.location.hash = "#onboard";
+  restore();
+  const d = read(), g = solve(d);
+  assert.equal(elements.shortSheet.hidden, false);
+  assert.equal(elements.panel2.hidden, true);
+  assert.match(elements.shortResult.textContent, /40\.5.*2\.64 m/);
+  near(g.boom(d.block)[1], 4.35);
+  near(g.boom(d.attach)[2], 2.3 - 0.25);
+  near(g.points[0][0], 3.3 - 0.35);
+  near(g.points[0][1], 4);
+  near(g.points[0][2], -0.25);
+  near(g.car[1], 2.625);
+  near(g.car[2], 0.25);
+  near(d.y0, 4);
+  assert.equal(d.point, 0);
+  near(d.y1, d.beam / 2);
+  const radius = g.boom(d.block, 0)[0];
+  assert.equal(d.trackShape,1);
+  near(Math.hypot(...g.car.slice(0,2)), radius);
+  near(solve({...d,car:1}).car[0], radius);
+  near(solve({...d,car:0}).car[0], g.car[0]);
+  near(solve({...d,car:3, custom:1}).car[0], Math.sqrt(radius**2 - 1.625**2));
+  assert.throws(() => solve({...d,block:2, onboard:undefined, car:1}), /too wide/);
+  const centre = solve({...d,trackShape:2}), halfway = solve({...d,trackShape:3});
+  near(centre.car[0], radius);
+  near(halfway.car[0], Math.sqrt(radius**2 - (d.trackWidth/4)**2));
+  near(solve({...d,trackShape:0,tx:6}).car[0],6-d.setback);
+  assert.ok(g.sheet < halfway.sheet && halfway.sheet < centre.sheet);
+  for (const rig of [g,centre,halfway])
+    console.log("Car aft of mast and sheet span", rig.car[0]+d.setback,rig.sheet);
+  assert.equal(decode(encode({...d,trackShape:3},2))[1].trackShape,3);
+  const {x1,...old} = d.onboard;
+  const migrated = upgrade({...d,point:3,onboard:{...old,x3:x1,blockIn:0.1,tx:9,z3:0}});
+  assert.equal(migrated.point,0);
+  near(migrated.tx,d.tx);
+  near(migrated.x1,x1);
+  assert.deepEqual([d.reefX1,d.reefX2,d.reefX3], [6.3,6.2,5.2]);
+  assert.deepEqual(decode(encode(d,2))[1].onboard, d.onboard);
+  assert.match(elements.views.innerHTML, /Forestay pin/);
+  assert.doesNotMatch(elements.views.innerHTML, /NaN/);
+  go(3);
+  assert.equal(mockWindow.localStorage.getItem("nfbr.boom.v3"),saved);
+  assert.ok(elements.results.innerHTML);
+  console.log("Onboard readings, boom angle, block span and traveller geometry passed.");
+}

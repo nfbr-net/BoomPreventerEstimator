@@ -1633,7 +1633,15 @@ SOFTWARE.
         display: none;
       }
     }
-  </style>
+  #shortSheet { padding: 0 16px 14px }
+    #shortSheet h3 { color: #006e67; margin: 16px 0 4px }
+    #shortSheet label { display:grid; grid-template-columns:1fr 105px; gap:8px; align-items:center; padding:4px 0; font-size:14px }
+    #shortSheet input { width:100%; padding:7px; text-align:right; font-size:16px }
+    #shortSheet p { margin:5px 0 9px; font-size:13px }
+    #shortSheet summary { padding:10px 0; cursor:pointer }
+    #sheetBar { flex-wrap:wrap }
+    #shortResult { background:#e9f6f3; color:#104542; padding:10px; border-radius:6px }
+    </style>
   <header>
     <svg width="37" height="37" viewBox="0 0 40 40">
       <path fill="#56d6c5" d="M19 2L4 29 19 25Z" />
@@ -1721,9 +1729,14 @@ SOFTWARE.
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
       <div class="row paperBar" id="sheetBar" hidden>
-        <a href="worksheet.pdf?v=032" target="_blank" rel="noopener"
-          >Printable measurement sheet ↗</a
+        <a href="worksheet.pdf?v=034" target="_blank" rel="noopener"
+          >One-page sheet ↗</a
         >
+      </div>
+      <div id="sheetOptions" class="row paperBar" hidden>
+        <a href="#onboard" target="_blank" rel="noopener" id="openOnboard">Open short sheet &#8599;</a>
+        <button id="sheetToggle" onclick="switchSheet()"></button>
+        <a id="longPaper" href="survey.pdf" target="_blank" rel="noopener">Full survey PDF &#8599;</a>
       </div>
       <div class="phone" id="groupNav" hidden>
         <label for="groupPick">Choose a measurement</label
@@ -2027,8 +2040,7 @@ SOFTWARE.
       a limit and cannot describe failure.
     </p>
     <p>
-      <b>Traveller height and sheet lead.</b> The model uses one straight, level
-      track. Use the centre of the load-bearing attachment on the car. For a
+      <b>Traveller height and sheet lead.</b> The track is level. A curved track follows the horizontal arc of the mainsheet fitting about the gooseneck. Width is measured straight across. A straight track can use its measured position or line up with the fitting at centre or halfway to the nearer stop. Use the centre of the load-bearing attachment on the car. For a
       swivelling block this is the pivot or toggle pin on the car. For a rigid
       block use the effective centre of the loaded rope leads. See
       <a
@@ -2043,7 +2055,7 @@ SOFTWARE.
     </p>
     <p>
       At each position, the gap divided by straight span gives the downward
-      fraction of the total sheet pull. The along-track and fore-and-aft
+      fraction of the total sheet pull. The athwartships and fore-and-aft
       components use their respective horizontal offsets divided by span. The
       signed turning arm is positive when the sheet opposes the preventer. The
       gybe model checks span changes but does not solve mainsheet tension.
@@ -3687,17 +3699,23 @@ SOFTWARE.
       field("elev" + j, "Block vs mast deck (±)", 0.85, "m", -100);
     }
 
+    menu("trackShape", "Traveller track", [
+      "Straight - measured position",
+      "Curved - follows the boom",
+      "Straight - aligned at centre",
+      "Straight - aligned halfway to stop",
+    ]);
     field("tx", "Aft of mast front", 4.95);
     menu("trackWidthMode", "Traveller layout", [
       "Separate port and starboard reaches",
       "Centred · one width",
     ]);
     html +=
-      '<p id="widthHelp">Find the traveller pivot pin position at each stop. Measure between those two positions. Leave out any extra track. The model assumes straight, level travel across the boat. For a curved or sloped track use the actual pivot as a fixed lower block for this one car position. If the stops are different distances from the centreline, measure each side separately.</p>';
-    field("trackWidth", "Car travel between stops", 5.4);
+      '<p id="widthHelp">Find the traveller pivot pin position at each stop. Measure between those two positions. Leave out any extra track. Measure straight across, even on a curve. Curved assumes a level arc around the gooseneck under the mainsheet fitting. Straight alignment uses the fitting at centre or halfway from centre to the nearer stop. For a different curve or slope use a fixed lower block at the actual pivot. If the stops are different distances from the centreline, measure each side separately.</p>';
+    field("trackWidth", "Width straight across between stops", 5.4);
     field("port", "Centreline to port stop", 2.7);
     field("star", "Centreline to starboard stop", 2.7);
-    field("custom", "Car travel from port stop", 4);
+    field("custom", "Sideways from port stop", 4);
     start("Measure the mast, hull and boom height", true);
     hint(
       "Use the deck at the front of the mast as zero height. For the gooseneck setback, measure straight back from the front face of the mast to the centre of the gooseneck pin. Keep this measurement level.",
@@ -4137,6 +4155,104 @@ SOFTWARE.
         );
     let stage = 1;
 
+    // Keep the original readings alongside the derived coordinates in saved setups.
+    const shortGroups = [
+      ["Along the boom", "Start at the gooseneck pin. Keep zero there for every reading.", {
+        reefX3:["Reef 3",5.2], attach:["Preventer loop",5.5], reefX2:["Reef 2",6.2],
+        reefX1:["Reef 1",6.3], block:["Mainsheet block",6.7], foot:["Back corner of full sail",6.7], L:["Boom end",7.1]
+      }],
+      ["On deck", "Use the front of the mast for fore and aft distances. Measure level.", {
+        cx:["Forward to forestay pin",7.05], setback:["Back to gooseneck pin",0.35],
+        beam:["Beam (full width)",8.7], x1:["Back to midships cleat (estimate)",1.8],
+        x0:["Back to shroud foot",3.3], inset:["Shroud foot in from edge",0.35]
+      }],
+      ["Heights and traveller", "Measure the pin above the mast deck. Use the lower deck for the strop and traveller.", {
+        z:["Gooseneck pin",2.1], fall:["Drop to lower deck",0.25], strop:["Preventer strop",2.3],
+        trackWidth:["Traveller width straight across",5.25], tz:["Traveller car above deck",0.5]
+      }]
+    ];
+    const shortFields = Object.assign({}, ...shortGroups.map(g => g[2]));
+    const aboard = Object.fromEntries(Object.entries(shortFields).map(([k,v]) => [k,v[1]]));
+    let readings = null, detailed = false;
+    function geometry(q) {
+      const half = q.beam / 2;
+      const slope = (q.strop - q.fall - q.z) / q.attach;
+      return {
+        ...Object.fromEntries(Object.keys(shortFields).filter(k => k in defaults).map(k => [k,q[k]])),
+        offset: half * q.L / q.block,
+        tipDiff: slope * q.L,
+        // Initial value for the optional measured straight track.
+        tx: q.setback + q.block * Math.sqrt(1 - slope ** 2),
+        deck0: -q.fall, deck1: -q.fall, carDeck: -q.fall,
+        y0: half - q.inset, y1: half,
+        baseline: q.cx, port: q.trackWidth/2, star: q.trackWidth/2
+      };
+    }
+    function onboardLayout(q) {
+      return { ...geometry(q), onboard:{...q}, trackShape:1, point:0, direct0:0, direct1:0,
+        tape0:0, tape1:0, z0:0, z1:0 };
+    }
+    function onboardSetup() {
+      return { ...newSetup(), ...onboardLayout(aboard),
+        mode:0, returning:0, trackHeightMode:0, pivotRise:0, refZ:0,
+        loa:14.75, stern:7.5,
+        measured:Object.fromEntries(["L","attach","block","beam","setback","z","reefX1","reefX2","reefX3","trackWidth"]
+          .map(k => [k,aboard[k]])) };
+    }
+    function switchSheet() {
+      detailed = !detailed;
+      go(2);
+    }
+    function showShortSheet() {
+      const short = !!readings && !detailed;
+      by("sheetOptions").hidden = stage !== 2;
+      by("openOnboard").hidden = !!readings;
+      by("sheetToggle").hidden = !readings;
+      by("sheetToggle").textContent = short ? "Full survey" : "Short sheet";
+      by("longPaper").hidden = short;
+      by("shortSheet").hidden = stage !== 2 || !short;
+      by("panel2").hidden = stage !== 2 || short;
+      by("sourceBox").hidden = stage === 2 && short;
+      if (!short || stage !== 2) return;
+      by("shortShape").value = by("trackShape").value;
+      by("shortUnits").textContent = us ? "Feet and inches" : "Metres";
+      for (const k in shortFields) {
+        const el = by("short-"+k);
+        if (el === document.activeElement) continue;
+        el.value = Number.isFinite(readings[k]) ? (us ? tapeText(readings[k],"m") : readings[k]) : "";
+        el.inputMode = us || k === "x1" ? "text" : "decimal";
+      }
+      by("shortLead").textContent = "";
+      by("shortResult").textContent = "Check the readings below.";
+    }
+    if (document.createElement) {
+      by("form").insertAdjacentHTML("afterbegin", '<div id="shortSheet" hidden><b id="shortUnits"></b><p id="shortResult" role="status"></p>' +
+        shortGroups.map(([title,note,fields]) =>
+          '<h3>'+title+'</h3>' +
+          '<p>'+note+'</p>'+Object.entries(fields).map(([k,[label]]) =>
+          '<label>'+label+'<input autocomplete="off" id="short-'+k+'"></label>').join("")).join("") +
+        '<label for="shortShape" style="display:block">Traveller track<select id="shortShape">' +
+        options.trackShape.slice(1).map((label,i) => '<option value="'+(i+1)+'">'+label+'</option>').join("") +
+        '</select></label><p id="shortLead"></p><p>The block is at the shroud foot. The midships cleat is on the outer edge.</p></div>');
+      by("shortSheet").oninput = e => {
+        e.stopPropagation();
+        if (e.target.id === "shortShape") {
+          writeValue("trackShape", Number(e.target.value));
+          delete measured.span;
+          update();
+          return;
+        }
+        const k = e.target.id.slice(6);
+        readings = {...readings,[k]:tapeValue(e.target.value,"m")};
+        for (const [key,v] of Object.entries(geometry(readings))) {
+          if (cache[key]?.[1] !== v) {
+            delete measured[key];
+            writeValue(key,v);
+          }
+        }
+        update();
+      };
+    }
     let groupIndex = 0;
     const phone = () => !!window.matchMedia?.("(max-width:780px)").matches;
     function scrollGroup() {
@@ -4158,7 +4274,7 @@ SOFTWARE.
     ];
     function phoneLayout() {
       if (!document.createElement) return;
-      const active = phone() && stage === 2;
+      const active = phone() && stage === 2 && (!readings || detailed);
       document.body.classList.toggle("measuring", active);
       by("groupNav").hidden =
         by("phoneMove").hidden =
@@ -4299,6 +4415,7 @@ SOFTWARE.
     }
     by("reviewEnds").onclick = () => jumpTo("strengthMode");
     function jumpTo(id) {
+      if (id !== "rope") detailed = true;
       go(id === "rope" ? 1 : 2);
       const field = by(id);
       const container = field.closest("details");
@@ -4346,6 +4463,8 @@ SOFTWARE.
     }
     let boat = 0;
     function apply(d) {
+      readings = d.onboard ? {...d.onboard} : null;
+      detailed = false;
       isLagoon = d.reference === "450F" && !d.boat;
       measured = {};
       edited = {};
@@ -4379,6 +4498,7 @@ SOFTWARE.
     }
     function read() {
       let d = { boat };
+      if (readings) d.onboard = {...readings};
       for (let k in defaults)
         if (k === "bag" || k.startsWith("compare")) {
           d[k] = Number(by(k).checked);
@@ -4501,25 +4621,24 @@ SOFTWARE.
       ready = false;
       heldLink = false;
       catStorage = storageKey;
-      let n = 1,
-        d = lagoonSetup(),
+      let n = 2,
+        d = onboardSetup(),
         notice = "",
         loaded = false;
-      const broachLink = window.location?.hash === "#broach";
-      if (broachLink) {
-        d.waveMode = 1;
-        n = 3;
+      const fragment = window.location?.hash;
+      const onboardLink = fragment === "#onboard";
+      const referenceLink = ["#midships","#broach","#lagoon450f"].includes(fragment);
+      if (referenceLink) {
+        d = lagoonSetup();
+        n = fragment === "#lagoon450f" ? 1 : 3;
+        if (fragment === "#broach") d.waveMode = 1;
       }
-      const midshipsLink = window.location?.hash === "#midships";
-      if (midshipsLink) n = 3;
-      const referenceLink =
-        midshipsLink || broachLink || window.location?.hash === "#lagoon450f";
-      shared = referenceLink || !!window.location?.hash.startsWith("#setup=");
+      shared = onboardLink || referenceLink || !!fragment?.startsWith("#setup=");
       try {
         const hash = shared
           ? window.location.hash
           : window.localStorage?.getItem(storageKey);
-        if (hash && !referenceLink) {
+        if (hash && !referenceLink && !onboardLink) {
           [n, d] = decode(hash);
           if (d.boat) {
             heldLink = shared;
@@ -4551,11 +4670,12 @@ SOFTWARE.
       go(n);
       ready = true;
       if (notice) statusText(notice);
+      else if (onboardLink) statusText("Onboard readings saved in this link");
       else if (referenceLink)
         statusText("Lagoon 450F · edits stay in this link");
       else if (shared) statusText("Shared setup · edits saved in this URL");
       else if (loaded) statusText("✓ Restored from this browser");
-      else statusText("Lagoon 450F · edits save in this browser");
+      else statusText("Onboard readings · edits save in this browser");
     }
     async function share() {
       const d = read();
@@ -4595,6 +4715,13 @@ SOFTWARE.
       return (
         d &&
         [0, 1].includes(d.boat) &&
+        (!d.onboard || (Object.keys(shortFields).every(k =>
+          Number.isFinite(d.onboard[k]) && (k==="x1" || d.onboard[k]>=0)) &&
+          d.attach > 0 && d.block > 0 && d.foot > 0 &&
+          Math.max(d.attach,d.block,d.foot) <= d.L &&
+          Math.hypot(d.tipDiff,d.offset) <= d.L &&
+          d.onboard.inset < d.beam/2 &&
+          d.trackWidth <= d.beam && [d.reefX1,d.reefX2,d.reefX3].every(x=>x>0 && x<=d.L))) &&
         Object.keys(defaults).every(
           (k) =>
             k === "boat" ||
@@ -4631,7 +4758,7 @@ SOFTWARE.
     }
     const indices = [0, 1, 2, 3, 4];
     const referenceName = (d) =>
-      ["Genoa tack pin", "Bow mark between hulls", "Forward mark"][d.refType];
+      d.onboard ? "Forestay pin" : ["Genoa tack pin", "Bow mark between hulls", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa tack pin", "bow", "mark"][d.refType];
     const chosen = (d, i) => i === d.point || !!d["compare" + i];
     const direct = (d, i) => i < 4 && chosen(d, i) && !!d["direct" + i];
@@ -4669,6 +4796,12 @@ SOFTWARE.
       ];
     }
     function upgrade(d) {
+      // Earlier short sheets stored a separate block and a fixed track position.
+      if (d.onboard && Object.hasOwn(d.onboard,"x3")) {
+        const { x3, blockIn, z3, tx, ...q } = d.onboard;
+        Object.assign(d, onboardLayout({...q, x1:x3}));
+      }
+      d.trackShape ??= d.onboard ? 1 : 0;
       d.rollSpan ??= 0;
       for (const k of ["strengthMode", ...lossKeys, ...connectionKeys])
         d[k] ??= defaults[k];
@@ -5038,7 +5171,7 @@ SOFTWARE.
         pct(b.down) +
         " of the pull acts down on the boom. The car sees " +
         pct(b.cross) +
-        " along the track and " +
+        " across the boat and " +
         pct(b.aft) +
         " fore and aft. These percentages describe directions of pull. They do not predict sheet tension or hardware loads.</p>" +
         (abs(x) > 1e-9
@@ -5052,6 +5185,15 @@ SOFTWARE.
                 : "") +
             "</p>"
           : "");
+    }
+    // Lateral positions are transverse distances, never distances along the rail.
+    function trackAft(d, radius, y) {
+      if (!d.trackShape || d.sheetType) return d.tx - d.setback;
+      if (d.trackShape === 2) return radius;
+      const across = d.trackShape === 1 ? y : min(d.port, d.star) / 2;
+      check(abs(across) <= radius + 1e-9,
+        "The traveller is too wide for this boom arc. Check the width and mainsheet position.");
+      return sqrt(max(0, radius ** 2 - across ** 2));
     }
     function travellerHeights(d) {
       if (d.sheetType) return d;
@@ -6755,21 +6897,18 @@ SOFTWARE.
         "Gooseneck-to-clew distance must be positive and within the boom length.",
       );
       const twin = d.sheetType === 1;
+      const radius = R * d.block / d.L;
+      const carY = (d.sheetType ? d.fixedY :
+        [-d.port, 0, d.star, d.custom - d.port][d.car]) * s;
+      if (!d.sheetType && d.trackShape === 1)
+        trackAft(d, radius, max(d.port, d.star));
       const lowers = twin
         ? [0, 1].map((j) => [
             d["aft" + j] - d.setback,
             (j ? 1 : -1) * s * d["out" + j],
             d["elev" + j],
           ])
-        : [
-            [
-              d.tx - d.setback,
-              (d.sheetType
-                ? d.fixedY
-                : [-d.port, 0, d.star, d.custom - d.port][d.car]) * s,
-              d.tz,
-            ],
-          ];
+        : [[trackAft(d, radius, carY), carY, d.tz]];
       const car = lowers[twin ? d.leg : 0];
       check(
         !twin || len(diff(...lowers)) > 1e-6,
@@ -6780,7 +6919,7 @@ SOFTWARE.
         "The car lies beyond the traveller endpoints.",
       );
       let angle = asin(d.offset / R),
-        b = (R * d.block) / d.L,
+        b = radius,
         rise = d.z + (dz * d.block) / d.L - car[2];
       if (d.sheetType && d.mode)
         check(
@@ -7191,15 +7330,16 @@ SOFTWARE.
         F = d.beam / 2;
       const project = ([x, y, z]) =>
         top ? [x, -s * y] : rear ? [s * y, -z] : [x, -z];
+      const segments = d.trackShape === 1 ? 48 : 1;
       let mast = [-d.setback, 0, d.z + min(1.2, d.L / 4)],
         track = d.sheetType
           ? g.lowers
-          : [
-              [d.tx - d.setback, -s * d.port, d.railZ],
-              [d.tx - d.setback, s * d.star, d.railZ],
-            ];
+          : Array.from({length: segments + 1}, (_,i) => {
+              const y = s * ((d.port + d.star) * i / segments - d.port);
+              return [trackAft(d, g.boom(d.block,0)[0], y), y, d.railZ];
+            });
       const three = !d.boat && !d.rig;
-      const refPoint = needsTape(d) ? [-d.setback - run(d), 0, d.refZ] : null;
+      const refPoint = d.onboard || needsTape(d) ? [-d.setback - run(d), 0, d.refZ] : null;
       let bounds = [
         ...(refPoint ? [refPoint, [-d.setback, 0, d.mastZ]] : []),
         ...(three
@@ -7469,6 +7609,11 @@ SOFTWARE.
             line(p, points[d.point], ink, 1.6, "3 4");
           line(mark, refPoint, ink, 1.6, "3 4");
         }
+        if (top && d.onboard) {
+          const cleat = [d.x1-d.setback,d.y1,d.deck1];
+          dot(cleat, ink, 4, "Midships cleat");
+          label(cleat, "Cleat", ink, -8, -11);
+        }
         dot(refPoint, ink, 5, referenceName(d));
         if (top) label(refPoint, referenceName(d), ink, 8, s > 0 ? 19 : -10);
       }
@@ -7496,12 +7641,12 @@ SOFTWARE.
           });
       }
       if (!d.sheetType) {
-        line(...track, grey, 4);
+        for (let i=1; i<track.length; i++) line(track[i-1],track[i],grey,4);
         const base = [car[0], car[1], d.railZ];
         line(base, car, navy, 3);
         if (!top) dot(base, grey, 3, "Track top");
       }
-      track.forEach((p) => dot(p, grey, 3));
+      track.forEach((p,i) => { if (!i || i === track.length-1) dot(p, grey, 3); });
       points.slice(0, 4).forEach((p, i) => {
         if (p && (top || i === d.point) && !(three && top && i === 0))
           dot(p, grey, 4, names[i]);
@@ -7556,10 +7701,10 @@ SOFTWARE.
         svg += "</g>";
       }
       if (view === 2) label(boom(0), "Gooseneck", navy, 30, -12);
-      dot(points[d.point], orange, 6, names[d.point]);
+      dot(points[d.point], orange, 6, d.onboard ? "Block at shroud foot" : names[d.point]);
       if (top) {
         let p = points[d.point];
-        label(p, names[d.point], "#b7490e", 0, p[1] * s >= 0 ? -12 : 20);
+        label(p, d.onboard ? "Shroud block" : names[d.point], "#b7490e", 0, p[1] * s >= 0 ? -12 : 20);
         g.lowers.forEach((p, j) =>
           label(
             p,
@@ -7984,6 +8129,7 @@ SOFTWARE.
     }
     function update() {
       try {
+        showShortSheet();
         renderSetup();
       } finally {
         phoneLayout();
@@ -8086,7 +8232,8 @@ SOFTWARE.
         pivotRise: !d.sheetType,
         leg: d.sheetType === 1 && (d.mode || held(d)),
         fixedY: d.sheetType >= 2,
-        tx: d.sheetType !== 1,
+        trackShape: !d.sheetType,
+        tx: d.sheetType !== 1 && (!!d.sheetType || !d.trackShape),
         tz: d.sheetType !== 1 && (d.sheetType || !d.trackHeightMode),
         carDeck: d.sheetType !== 1 && (d.sheetType || !d.trackHeightMode),
         ...Object.fromEntries(
@@ -8675,7 +8822,7 @@ SOFTWARE.
           } catch {}
       }
       by("tag").textContent =
-        names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
+        d.onboard ? "Loop to shroud foot" : names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
       by("sheetLead").hidden = true;
       resetWind();
@@ -8696,6 +8843,14 @@ SOFTWARE.
             "Apparent wind at catch · " + fmt(raw.wind, 1) + " kn";
         }
         g = solve(raw);
+        if (readings && !detailed && stage === 2 && g.points?.[raw.point]) {
+          const span = len(diff(g.boom(raw.attach),g.points[raw.point]));
+          by("shortLead").textContent = "Car at outer stop, " +
+            amount(g.car[0]+raw.setback,"m",2) + " aft of mast front. Straight mainsheet span " +
+            amount(g.sheet,"m",2) + ".";
+          by("shortResult").textContent = "Boom " + fmt(g.angle*180/PI,1) +
+            "° from straight aft · Loop to block " + amount(span,"m",2);
+        }
         if (stage === 2) rigFrame = [d, g];
         by("study").href = studyLink(d, g);
         by("branch").closest("label").hidden = by("branchHelp").hidden =
@@ -8706,6 +8861,7 @@ SOFTWARE.
               amount(v, "m", 3) + " from centreline";
           });
       } catch (e) {
+        if (readings) by("shortResult").textContent = e.message;
         if (wave) by("wavePreview").textContent = e.message;
         by("message").innerHTML = warn(e.message);
         by("views").innerHTML = by("results").innerHTML = "";
@@ -9096,6 +9252,14 @@ SOFTWARE.
     }
     by("form").oninput = (e) => {
       const key = e.target.id;
+      if (key === "trackShape") {
+        delete measured.span;
+        if (!Number(e.target.value)) readings = null;
+      }
+      if (readings && ((by("panel2").contains?.(e.target) && (key in geometry(readings) ||
+          /^(mode|survey|direct|tape|tipMethod|trackHeightMode|trackWidthMode|refType|mastZ|refDeck|refZ)/.test(key))) ||
+          ["sheetType","car","point","returning","rig","side","reefCount"].includes(key) ||
+          key.startsWith("compare"))) readings = null;
       // A different endpoint or vertical datum invalidates that reading, even at the same number.
       const invalidate = (pattern) => {
         for (const k of Object.keys(measured))
@@ -9841,6 +10005,7 @@ SOFTWARE.
       by("full450").textContent = "Standard · " + amount(82.5, "m²", 1);
       by("square450").textContent = "Square top · " + amount(85, "m²", 1);
       by("sourceReport").textContent =
+        d.onboard ? "Onboard sketch · Mainsheet over the outer edge. The car is at the outer stop. Only the run to the block at the shroud foot is modelled. Hull length, sail area, rope and wind are examples. No stay clearance check." :
         (active ? "Lagoon 450F reference · " : "Custom setup · ") +
         by("sourceCount").textContent +
         ". Confirm the measurements on the catamaran. Never use the diagram as a rigging plan.";

@@ -2,20 +2,21 @@
 
 [Open the estimator](https://nfbr.net/boom-preventer/) or download index.html and open it locally. No server, build step or dependencies are required. The app saves complete inputs and the current step in local browser storage. Save file downloads a JSON backup. Copy setup link embeds all values in a URL fragment. Anyone with the link can read them. Shared setups update their own URL as you edit and leave the ordinary local setup untouched. Copy the revised link before closing the tab.
 
-**Experimental engineering model.** New sessions use an illustrative Lagoon 450F with published dimensions, scaled drawing estimates and assumptions. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
+**Experimental engineering model.** New sessions use onboard readings with example load inputs. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
 
 **Preventer failure can cause serious injury or death.** This experimental catamaran estimator is for comparison only. Never rely on it for engineering, equipment selection, installation, operation or safe wind limits. Actual loads can be much higher. Have a qualified marine rigger review the entire load path.
 
 ## Taking readings aboard
 
-Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read at the square marked **2**. The small drawings illustrate the endpoints even when the inputs cannot yet form a valid rig. The full views highlight the projected span where its ends can be distinguished. Never measure from the picture. See the [catamaran measurement review](CATAMARAN.md).
+Open **Measure** for the [short sheet](index.html#onboard). If you already have a saved setup, choose **Open short sheet** to try the readings in a separate tab. [Print one page](worksheet.pdf) and write down the distances in the same order. Only measure with a secure boom and unloaded lines.
 
+1. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
+2. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
+3. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
 
-On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
+The preventer block sits at the shroud foot at deck level. The midships cleat sits at half the beam. Its distance aft is provisionally 1.8 m and does not affect the run to the shroud foot. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast front. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only. To estimate reef area, add the sail areas or reef heights in the full survey.
 
-Tap **ⓘ** beside a field for the measurement method or assumptions. Close the explanation to return to the same field.
-
-In step 2, select **Printable measurement sheet** to [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=032) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+The short sheet models only the straight leg to the deck block. Hull length, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -163,13 +164,15 @@ For fittings located by tape you may instead use vertically aligned marks. Enter
 
 ## Three-distance fitting survey
 
-New setups use A (mast front at deck level), B (gooseneck pin centre) and C (genoa tack pin or another forward centreline mark). Enter the horizontal gooseneck setback to orient the triangle. Enter A–B or gooseneck height. For C use A–C and B–C, A–C and elevation, or horizontal distance and elevation. Always use the same marks.
+The optional survey uses A (mast front at deck level), B (gooseneck pin centre) and C (genoa tack pin or another forward centreline mark). Enter the horizontal gooseneck setback to orient the triangle. Enter A–B or gooseneck height. For C use A–C and B–C, A–C and elevation, or horizontal distance and elevation. Always use the same marks.
 
 Measure from each reference to the same point on each chainplate, cleat, other preventer fitting and winch. The solution uses the intersection of three spheres with the selected side resolving the mirror ambiguity. The side is relative to the boom. Verify it when changing tack.
 
 Under Clear tape paths choose a fallback independently for each fitting. Two clear paths need the fitting elevation relative to A. A and B are often close in plan, amplifying tape errors when C is obstructed. Alternatively measure all three tapes to a target plumb above the fitting and supply the target rise. If no direct paths exist, use horizontal offsets and elevation. Never follow the cabin surface with the tape. Converted values are geometric equivalents. Check them against actual measurements.
 
 ## Mainsheet arrangements
+
+[Lewmar describes horizontal bends for multihull mainsheets](https://www.lewmar.com/mst_attachment/attachment/click/attachment_id/248/#page=11). The model assumes a level circular arc with radius equal to the horizontal reach of the mainsheet fitting. At transverse distance y, the car sits sqrt(radius² - y²) aft of the gooseneck. The car stays fixed at the selected position during a load case. A straight track uses one constant distance aft for every car position. The two estimated alignments are modelling choices. For a different curve use a fixed lower block at the actual pivot location.
 
 For a straight, level traveller, measure usable travel between the car pivot positions at both stops. A centred track uses half the width on each side. Enter unequal reaches separately and measure intermediate positions from the port stop. Record the pivot's fore-and-aft position from the mast front.
 
@@ -179,7 +182,7 @@ Use the centre of the attachment pin for a swivelling block, or approximate the 
 2. With the boom prevented out, measure the straight span from the pivot to that same station. The solver uses the gap, span and lower position to find the boom bearing. Where two positions fit, select the one observed aboard. Alternatively enter the horizontal tip offset.
 3. The lead angle below horizontal is asin(vertical gap / straight span). The three pull components follow the 3D line between the attachment points. The turning arm is the signed moment about the vertical gooseneck axis per unit of pull. The car stays fixed during each simulation. The slatting model uses this arm. The gybe display checks changes in span without enforcing a taut sheet or predicting traveller loads.
 
-Select the mounting surface separately from the arrangement. The user supplies actual elevations and positions. The estimator supports a straight traveller, a fixed block, the measured apex of a bridle or two independent lower blocks leading to the same boom station. The twin sheet span check assumes separate port and starboard leads. A double-ended sheet through a common block is a single lead. The simulation does not compute sheet tension or a moving bridle apex.
+Select the mounting surface separately from the arrangement. The user supplies actual elevations and positions. The estimator supports a straight or curved traveller, a fixed block, the measured apex of a bridle or two independent lower blocks leading to the same boom station. The twin sheet span check assumes separate port and starboard leads. A double-ended sheet through a common block is a single lead. The simulation does not compute sheet tension or a moving bridle apex.
 
 Examples include [cockpit and aft-helm arrangements](https://www.cruisingworld.com/deck-designs/), [coachroof bridles](https://www.jeanneau.com/en-us/articles/2278-sailboat-review-jeanneau-sun-odyssey-380), [overhead arches](https://www.beneteau.com/page-innovation/mainsail-arch) and [bridgedeck, cabin-top and transom arrangements](https://sailboatrefit.com/how-to-update-mid-boom-sheeting/).
 
@@ -189,7 +192,7 @@ After committing and running the tests, run `node build.cjs` to emit the committ
 
 ## Eyes, knots and age
 
-New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
+Reset opens the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
 
 Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
 

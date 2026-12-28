@@ -6,14 +6,15 @@ Use this tool to compare setups. **Safe wind limits and hardware selection requi
 
 ## Taking readings aboard
 
-Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read at the square marked **2**. The small drawings illustrate the endpoints even when the inputs cannot yet form a valid rig. The full views highlight the projected span where its ends can be distinguished. Never measure from the picture. See the [catamaran measurement review](CATAMARAN.md).
+Open **Measure** for the [short sheet](index.html#onboard). If you already have a saved setup, choose **Open short sheet** to try the readings in a separate tab. [Print one page](worksheet.pdf) and write down the distances in the same order. Only measure with a secure boom and unloaded lines.
 
+1. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
+2. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
+3. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
 
-On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
+The preventer block sits at the shroud foot at deck level. The midships cleat sits at half the beam. Its distance aft is provisionally 1.8 m and does not affect the run to the shroud foot. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast front. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only. To estimate reef area, add the sail areas or reef heights in the full survey.
 
-Tap **ⓘ** beside a field for the measurement method or assumptions. Close the explanation to return to the same field.
-
-In step 2, select **Printable measurement sheet** to [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=032) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+The short sheet models only the straight leg to the deck block. Hull length, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -75,7 +76,7 @@ Leave out the rope from the turn to the winch. Check the fitting in all three vi
 
 - **Height.** Measure straight up from the car pivot to the height of the boom underside at the mainsheet attachment. If the boom is off to one side, use a level to carry that height across.
 - **Starting at the track instead?** Measure up from the top of the track to the pivot pin. Then start at the track top again and measure up to the boom height. Enter both readings. The estimator does the subtraction.
-- **Width.** Measure between the two places the pivot pin reaches at the stops. Leave out any unused track. If the stops are uneven, measure from the centreline to each stop separately. For a custom car position, start at the port stop.
+- **Width.** Measure between the two places the pivot pin reaches at the stops. Leave out any unused track. If the stops are uneven, measure from the centreline to each stop separately. For a custom car position, measure sideways from the port stop. On a curved rail use the transverse distance across the boat.
 - **Position.** Measure back from the front face of the mast. For fixed blocks, twin sheets or a bridle, enter the sideways and height readings shown on the form.
 
 ### Measure the mast, hull and remaining fittings
@@ -132,7 +133,7 @@ The specialist force, speed and energy settings are assumptions unless you have 
 
 ## Eyes, knots and age
 
-New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
+Reset opens the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with a 12 mm polyester preventer led through a turning block at the midships cleat and back to a cockpit winch. Check the actual line and both ends. Existing saved setups keep their settings.
 
 Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
 
