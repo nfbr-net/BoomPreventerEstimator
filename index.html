@@ -281,6 +281,18 @@ SOFTWARE.
       font-size: 12px;
       padding: 3px 7px;
     }
+    #quickLine,
+    #lossRead {
+      padding: 12px;
+      border-left: 3px solid #007a78;
+      background: #edf6f5;
+      color: #123d4c;
+      line-height: 1.5;
+    }
+    #reviewEnds {
+      color: #00665e;
+      min-height: 44px;
+    }
     #ropeInfo {
       background: #edf6f6;
       padding: 10px;
@@ -1452,7 +1464,13 @@ SOFTWARE.
     <aside>
       <div class="row pad">
         <h2 id="stageName">Ask questions</h2>
-        <button id="reset" onclick="resetBoat()">↺ Reset</button>
+        <button
+          id="reset"
+          title="Restore Lagoon 450F defaults"
+          onclick="resetBoat()"
+        >
+          ↺ Reset
+        </button>
       </div>
       <p id="status" role="status" style="padding: 0 18px 9px"></p>
       <p id="usNote" hidden style="padding: 0 18px; font-size: 12px">
@@ -1460,7 +1478,7 @@ SOFTWARE.
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
       <div class="row paperBar">
-        <a href="worksheet.pdf?v=030" target="_blank" rel="noopener"
+        <a href="worksheet.pdf?v=031" target="_blank" rel="noopener"
           >Printable measurement sheet ↗</a
         ><button type="button" class="phone" onclick="go(2);scrollGroup()">
           Measure →
@@ -2204,7 +2222,116 @@ SOFTWARE.
       "wearMode",
       "wearKeep",
     ];
+
+    const connectionKeys = ["boomTie", "deckTie", "extraTie", "sunHistory"];
+    // Marlow retained fractions. Polyester knot fractions use the straight
+    // rope as their denominator, but Samson publishes spliced references.
+    const knotExamples = {
+      1: [
+        [45, 55],
+        [40, 50],
+        [45, 55],
+      ],
+      2: [
+        [35, 45],
+        [45, 55],
+        [30, 40],
+      ],
+      4: [
+        [20, 30],
+        [30, 40],
+        [30, 40],
+      ],
+    };
+    function typicalBreak(d) {
+      const line = ropeData(d),
+        base = line.minimum || line.avg;
+      const unknown = (reason) => ({ low: 0, high: 0, reason });
+      if (d.sunHistory === 3)
+        return unknown(
+          "Possible damage or shock loading. Stop using this line and have it assessed.",
+        );
+      if (!base)
+        return unknown(
+          "Custom rope needs a matching test or documented strength data.",
+        );
+      if (!d.sunHistory)
+        return unknown(
+          "Age and exposure are unknown. Calendar age alone cannot establish strength.",
+        );
+      if (d.sunHistory === 2 && d.rope !== 1)
+        return unknown(
+          "The sun exposure example is for polyester double braid only.",
+        );
+      if (d.extraTie !== 1)
+        return unknown(
+          "A join or additional knot needs its own data. Choose the documented method for this arrangement.",
+        );
+      if (!d.boomTie || (!d.returning && !d.deckTie))
+        return unknown(
+          "Check both loaded ends. An unknown termination cannot be rated.",
+        );
+      if (d.returning || d.deckTie === 5 || d.deckTie === 6)
+        return unknown(
+          "No generic factor is applied to a winch, cleat hitch or other termination. Use matching assembly data.",
+        );
+      const ratios = [d.boomTie, d.deckTie].map((t) => {
+        if (t === 2) return [1, 1];
+        if (t === 5) return null;
+        // Nylon is an approximate generic knot example, not a knot-specific test.
+        if ([3, 5].includes(d.rope)) return [0.5, 0.5];
+        const pair = knotExamples[d.rope]?.[{ 1: 0, 3: 1, 4: 2 }[t]];
+        if (!pair) return null;
+        return d.rope === 1
+          ? [pair[0] / 90, pair[1] / 80]
+          : pair.map((v) => v / 100);
+      });
+      if (ratios.includes(null))
+        return unknown("This connection needs matching test data.");
+      const uv = d.sunHistory === 2 ? [0.65, 0.75] : [1, 1];
+      const [low, high] = uv.map(
+        (v, i) => base * v * Math.min(...ratios.map((x) => x[i])),
+      );
+      return { base, low, high, minimum: !!line.minimum };
+    }
+    function typicalText(d) {
+      const t = typicalBreak(d);
+      if (!t.low) return "Remaining strength unknown. " + t.reason;
+      const range = (a, b) =>
+        a === b
+          ? amount(a, "kN", 0)
+          : amount(a, "kN", 0) + " to " + amount(b, "kN", 0);
+      const retention =
+        Math.round((100 * t.low) / t.base) +
+        (t.low === t.high ? "" : "–" + Math.round((100 * t.high) / t.base)) +
+        "%";
+      const joined =
+        d.boomTie === d.deckTie
+          ? options.boomTie[d.boomTie] + " at both ends"
+          : options.boomTie[d.boomTie] + " / " + options.deckTie[d.deckTie];
+      return (
+        joined +
+        " · " +
+        (d.sunHistory === 2 ? "2–4 years in sun (example)" : "new rope") +
+        ". Estimated break force " +
+        range(t.low, t.high) +
+        " (" +
+        retention +
+        " of the new spliced " +
+        (t.minimum ? "minimum" : "average") +
+        "). " +
+        (t.low === t.high ? "" : "Checks and graph use the lower estimate. ") +
+        (d.rope === 3 || d.rope === 5
+          ? "Nylon knots use one rough material estimate. "
+          : "") +
+        ([2, 4].includes(d.rope) && [d.boomTie, d.deckTie].some((k) => k !== 2)
+          ? "HMPE knots can slip or come undone. "
+          : "") +
+        "Actual failure can occur below this estimate. No working limit is implied."
+      );
+    }
     function retainedBreak(d) {
+      if (d.strengthMode === 2) return typicalBreak(d).low;
       if (!d.strengthMode) return d.installedBreak;
       const ends = endKeys.map((k) =>
         k === "joinEnd" && d[k] === 4 ? 100 : d[k] ? d[k + "Keep"] : 0,
@@ -2213,6 +2340,7 @@ SOFTWARE.
       return (d.bareBreak * Math.min(...ends) * wear) / 10000 || 0;
     }
     function lossText(d) {
+      if (d.strengthMode === 2) return typicalText(d);
       if (!d.strengthMode) return "";
       const limit = retainedBreak(d);
       return (
@@ -2227,15 +2355,24 @@ SOFTWARE.
       );
     }
     function showLoss(d) {
-      const mode = !!d.strengthMode;
+      const mode = d.strengthMode === 1,
+        auto = d.strengthMode === 2;
+      for (const k of connectionKeys)
+        by(k).closest("label").hidden =
+          !auto || (k === "deckTie" && !!d.returning);
+      by("typicalHelp").hidden = !auto;
+      by("quickLine").textContent = auto
+        ? typicalText(d)
+        : "Check the rope ends and sun exposure, or use known test data.";
+      by("lossRead").hidden = !(auto || mode);
+      by("lossRead").textContent = lossText(d);
       by("installedBreak").closest("label").hidden = by("basisHelp").hidden =
-        mode;
+        mode || auto;
       for (const key of lossKeys) by(key).closest("label").hidden = !mode;
       for (const k of endKeys)
         by(k + "Keep").closest("label").hidden = !mode || !d[k] || d[k] === 4;
       by("wearKeep").closest("label").hidden = !mode || d.wearMode !== 2;
-      by("lossHelp").hidden = by("lossRead").hidden = !mode;
-      by("lossRead").textContent = lossText(d);
+      by("lossHelp").hidden = !mode;
     }
     function componentChecks(d, r) {
       const line = ropeData(d),
@@ -2904,7 +3041,8 @@ SOFTWARE.
         lines[i].sizes.findIndex((r) => r[0] === 12),
       );
     field("customDia", "Preventer diameter", 12, "mm", 0.1, 200);
-    html += '<p id="ropeInfo"></p>';
+    html +=
+      '<p id="ropeInfo"></p><p id="quickLine"></p><p><button type="button" id="reviewEnds">Check knots, eyes and age →</button></p>';
     hint(
       "Choose construction and diameter from the rope label or invoice. Named products are examples. Use custom only with matching stretch data. Never infer a working limit from diameter.",
     );
@@ -3313,15 +3451,42 @@ SOFTWARE.
     field("travel", "Extra stretch at test load", 120, "mm");
     field("sref", "Device test load", 5, "kN");
     field("cap", "Maximum device travel", 250, "mm");
-    start("Rope strength and working limits", false);
+    start("Rope strength and working limits", true);
     hint(
-      "Leave unknown limits at 0. Enter a working limit only if it applies to how the part is fitted and pulled. A breaking load is a separate figure. Use it only if a test covered the rope with the same end fittings, knots or splices.",
+      "Choose how to compare rope strength. Leave unknown working limits at 0. Enter a limit only when it applies to the installed equipment and direction of pull.",
     );
 
     menu("strengthMode", "What strength information do you have?", [
       "Tested assembly or unknown",
-      "Compare eyes, knots and ageing",
+      "Use documented percentages (advanced)",
+      "Estimate from knots, eyes and age",
     ]);
+    const ends = [
+      "Unknown",
+      "Bowline",
+      "Spliced eye",
+      "Figure-eight loop",
+      "Round turn and two half hitches",
+      "Other or combined termination",
+    ];
+    menu("boomTie", "How is the rope attached to the boom?", ends);
+    menu("deckTie", "How is it attached at the deck fitting?", [
+      ...ends,
+      "Cleat hitch",
+    ]);
+    menu("extraTie", "Any more knots or joins under load?", [
+      "Unsure",
+      "No more knots or joins",
+      "Yes",
+    ]);
+    menu("sunHistory", "What do you know about the rope?", [
+      "Used or history unknown",
+      "New, unused line",
+      "2–4 years in sun · polyester example",
+      "Damaged or shock-loaded",
+    ]);
+    html +=
+      '<p id="typicalHelp">These are comparison examples. Confirm both ends for each route. The Lagoon example assumes two bowlines on new 12 mm polyester rope. These are unverified choices. A spliced eye is already included in the new rope figure. The weaker end governs. Sun exposure applies once. Age alone cannot account for chafe, UV intensity or shock damage. Never use a suspect line. <a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/ROPE-STRENGTH.md" target="_blank" rel="noopener">Test sources and assumptions ↗</a></p>';
     field(
       "installedBreak",
       "Tested assembly break load (0 if unknown)",
@@ -3362,7 +3527,7 @@ SOFTWARE.
     field("wearKeep", "Strength left after age and wear", 0, "%", 0, 100);
     html +=
       '<p id="lossHelp">Use matching maker or test data. Start with the minimum for new, unspliced rope. A rating for spliced rope already includes the splice. Enter the percentage <b>left</b>, so a 20% loss leaves 80%. Zero means unknown. A tied loop counts as a knot. For a knot and eye at the same point, use one tested value for that combination. Use the same line setup for all routes.</p>';
-    html += '<p id="lossRead"></p>';
+    html += '<p id="lossRead" aria-live="polite"></p>';
     field("lineWLL", "Preventer working limit", 0, "kN", 0, 1e6);
     field("boomWLL", "Boom attachment limit", 0, "kN", 0, 1e6);
     field("inlineWLL", "Weakest inline limit", 0, "kN", 0, 1e6);
@@ -3659,6 +3824,7 @@ SOFTWARE.
         }
       });
     }
+    by("reviewEnds").onclick = () => jumpTo("strengthMode");
     function jumpTo(id) {
       go(id === "rope" ? 1 : 2);
       const field = by(id);
@@ -4022,7 +4188,8 @@ SOFTWARE.
     }
     function upgrade(d) {
       d.rollSpan ??= 0;
-      for (const k of ["strengthMode", ...lossKeys]) d[k] ??= defaults[k];
+      for (const k of ["strengthMode", ...lossKeys, ...connectionKeys])
+        d[k] ??= defaults[k];
       for (let i = 0; i < 4; i++)
         for (const k of ["compare", "direct", "legSpan", "pinSpan", "drop"])
           d[k + i] ??= defaults[k + i];
@@ -8304,10 +8471,16 @@ SOFTWARE.
         writeValue("lineWLL", 0);
         writeValue("installedBreak", 0);
         for (const k of lossKeys) writeValue(k, 0);
+        if (["rope", "customDia"].includes(key))
+          for (const k of connectionKeys) writeValue(k, 0);
+      }
+      if (key === "returning" && read().strengthMode === 2) {
+        writeValue("deckTie", 0);
+        writeValue("lineWLL", 0);
       }
       if (endKeys.includes(key)) writeValue(key + "Keep", 0);
       if (key === "wearMode") writeValue("wearKeep", 0);
-      if ([...lossKeys, "strengthMode"].includes(key)) {
+      if ([...lossKeys, ...connectionKeys, "strengthMode"].includes(key)) {
         writeValue("lineWLL", 0);
         writeValue("installedBreak", 0);
       }
@@ -8469,6 +8642,12 @@ SOFTWARE.
         ...newSetup(),
         ...lagoon450,
         reference: "450F",
+        // Illustrative preventer, not factory Lagoon equipment.
+        strengthMode: 2,
+        boomTie: 1,
+        deckTie: 1,
+        extraTie: 1,
+        sunHistory: 1,
         mount: 1,
         rig: 1,
         trackHeightMode: 1,
@@ -8971,7 +9150,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.30 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.31 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

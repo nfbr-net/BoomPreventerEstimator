@@ -13,7 +13,7 @@ Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=030) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=031) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -183,6 +183,10 @@ After committing and running the tests, run `node build.cjs` to emit the committ
 
 ## Eyes, knots and age
 
-In **Rope strength and working limits**, use a documented break load for the complete assembly in its current condition if available. Otherwise select **Compare eyes, knots and ageing**. Enter the new unspliced minimum and documented percentages **remaining** for the boom end, other loaded end and any additional join. A tied eye counts as a knot. If two features occur at the same point, use tested data for the combination. Never apply a splice allowance twice. Select **No other joins** only after checking the full length.
+New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with an example new 12 mm polyester preventer and two bowlines. Check the actual line and both ends. Existing saved setups keep their settings.
 
-The comparison uses the weakest of the separate ends and joins, then applies one uniform condition factor. Unknown data leave the result unknown. Check the maker's test basis and [rope care guidance](https://www.samsonrope.com/resources/rope-care). Age in years cannot quantify UV exposure, wear or shock history. Retire suspect gear according to the maker's guidance. This estimate does not establish a working limit or predict stretch. Enter verified working limits last. Changing the strength assumptions clears the rope working limit. Choose **Show breaking forces** to see the separate reference on the graph.
+Choose **Check knots, eyes and age** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from knots, eyes and age** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
+
+A spliced reference already includes the eye. The weaker end governs. The lower estimate appears in checks and under **Show breaking forces**. It cannot establish a working limit. Stop using suspect rope and seek qualified advice. Enter verified working limits last. Changing the rope strength assumptions clears the rope working limit.
+
+[View published ranges, sources, assumptions and the worked example](ROPE-STRENGTH.md).

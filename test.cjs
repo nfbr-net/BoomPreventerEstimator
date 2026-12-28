@@ -1389,3 +1389,60 @@ console.log(
     "Roll point spacing and diagram distances match the catamaran inputs.",
   );
 }
+
+{
+  const d = lagoonSetup(),
+    ref = ropeData(d).avg;
+  const at = (patch) =>
+    componentChecks({ ...d, ...patch }, { lineLoad: 0 })[1].limit;
+  assert.equal(d.reference, "450F");
+  assert.equal(d.strengthMode, 2);
+  near(ref, 3900 * 0.00980665);
+  near(at({}), ref * 0.5);
+  near(at({ deckTie: 2 }), ref * 0.5);
+  near(at({ boomTie: 2, deckTie: 2 }), ref);
+  near(at({ deckTie: 3 }), (ref * 40) / 90);
+  near(at({ boomTie: 4 }), ref * 0.5);
+  near(at({ sunHistory: 2 }), ref * 0.5 * 0.65);
+  for (const patch of [
+    { sunHistory: 0 },
+    { sunHistory: 3 },
+    { boomTie: 0 },
+    { deckTie: 6 },
+    { returning: 1 },
+    { extraTie: 2 },
+    { rope: 0 },
+    { rope: 2, sunHistory: 2 },
+  ])
+    assert.equal(at(patch), 0);
+  for (const [rope, factor] of [
+    [2, 0.35],
+    [3, 0.5],
+    [4, 0.2],
+    [5, 0.5],
+  ]) {
+    const line = ropeData({ ...d, rope });
+    near(at({ rope }), (line.minimum || line.avg) * factor);
+  }
+  apply(d);
+  go(2);
+  assert.match(elements.quickLine.textContent, /Bowline at both ends/);
+  assert.match(elements.lossRead.textContent, /1950.*2681/);
+  assert.equal(elements.bareBreak.closest("label").hidden, true);
+  assert.equal(elements.boomEndKeep.closest("label").hidden, true);
+  apply({ ...d, us: 1, sunHistory: 2 });
+  assert.match(elements.lossRead.textContent, /lb/);
+  near(at(decode(encode(read(), 2))[1]), ref * 0.5 * 0.65);
+  near(result(d).lineLoad, result({ ...d, sunHistory: 2 }).lineLoad);
+  const old = { ...d, strengthMode: 0, installedBreak: 16 };
+  for (const key of ["boomTie", "deckTie", "extraTie", "sunHistory"])
+    delete old[key];
+  near(at(upgrade(old)), 16);
+  mockWindow.location.hash = "#lagoon450f";
+  restore();
+  assert.equal(read().boomTie, 1);
+  assert.equal(read().reference, "450F");
+  console.log(
+    "Lagoon defaults, knot types, eye splice basis, UV scenario, unknowns and legacy ratings passed.",
+  );
+}

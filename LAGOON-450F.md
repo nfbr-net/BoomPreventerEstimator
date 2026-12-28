@@ -1,6 +1,6 @@
 # Lagoon 450F reference boat
 
-[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=030)
+[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=031)
 
 **No dimensions were measured aboard a boat for this preset.** It illustrates how lead geometry affects tension. Verify your own rig, including the exact fitting, backing and approved load directions. No fitting shown here is endorsed for use as a preventer.
 
@@ -45,6 +45,8 @@ Crop (145,370,413,502) at 4 pixels per point. Hull ends x 45 and 965 give 65.9 p
 The gooseneck pivot itself is unresolved. The [mainsheet detail, PDF page 38](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=38) shows two strops. The single effective station is a low-confidence estimate. This model cannot resolve how the two strops share load.
 
 ## Assumptions and calculated readings
+
+The example assumes a new 12 mm polyester double braid with a bowline at each end and no intermediate joins. These are hypothetical choices. See the [rope strength notes](ROPE-STRENGTH.md).
 
 The example places the preventer 6 m from the gooseneck pivot and the tip 4.5 m off centre. The car is at the boom-side stop. Assumed heights include 0.05 m for the track and deck fittings, 0.15 m from track to pivot, and 0.15 m for the winch lead above its base. Check rope, rig, wind, reef and operating settings separately. The shroud check starts off. No clearance is implied.
 
