@@ -1270,3 +1270,122 @@ console.log(
     "Lagoon value sources, confirmation, links, unit switching and edits passed.",
   );
 }
+
+{
+  const d = {
+    ...lagoonSetup(),
+    strengthMode: 1,
+    bareBreak: 20,
+    boomEnd: 1,
+    boomEndKeep: 85,
+    tailEnd: 2,
+    tailEndKeep: 60,
+    joinEnd: 4,
+    wearMode: 2,
+    wearKeep: 75,
+  };
+  const value = (opt) => componentChecks({ ...d, ...opt }, { lineLoad: 10 })[1];
+  near(value({}).limit, 9);
+  assert.ok(value({}).hit);
+  near(value({ joinEnd: 2, joinEndKeep: 50 }).limit, 7.5);
+  near(value({ wearMode: 1 }).limit, 12);
+  for (const key of [
+    "bareBreak",
+    "tailEnd",
+    "boomEndKeep",
+    "wearMode",
+    "wearKeep",
+    "joinEnd",
+  ])
+    assert.equal(value({ [key]: 0 }).limit, 0);
+  assert.equal(value({ strengthMode: 0, installedBreak: 17 }).limit, 17);
+  apply(d);
+  go(2);
+  near(componentChecks(decode(encode(read(), 2))[1], {})[1].limit, 9);
+  assert(!windLimits(d, false).some((v) => v.breaking));
+  assert(windLimits(d, true).some((v) => v.limit === 9));
+  elements.tailEnd.value = "1";
+  elements.form.oninput({ target: elements.tailEnd });
+  assert.equal(read().tailEndKeep, 0);
+  const old = encode({ ...d, boat: 1 }, 1);
+  mockWindow.location.hash = old;
+  restore();
+  go(2);
+  assert.equal(read().boat, 0);
+  assert.equal(mockWindow.location.hash, old);
+  mockWindow.location.hash = "";
+  const chart = windPlot(
+    [
+      [{ line: 0 }, { line: 1 }],
+      [{ line: 0 }, { line: 0.8 }],
+    ],
+    "line",
+    windLimits(d, true),
+    1,
+    1,
+    320,
+  );
+  assert.match(chart, /Full main/);
+  assert.match(chart, /Reef 1/);
+  assert.match(chart, /Est. break/);
+  assert.match(chart, /Apparent wind/);
+  console.log(
+    "Termination and wear retention, legacy hull isolation and in-graph labels passed.",
+  );
+}
+{
+  const s = tight.beam * 0.7;
+  near(
+    result({ ...tight, rollSpan: s, rollRise: 0.7 * tight.rollRise }).lineLoad,
+    result(tight).lineLoad,
+  );
+  assert(
+    !Number.isFinite(
+      solve({ ...tight, rollSpan: 0.3, rollRise: 0.5 }).rows[tight.point]
+        .lineLoad,
+    ),
+  );
+  const d = lagoonSetup();
+  apply(d);
+  go(2);
+  const { tapePath, guideFor } = new Function(
+    "document",
+    "window",
+    source + ";return {tapePath,guideFor}",
+  )(document, mockWindow);
+  const g = solve(d),
+    h = heights(d);
+  for (const k of [
+    "block",
+    "attach",
+    "L",
+    "span",
+    "verticalGap",
+    "trackWidth",
+    "pivotRise",
+    "legSpan1",
+    "drop1",
+    "pinSpan2",
+    "legSpan2",
+    "beam",
+    "setback",
+    "z",
+    "x2",
+    "y2",
+    "tipDiff",
+    "z1",
+    "deck1",
+  ]) {
+    const [a, b] = tapePath(k, h, g);
+    near(Math.hypot(...a.map((v, i) => v - b[i])), Math.abs(d[k]));
+    assert(guideFor(k, d));
+  }
+  for (const [k, u] of Object.entries(defaults))
+    if (guideFor(k, d)) {
+      const { x, y, v, a, b } = guideFor(k, d);
+      assert([x, y, v].every(Number.isFinite) && a && b, k);
+    }
+  console.log(
+    "Roll point spacing and diagram distances match the catamaran inputs.",
+  );
+}

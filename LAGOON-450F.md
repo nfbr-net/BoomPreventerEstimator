@@ -36,17 +36,17 @@ Crop (145,370,413,502) at 4 pixels per point. Hull ends x 45 and 965 give 65.9 p
 | Feature | Approximate pick | Estimate (m) |
 |---|---|---|
 | Gooseneck vicinity | 604,134 | 0.6 aft of mast front, 1.75 above zero |
-| Boom end | 149,119 | 6.9 from pin, rising 0.2 |
-| Full sail clew | x 170 | 6.5 from pin |
-| Effective sheet station | x 190, inferred near traveller | 6.3 from pin |
+| Boom end | 149,119 | 6.9 from the gooseneck pivot, rising 0.2 |
+| Full sail clew | x 170 | 6.5 from the gooseneck pivot |
+| Effective sheet station | x 190, inferred near traveller | 6.3 from the gooseneck pivot |
 | Side deck | y 315 | -1.0 relative to zero |
 | Roof | y 225 | +0.35 relative to zero |
 
-The pin itself is unresolved. The [mainsheet detail, PDF page 38](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=38) shows two strops. The single effective station is a low-confidence estimate. This model cannot resolve how the two strops share load.
+The gooseneck pivot itself is unresolved. The [mainsheet detail, PDF page 38](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=38) shows two strops. The single effective station is a low-confidence estimate. This model cannot resolve how the two strops share load.
 
 ## Assumptions and calculated readings
 
-The example places the preventer 6 m from the pin and the tip 4.5 m off centre. The car is at the boom-side stop. Assumed heights include 0.05 m for the track and deck fittings, 0.15 m from track to pivot, and 0.15 m for the winch lead above its base. Check rope, rig, wind, reef and operating settings separately. The shroud check starts off. No clearance is implied.
+The example places the preventer 6 m from the gooseneck pivot and the tip 4.5 m off centre. The car is at the boom-side stop. Assumed heights include 0.05 m for the track and deck fittings, 0.15 m from track to pivot, and 0.15 m for the winch lead above its base. Check rope, rig, wind, reef and operating settings separately. The shroud check starts off. No clearance is implied.
 
 The straight spans are calculated from the original coordinates using three-dimensional distances. They are starting examples. Remeasure them after moving the boom, car or attachment. Deck offsets keep the fittings fixed when comparing boom positions.
 

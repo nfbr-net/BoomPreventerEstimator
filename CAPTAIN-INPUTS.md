@@ -2,25 +2,30 @@
 
 Use this tool to compare setups. **It cannot tell you a safe wind speed or which hardware to buy.** The numbers you see at first are examples. Check them against your boat, even if you opened a saved setup.
 
+**Preventer failure can cause serious injury or death.** This experimental catamaran estimator is for comparison only. Never rely on it for engineering, equipment selection, installation, operation or safe wind limits. Actual loads can be much higher. Have a qualified marine rigger review the entire load path.
+
 ## Taking readings aboard
+
+Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read at the square marked **2**. The small drawings illustrate the endpoints even when the inputs cannot yet form a valid rig. The full views highlight the projected span where its ends can be distinguished. Never measure from the picture. See the [catamaran measurement review](CATAMARAN.md).
+
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the four-page worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Bring pages 1-3 on deck and finish page 4 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
 ## 1. Ask questions
 
 - Choose Metric or US. For US lengths, type feet and inches such as 6′ 2 1/2″. For rope diameter, type inches such as 1/2. Wind speed always uses knots.
-- Pick the boat type and the side the boom is on. Port is left when facing the bow. Starboard is right.
+- Select the side of the catamaran the boom is on. The centreline runs halfway between the hulls. Port is left when facing the bow. Starboard is right.
 - Pick **Accidental gybe** if the wind pushes on the other side of the mainsail and the boom tries to swing in. Pick **Slatting in swell** if the mainsheet and preventer are both tight and the boat rolls.
 - Follow the preventer from the boom. Choose the first deck fitting where the rope ends or turns. If it turns and runs back to a winch, select the winch option. Tick only the extra fittings you want to compare.
 - Check the rope label or invoice for material, braid and diameter. The cover may hide a different core. If you choose a custom rope, you will need the maker’s stretch figures.
-- Choose how the mainsheet attaches to the boat. A traveller is a car that slides along a track. A bridle has two legs that meet above the deck. With two independent sheets, choose the block you measure to. For roll, the calculator assumes only one sheet takes the load.
+- Choose how the mainsheet attaches to the boat. A traveller is a car that slides along a track. A bridle has two legs that meet above the deck. With two independent sheets, choose the block you measure to. For roll, the estimator assumes only one sheet takes the load.
 - Select a shroud check only if you have the rig measurements. You may need the chainplate position for this check even if the preventer goes elsewhere.
 - Choose up to three reefs. Choose the sail setting to show in the pictures. Tick the lazybag option if fitted. Its weight and windage are estimates.
-- Check the boom and sail materials against your records. Pick the snubber type if you use one. Select the vang only if it pulls the boom down. The calculator assumes the topping lift is slack.
+- Check the boom and sail materials against your records. Pick the snubber type if you use one. Select the vang only if it pulls the boom down. The estimator assumes the topping lift is slack.
 
 Leave the specialist settings closed for a normal comparison. You do not need to measure an angle.
 
@@ -30,14 +35,14 @@ Leave the specialist settings closed for a normal comparison. You do not need to
 
 ### Measure along the bottom of the boom
 
-The gooseneck pin is where the boom pivots at the mast. Put the zero end of the tape directly below the centre of that pin. Run the tape along the underside. Keep the same starting point for four readings.
+The gooseneck pin is where the boom pivots at the mast. Put the zero end of the tape directly below the centre of the gooseneck pivot. Run the tape along the underside. Keep the same starting point. Move outwards from the nearest fitting and finish at the tip. The order on your boom may differ.
 
 | Read the tape at | What to look for |
 |---|---|
-| Boom tip | The far end of the boom |
-| Full sail clew | Directly below the back corner at the foot of the full sail |
-| Mainsheet | The middle of the strap or bracket for the mainsheet |
 | Preventer | The middle of the strap or bracket for the preventer |
+| Mainsheet | The middle of the strap or bracket for the mainsheet |
+| Full sail clew | Directly below the back corner at the foot of the full sail |
+| Boom tip | The far end of the boom |
 
 Ignore how far the fittings hang below the boom. The two ropes may attach at different places.
 
@@ -62,12 +67,12 @@ Find the tie-off or turning point on deck. End all three measurements at that sa
 2. Measure straight from the centre of the gooseneck pin.
 3. Use a level to mark the height of the boom attachment above the fitting. Measure straight down from that height to the fitting.
 
-Leave out the rope from the turn to the winch. Check the fitting in all three views. Two positions can fit the readings. The calculator picks the one that pulls the boom away from the centreline. If it looks wrong or a cabin blocks the tape, choose **Measure from deck marks**. If you change the boom position, measure the straight distances and heights again.
+Leave out the rope from the turn to the winch. Check the fitting in all three views. Two positions can fit the readings. The estimator picks the one that pulls the boom away from the centreline. If it looks wrong or a cabin blocks the tape, choose **Measure from deck marks**. If you change the boom position, measure the straight distances and heights again.
 
 ### Measure the mainsheet supports
 
 - **Height.** Measure straight up from the car pivot to the height of the boom underside at the mainsheet attachment. If the boom is off to one side, use a level to carry that height across.
-- **Starting at the track instead?** Measure up from the top of the track to the pivot pin. Then start at the track top again and measure up to the boom height. Enter both readings. The calculator does the subtraction.
+- **Starting at the track instead?** Measure up from the top of the track to the pivot pin. Then start at the track top again and measure up to the boom height. Enter both readings. The estimator does the subtraction.
 - **Width.** Measure between the two places the pivot pin reaches at the stops. Leave out any unused track. If the stops are uneven, measure from the centreline to each stop separately. For a custom car position, start at the port stop.
 - **Position.** Measure back from the front face of the mast. For fixed blocks, twin sheets or a bridle, enter the sideways and height readings shown on the form.
 
@@ -75,7 +80,7 @@ Leave out the rope from the turn to the winch. Check the fitting in all three vi
 
 Use the deck at the front of the mast as zero height. Above it is positive. Below it is negative. Compare heights with a level. Decks, roofs and cockpit floors can be at different heights.
 
-Measure horizontally back from the front of the mast to the centre of the gooseneck pin. This includes the mast and its bracket. For the hull drawing, enter overall length, width and distance back to the stern. If the boom tip is over water, compare the underside at the tip with the underside at the pin.
+Measure horizontally back from the front of the mast to the centre of the gooseneck pin. This includes the mast and its bracket. For the hull drawing, enter overall length, width and distance back to the stern. If the boom tip is over water, compare the underside at the tip with the underside at the gooseneck pivot.
 
 For a winch return, include the winch position. If using the shroud check, find the straight part of the shroud beside the boom on the rig plan. Its lower end is the chainplate pin. Its upper end may be a spreader. The model assumes a shared point if you also attach the preventer there. Enter 0 if you do not know a separate limit for boom tip travel. Never swing the boom against the wire to check.
 
@@ -90,12 +95,12 @@ For a winch return, include the winch position. If using the shroud check, find 
 
 ### Check sail sizes, rope and ratings
 
-- Use the mainsail area alone. For each reef, measure from the pin to the reefed clew along the boom. Use the sailmaker’s remaining area if known. Otherwise measure up the sail’s front edge from the original bottom corner to that reef eye. Start at the same corner for every reef.
+- Use the mainsail area alone. For each reef, measure from the gooseneck pivot to the reefed clew along the boom. Use the sailmaker’s remaining area if known. Otherwise measure up the sail’s front edge from the original bottom corner to that reef eye. Start at the same corner for every reef.
 - The straight preventer and winch runs are already counted. Add only extra rope that takes the load. Leave out loose tails. A nylon snubber replaces part of the line, so count it once.
 - For a device, check the model, size, rope diameter and wraps. Use the maker’s test load, extra stretch and maximum travel. Dimensions alone cannot tell you how much it stretches. Never load-test it yourself for this form.
 - Leave unknown ratings at 0. Check the rope, boom attachment, other fittings, snubber, block, winch and deck support. At a turn, both sides of the rope pull on the block. A breaking load is never a working limit.
 
-## 3. Calculate and display
+## 3. Estimate loads
 
 **Check the pictures first.** Does the boom point the right way? Is the car in the right place? Does the preventer run to the right fitting? Correct the measurements before comparing loads.
 
@@ -105,7 +110,7 @@ Use apparent wind speed (AWS), the wind felt aboard. True wind speed (TWS) can b
 
 Enter 0 for tip travel if the preventer is tight. If loose, estimate how far the tip moves before the rope goes tight. Try different estimates if unsure.
 
-Set the full-main wind speed first. **Same load at** gives the wind speed for each reef that produces the same estimated preventer pull. It cannot tell you when to reef. Move the graph slider to compare loads at the same wind speed. Dashed lines are entered limits. Dotted lines are breaking loads. Gaps mean the calculator could not find a result.
+Set the full-main wind speed first. **Same load at** gives the wind speed for each reef that produces the same estimated preventer pull. It cannot tell you when to reef. Move the graph slider to compare loads at the same wind speed. Dashed lines are entered limits. Dotted lines are breaking loads. Gaps mean the estimator could not find a result.
 
 ### Slatting in swell
 
@@ -117,6 +122,12 @@ For a separate **slack line** catch, use existing video. Measure the tip movemen
 
 ### Optional details
 
-Use builder or sailmaker records for boom weights, section areas, density, hardware, cloth and battens. If entering boom weights, divide the boom into three equal lengths starting at the pin. Add extra hardware only once. Leave unknown vang pull at 0. The rise and drop test shows what a height change would do to the result. It cannot predict how far the boom will lift.
+Use builder or sailmaker records for boom weights, section areas, density, hardware, cloth and battens. If entering boom weights, divide the boom into three equal lengths starting at the gooseneck pivot. Add extra hardware only once. Leave unknown vang pull at 0. The rise and drop test shows what a height change would do to the result. It cannot predict how far the boom will lift.
 
 The specialist force, speed and energy settings are assumptions unless you have measured data. The diagrams and loads are estimates. Have a qualified marine rigger check the installation.
+
+## Eyes, knots and age
+
+In **Rope strength and working limits**, use a documented break load for the complete assembly in its current condition if available. Otherwise select **Compare eyes, knots and ageing**. Enter the new unspliced minimum and documented percentages **remaining** for the boom end, other loaded end and any additional join. A tied eye counts as a knot. If two features occur at the same point, use tested data for the combination. Never apply a splice allowance twice. Select **No other joins** only after checking the full length.
+
+The comparison uses the weakest of the separate ends and joins, then applies one uniform condition factor. Unknown data leave the result unknown. Check the maker's test basis and [rope care guidance](https://www.samsonrope.com/resources/rope-care). Age in years cannot quantify UV exposure, wear or shock history. Retire suspect gear according to the maker's guidance. This estimate does not establish a working limit or predict stretch. Enter verified working limits last. Changing the strength assumptions clears the rope working limit. Choose **Show breaking forces** to see the separate reference on the graph.

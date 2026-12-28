@@ -4,17 +4,22 @@
 
 **Experimental engineering model.** New sessions use an illustrative Lagoon 450F with published dimensions, scaled drawing estimates and assumptions. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
 
+**Preventer failure can cause serious injury or death.** This experimental catamaran estimator is for comparison only. Never rely on it for engineering, equipment selection, installation, operation or safe wind limits. Actual loads can be much higher. Have a qualified marine rigger review the entire load path.
+
 ## Taking readings aboard
+
+Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read at the square marked **2**. The small drawings illustrate the endpoints even when the inputs cannot yet form a valid rig. The full views highlight the projected span where its ends can be distinguished. Never measure from the picture. See the [catamaran measurement review](CATAMARAN.md).
+
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the four-page worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Bring pages 1-3 on deck and finish page 4 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
 ## Platino and amidships preventers
 
-[Open the separate case study](https://nfbr.net/boom-preventer/platino.html). For offline use keep platino.html beside index.html. Open **Platino · Cat vs mono** in the estimator to include the starting positions of the selected fittings. The link puts the geometry and unit choice in a URL fragment. The study does not edit your setup.
+[Open the separate case study](https://nfbr.net/boom-preventer/platino.html). For offline use keep platino.html beside index.html. Open **Platino study** in the estimator to include the starting positions of the selected fittings. The link puts the geometry and unit choice in a URL fragment. The study does not edit your setup.
 
 The [Maritime NZ investigation](https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=29) describes the extension line and rail eye failures. Figures 7–8 compare the angles of the actual and hypothetical forward leads in plan. The [Cruising Club of America comparison](https://cruisingclub.org/article/preventer-compare) also considers midships arrangements and boom bending.
 
@@ -36,11 +41,11 @@ The model excludes heel, wave impacts, component failure and further impacts aft
    - Measure straight from the lower mainsheet pivot to the boom underside at the mainsheet station. A horizontal tip offset is an alternative.
    - For each selected route measure from the deck tie-off or turning point to the underside at the preventer station, then to the gooseneck pin centre. Transfer the vertical drop from that station to the fitting with a level. Exclude the winch leg.
    - Measure the vertical gap at the mainsheet and the position of the lower attachment. Enter mast and hull references, tip rise and any winch position. Use offsets or the deck survey for blocked paths. Finish with sail, reef, line and rating data.
-3. **Calculate / Display.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
+3. **Estimate loads.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
 
 ## Locating a fitting from the boom
 
-The boom underside at the pin station is modelled at the pin height. Let R be horizontal reach to the preventer station, h its rise from the pin, D the vertical drop to the fitting, B the pin tape and S the station tape. The squared horizontal radii are B² − (h − D)² and S² − D². Their difference plus R², divided by 2R, gives the fitting coordinate along the horizontal boom direction. Subtract its square from the first squared radius and take the square root for the perpendicular distance. Rotate into boat coordinates using the boom bearing found from the mainsheet or tip offset.
+The boom underside at the gooseneck station is modelled at the gooseneck pivot height. Let R be horizontal reach to the preventer station, h its rise from the gooseneck pivot, D the vertical drop to the fitting, B the gooseneck tape and S the station tape. The squared horizontal radii are B² − (h − D)² and S² − D². Their difference plus R², divided by 2R, gives the fitting coordinate along the horizontal boom direction. Subtract its square from the first squared radius and take the square root for the perpendicular distance. Rotate into boat coordinates using the boom bearing found from the mainsheet or tip offset.
 
 Two reflected positions normally fit. The model assumes the lead resisting inward swing. Confirm the plotted side and fore-and-aft position. Use an independent deck survey if the lead is uncertain or almost aligned. A change of boom position requires fresh spans. A deck survey keeps the fitting fixed across different boom positions.
 
@@ -80,12 +85,12 @@ The [rotational energy balance](https://openstax.org/books/university-physics-vo
 
 ## Sailing scenarios
 
-Choose **Accidental gybe** or **Slatting in swell** in step 1. Older saved comparison models retain their settings. Selecting a scenario keeps the boat measurements and switches to estimated energy and the appropriate hull model.
+Choose **Accidental gybe** or **Slatting in swell** in step 1. Older saved comparison models retain their settings. Selecting a scenario keeps the boat measurements and switches to estimated energy and the selected catamaran model.
 
-- In an accidental gybe the wind passes around the stern onto the boom side. See the [MAIB Roaring Meg investigation](https://assets.publishing.service.gov.uk/media/547c7063e5274a428d000097/Roaring_Meg.pdf#page=23). The model assumes a flat main along the boom. It counts from the bow through 180° at the stern, then adds the starting boom angle, including free travel, to find alignment. Step 3 compares wind 5°, 15° and 30° past alignment. These are illustrative sensitivity cases, with 15° selected initially. Each holds apparent wind fixed in the boat frame after backing. Catamaran torque changes with rotation and speed. The monohull comparison holds the moment at engagement constant. Wave-induced yaw can change the direction during the catch. The estimator excludes the preceding turn, roll, pitch and wave impacts.
+- In an accidental gybe the wind passes around the stern onto the boom side. See the [MAIB Roaring Meg investigation](https://assets.publishing.service.gov.uk/media/547c7063e5274a428d000097/Roaring_Meg.pdf#page=23). The model assumes a flat main along the boom. It counts from the bow through 180° at the stern, then adds the starting boom angle, including free travel, to find alignment. Step 3 compares wind 5°, 15° and 30° past alignment. These are illustrative sensitivity cases, with 15° selected initially. Each holds apparent wind fixed in the boat frame after backing. Catamaran torque changes with rotation and speed.  Wave-induced yaw can change the direction during the catch. The estimator excludes the preceding turn, roll, pitch and wave impacts.
 - The separate advanced **Slack line** case uses existing observations of a slack line catching. Over a brief interval just before the catch, measure the tip displacement D relative to the boat and elapsed seconds t. With horizontal tip radius R, the speed estimate is 2 asin(D / (2R)) / t in radians per second. Rotational energy at that speed drives one inward catch. The model omits further wind and wave work and can miss a faster peak. It excludes preload, the opposite mainsheet catch, repeated shock, chafe and fatigue. Do not provoke a catch to measure it.
 
-- **Slatting in swell** starts with the mainsheet and preventer already opposing one another. Enter the vertical difference between matching points across the full beam at one roll extreme, the time for a complete cycle and the mast-front datum height above the water. Zero initial tension means unknown. If available, enter the measured preventer tension at the upright reference position.
+- **Slatting in swell** starts with the mainsheet and preventer already opposing one another. Enter the vertical difference between matching points on opposite hulls at one roll extreme, their actual spacing when level, the time for a complete cycle and the mast-front datum height above the water. Zero initial tension means unknown. If available, enter the measured preventer tension at the upright reference position.
 
 ## Reversing load from roll
 
@@ -109,7 +114,7 @@ In step 3 open **What if a wave slows the boat?** for an optional comparison. Th
 
 ## Optional reef comparison
 
-Choose zero to three reefs. Enter the full main area and the full clew station from the gooseneck pin. For each reef use the reefed clew station along the boom and the cumulative distance from the original tack up the luff to the reef tack. The estimated area removed between two successive rows is their mean clew station times the change in height. This assumes parallel rows and a tack at the pin. For a curved foot, pronounced tack offset or non-parallel rows, prefer supplied sailmaker areas. The assumed horizontal force arm scales with clew station relative to the full main. Reefed mass remains aboard.
+Choose zero to three reefs. Enter the full main area and the full clew station from the gooseneck pin. For each reef use the reefed clew station along the boom and the cumulative distance from the original tack up the luff to the reef tack. The estimated area removed between two successive rows is their mean clew station times the change in height. This assumes parallel rows and a tack at the gooseneck pivot. For a curved foot, pronounced tack offset or non-parallel rows, prefer supplied sailmaker areas. The assumed horizontal force arm scales with clew station relative to the full main. Reefed mass remains aboard.
 
 Step 3 compares an independent apparent wind speed per enabled sail setting, keeping rig geometry and scenario fixed. Select any row to update the diagrams. Example wind values are placeholders. The roll comparison instead holds the observed motion fixed and excludes wind pressure. Check imported setups for clew locations and force arms because earlier versions only stored one clew station.
 
@@ -121,13 +126,13 @@ The search varies one reef wind within the input range, reruns the selected rout
 
 ## Diagram positions
 
-Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the pin and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
+Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the gooseneck pivot and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
 
 Only a simulation that approaches equilibrium shows a settled estimate. If the line unloads, or the time window ends first, a possible balance is conditional on continued restraint and damping. The last sample may still be moving. The optional sections in steps 1 and 3 expose engineering assumptions and overrides.
 
 ## Catamaran stretch and rebound
 
-Select Catamaran and the sailing scenario in step 1. Under Calculate / Display, scrub the time trace to compare the line going taut, first arrest, rebound and possible static balance. First-arrest loads stay in the comparison table. New example setups use this mode. The monohull model excludes heel and has no time response.
+Select the sailing scenario in step 1. Under Estimate loads, scrub the time trace to compare the line going taut, first arrest, rebound and possible static balance. First-arrest loads stay in the comparison table. New example setups use this mode. The separate Platino study retains a static comparison with a narrower monohull.
 
 The level catamaran model integrates yaw, angular speed and work at fixed boom pitch. The assumed wind force depends on the signed normal component of apparent air velocity relative to the moving boom. A prescribed moment instead stays constant. The integration ends at loss of tension, near balance or the time limit. The line is an ideal spring and the changing air force can damp motion. A slack line could engage again. The model cannot predict that second impact.
 
@@ -147,12 +152,12 @@ The code compares the outermost position, including any specified free swing bef
 
 Measure each local deck elevation relative to the deck at the mast front. Enter positive for higher and negative for lower. Add the local height of the fitting in the separate field. This handles camber, sheer and fittings mounted on different levels. A dashed zero line in the rear and side views is a reference. Short ticks represent individual local measurements. The app does not infer an entire surface from isolated points.
 
-For fittings located by tape you may instead use vertically aligned marks. Enter the spacing and the straight distances to the same attachment point from the lower mast-front mark and the mark directly above it. The upper mark must be plumb above the lower one, including on a raked mast. The second tape determines the height. The forward reference tape still determines the plan position. For the boom tip over water use the vertical difference from the pin. Old setups preserve their original heights with local offsets defaulting to zero.
+For fittings located by tape you may instead use vertically aligned marks. Enter the spacing and the straight distances to the same attachment point from the lower mast-front mark and the mark directly above it. The upper mark must be plumb above the lower one, including on a raked mast. The second tape determines the height. The forward reference tape still determines the plan position. For the boom tip over water use the vertical difference from the gooseneck pivot. Old setups preserve their original heights with local offsets defaulting to zero.
 
 
 ## Three-distance fitting survey
 
-New setups use A (mast front at deck level), B (gooseneck pin centre) and C (genoa tack pin or another forward centreline mark). Enter the horizontal pin setback to orient the triangle. Enter A–B or pin height. For C use A–C and B–C, A–C and elevation, or horizontal distance and elevation. Always use the same marks.
+New setups use A (mast front at deck level), B (gooseneck pin centre) and C (genoa tack pin or another forward centreline mark). Enter the horizontal gooseneck setback to orient the triangle. Enter A–B or gooseneck height. For C use A–C and B–C, A–C and elevation, or horizontal distance and elevation. Always use the same marks.
 
 Measure from each reference to the same point on each chainplate, cleat, other preventer fitting and winch. The solution uses the intersection of three spheres with the selected side resolving the mirror ambiguity. The side is relative to the boom. Verify it when changing tack.
 
@@ -175,3 +180,9 @@ Examples include [cockpit and aft-helm arrangements](https://www.cruisingworld.c
 ## Publishing
 
 After committing and running the tests, run `node build.cjs` to emit the committed HTML with the revision and date in its footer. The local HTML also works on its own. Publish only the stamped HTML as index.html. Verify the public copy and its build number after upload.
+
+## Eyes, knots and age
+
+In **Rope strength and working limits**, use a documented break load for the complete assembly in its current condition if available. Otherwise select **Compare eyes, knots and ageing**. Enter the new unspliced minimum and documented percentages **remaining** for the boom end, other loaded end and any additional join. A tied eye counts as a knot. If two features occur at the same point, use tested data for the combination. Never apply a splice allowance twice. Select **No other joins** only after checking the full length.
+
+The comparison uses the weakest of the separate ends and joins, then applies one uniform condition factor. Unknown data leave the result unknown. Check the maker's test basis and [rope care guidance](https://www.samsonrope.com/resources/rope-care). Age in years cannot quantify UV exposure, wear or shock history. Retire suspect gear according to the maker's guidance. This estimate does not establish a working limit or predict stretch. Enter verified working limits last. Changing the strength assumptions clears the rope working limit. Choose **Show breaking forces** to see the separate reference on the graph.
