@@ -1,16 +1,18 @@
 # Boom Preventer Estimator
 
-[Open the estimator](https://nfbr.net/boom-preventer/) or download index.html and open it locally. No server, build step or dependencies are required. Measurements remain in your browser. Save setup downloads JSON for later use.
+[Open the estimator](https://nfbr.net/boom-preventer/) or download index.html and open it locally. No server, build step or dependencies are required. The app saves complete inputs and the current step in local browser storage. Save file downloads a JSON backup. Copy setup link embeds all values in a URL fragment. Anyone with the link can read them. Shared setups update their own URL as you edit and leave the ordinary local setup untouched. Copy the revised link before closing the tab.
 
 **Experimental engineering model.** The defaults are fictional. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
 
 ## Measuring a boat
 
-1. Set a common deck plane. Use the gooseneck as the horizontal origin. Enter hull and boom measurements in metres. Choosing a hull changes the outline only. Enter the actual fittings for your boat.
-2. Measure the horizontal offset of the boom tip from the centreline, or a single straight span between mainsheet block centres. In span mode set the traveller endpoints and car first. If two boom positions fit, check the top view and choose the matching one.
-3. Enter the boom eye distance along the spar. For each deck fitting measure aft (negative forward), across towards the boom side (negative opposite) and height. Recheck asymmetrical fittings when changing sides.
-4. Choose a direct stop or one turning block and a straight return to the cockpit winch. Verify clearances independently. The diagrams project the initial geometry and do not detect collisions.
-5. Enter the estimated yaw moment or model the horizontal sail force from apparent wind. Edit the selected reef area and force arm. Supply measured elongation and optional snubber data. Compare rows under identical assumptions.
+1. **Ask questions.** Select hull, boom side, attachment, termination, car position, boom location method, reef, snubber and load scenario.
+2. **Make key measurements.** Use a common deck plane and measure the horizontal distance aft from the front face of the mast to the gooseneck pin centre. Deck positions and the traveller use the mast front. The boom pivots at the pin. The example pin setback of 0.35 m must be replaced with the actual value. Older JSON files import with zero setback to retain their original geometry.
+   - Measure each boom station from the pin. The example uses a 6 m boom, clew at 5.5 m, mainsheet at 4.5 m and preventer at 4 m. The clew station is a visual check. Enter the sail force arm independently.
+   - Use tip offset or a single straight span between mainsheet blocks. Check which side of the pin-to-car ray the boom occupies.
+   - For an outboard cleat use two straight tape lengths from centreline marks at the mast front and the genoa tack pin (catamaran) or bow (monohull). Measure between the marks as well. Enter all three heights. The model projects each tape length into plan and intersects two circles on the boom side. For opposite-side fittings use negative across offsets. Hull outlines are indicative.
+   - Recheck reference distances when changing hull type. The app converts valid positions to example distances for the new reference. Check the line and snubber data against supplier figures.
+3. **Calculate / Display.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
 
 ## Model
 
