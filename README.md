@@ -19,7 +19,7 @@ The model excludes heel, wave impacts, component failure and further impacts aft
    - Start directly below the gooseneck pin and measure along the boom underside to the tip, full clew, mainsheet and preventer. Ignore bail and strap offsets.
    - Measure straight from the lower mainsheet pivot to the boom underside at the mainsheet station. A horizontal tip offset is an alternative.
    - For each selected route measure from the deck tie-off or turning point to the underside at the preventer station, then to the gooseneck pin centre. Transfer the vertical drop from that station to the fitting with a level. Exclude the winch leg.
-   - Measure the vertical mainsheet gap and locate the lower attachment. Enter mast and hull references, tip rise and any winch position. Use offsets or the deck survey for blocked paths. Finish with sail, reef, line and rating data.
+   - Measure the vertical gap at the mainsheet and the position of the lower attachment. Enter mast and hull references, tip rise and any winch position. Use offsets or the deck survey for blocked paths. Finish with sail, reef, line and rating data.
 3. **Calculate / Display.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
 
 ## Locating a fitting from the boom
@@ -120,7 +120,7 @@ The height check separately varies pitch at the same arrest yaw and original rop
 
 ## Three-point rig and outboard limits
 
-The optional three-point rig check assumes swept shrouds. Locate the boom-side chainplate independently of both cleats. The opposite fitting is mirrored for illustration. A common connection point for the shroud and preventer is assumed. A plotted attachment does not establish structural suitability.
+The optional three-point rig check assumes swept shrouds. Measure the chainplate on the same side as the boom. It may sit farther inboard than the cleats. The opposite fitting is mirrored for illustration. A common connection point for the shroud and preventer is assumed. A plotted attachment does not establish structural suitability.
 
 In step 2 enter the upper endpoint of the straight shroud segment spanning the boom height. This may be at a spreader. Red marks the calculated boom centreline contact position. Gold marks a separate maximum operating offset supplied by the user for sail shape, fittings and chafe. Check it for each reef. A zero operating limit disables that additional check and raises a warning. The example 5 m value is fictional. Neither line establishes safe clearance.
 

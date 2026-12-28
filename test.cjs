@@ -937,7 +937,7 @@ console.log(
     ids.forEach((id) => assert.ok(label(id).hidden, id + " should be hidden"));
   apply(example());
   go(2);
-  wording("span", /Car pivot/);
+  wording("span", /Mainsheet attachment to Car pivot/i);
   wording("verticalGap", /Track top/);
   change("trackHeightMode", 2);
   wording("verticalGap", /Pivot to boom/);
@@ -953,14 +953,14 @@ console.log(
   shown("custom");
   change("sheetType", 1);
   change("leg", 0);
-  wording("span", /Port block/);
+  wording("span", /Mainsheet attachment to Port block/i);
   hidden("trackWidth", "car", "custom", "pivotRise", "fixedY");
   change("leg", 1);
-  wording("span", /Starboard block/);
+  wording("span", /Mainsheet attachment to Starboard block/i);
   change("sheetType", 2);
-  wording("span", /Fixed block/);
+  wording("span", /Mainsheet attachment to Fixed block/i);
   change("sheetType", 3);
-  wording("span", /Bridle apex/);
+  wording("span", /Mainsheet attachment to Bridle apex/i);
   wording("tx", /Bridle apex/);
   wording("tz", /Bridle apex/);
   change("mode", 0);
@@ -1123,5 +1123,46 @@ console.log(
   near(solve(read()).rows[2].T, mixed.rows[2].T);
   console.log(
     "Legacy surveys, deselected incomplete input, mixed methods and US route comparisons passed.",
+  );
+}
+
+{
+  const d = newSetup(),
+    g = solve(d);
+  assert.ok(g.twoPositions);
+  assert.ok(g.tipChoices[0] > g.tipChoices[1]);
+  elements.branch.options = [{}, {}];
+  elements.mode.options = [{}, {}];
+  for (const branch of [0, 1]) {
+    const input = { ...d, branch };
+    apply(input);
+    go(2);
+    const state = solve(input);
+    near(state.boom(d.L)[1], g.tipChoices[branch]);
+    assert.equal(elements.branchHelp.hidden, false);
+    assert.ok(
+      elements.branch.options[branch].textContent.includes(
+        amount(g.tipChoices[branch], "m", 3),
+      ),
+    );
+  }
+  apply({ ...d, us: 1 });
+  assert.ok(
+    elements.branch.options[0].textContent.includes(
+      amount(g.tipChoices[0], "m", 3),
+    ),
+  );
+  apply({ ...d, mode: 0 });
+  assert.ok(elements.branchHelp.hidden);
+  assert.match(elements.spanHelp.textContent, /sideways/);
+  apply({ ...d, sheetType: 1, leg: 0 });
+  assert.match(elements.mode.options[1].textContent, /port block/);
+  apply({ ...d, sheetType: 3 });
+  assert.match(elements.spanHelp.textContent, /bridle/);
+  apply({ ...d, span: 0 });
+  assert.ok(elements.branchHelp.hidden);
+  assert.doesNotMatch(page, /locate the prevented boom/i);
+  console.log(
+    "Both boom tip choices, unit changes and setup-specific tape instructions passed.",
   );
 }
