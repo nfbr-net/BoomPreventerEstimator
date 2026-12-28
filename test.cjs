@@ -32,6 +32,7 @@ const mockWindow = {
   },
 };
 const {
+  sailFor,
   useGybe,
   catWind,
   tapeValue,
@@ -62,7 +63,7 @@ const {
   "document",
   "window",
   source +
-    ";return {useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -575,4 +576,78 @@ for (const direction of [5, 6, 7]) {
 }
 console.log(
   "Backed sail alignment, mirrored catches, slatting speed and energy passed.",
+);
+
+const reefs = { ...example(), reefCount: 3 };
+for (const [i, area] of [52, 41.6, 32.4, 24.4].entries()) {
+  const d = { ...reefs, reef: i };
+  const set = sailFor(d);
+  near(set["area" + i], area);
+  near(set.wind, [22, 25, 30, 35][i]);
+  const run = solve(d);
+  assert.ok(run.rows[2].T > 0);
+  near(run.kinetic.bundled, ((52 - area) * run.kinetic.gsm) / 1000);
+}
+assert.throws(() => solve({ ...reefs, reef: 2, reefH2: 1 }));
+near(sailFor({ ...reefs, knownAreas: 1, reef: 2 }).area2, 30);
+assert.ok(
+  result({ ...reefs, reef: 1, reefWind1: 30 }).T >
+    result({ ...reefs, reef: 1, reefWind1: 20 }).T,
+);
+apply(reefs);
+go(3);
+assert.match(elements.reefs.innerHTML, /Reef 3/);
+apply({ ...reefs, reefCount: 1 });
+go(3);
+assert.doesNotMatch(elements.reefs.innerHTML, /Reef 2/);
+apply(example());
+go(3);
+assert.equal(elements.reefs.innerHTML, "");
+const tight = { ...reefs, direction: 9, preload: 1 };
+const opposed = result(tight);
+
+assert.ok(opposed.roll.high.p > tight.preload);
+assert.ok(opposed.roll.low.p < tight.preload);
+near(opposed.roll.low.m, -opposed.roll.moment);
+near(opposed.roll.high.m, opposed.roll.moment);
+near(result({ ...tight, rollRise: 0 }).lineLoad, tight.preload);
+near(
+  result({ ...tight, rollPeriod: 3 }).roll.inertia,
+  4 * opposed.roll.inertia,
+);
+assert.equal(result({ ...tight, preload: 0 }).lineLoad, undefined);
+assert.match(result({ ...tight, preload: 0.0001 }).roll.warning, /slack/);
+apply(tight);
+go(3);
+assert.match(elements.results.innerHTML, /Reversing loads/);
+assert.doesNotMatch(elements.results.innerHTML, /NaN|undefined|Infinity/);
+assert.equal(elements.response.hidden, true);
+console.log(
+  "Optional reef geometry, per-reef wind, opposing line loads and slack checks passed.",
+);
+
+const unmeasured = result({ ...tight, preload: 0 }).roll;
+near(unmeasured.pChange, opposed.roll.high.p - tight.preload);
+near(unmeasured.sChange, opposed.roll.initial.s - opposed.roll.high.s);
+near(
+  unmeasured.pChange * opposed.arm + unmeasured.sChange * opposed.roll.b,
+  opposed.roll.moment,
+);
+assert.equal(result({ ...tight, preload: 0, rope: 3 }).roll.pChange, undefined);
+apply(reefs);
+useGybe(9);
+go(3);
+assert.match(elements.results.innerHTML, /Estimated change if both lines/);
+assert.doesNotMatch(elements.results.innerHTML, /Load and strength checks/);
+assert.equal(decode(encode(tight, 3))[1].reefCount, 3);
+for (let i = 0; i <= 3; i++) {
+  apply({ ...reefs, reefCount: i, reef: i });
+  go(3);
+  assert.equal(
+    (elements.reefs.innerHTML.match(/<button /g) || []).length,
+    i ? i + 1 : 0,
+  );
+}
+console.log(
+  "Unmeasured preload, roll torque split and all optional reef counts passed.",
 );

@@ -892,6 +892,7 @@ SOFTWARE.
       ></article>
       <article id="ruler" class="pad"></article>
       <div id="message" role="alert"></div>
+      <div id="reefs"></div>
       <div id="results" aria-live="polite"></div>
       <p style="margin: 14px 3px">
         <b>For comparison only.</b> Initial values are examples. Actual gybe
@@ -1093,14 +1094,32 @@ SOFTWARE.
       invalidates the result.
     </p>
     <p>
-      <b>Slatting in swell.</b> Estimate one inward catch from a short timed
-      interval ending when the slack is taken up. The tip moves on a horizontal
-      circle of radius R. A straight tip displacement D in time t gives mean
-      angular speed 2 asin(D / (2R)) / t. Use this as a proxy for speed at
-      engagement. The model converts rotational kinetic energy into rope and
-      snubber extension with no additional wind or wave work. It cannot predict
-      a series of reversed loads or fatigue. The moving mass and speed are
-      uncertain, particularly if the sail flogs independently.
+      <b>Reef areas.</b> The clew stations approximate the widths of the full
+      sail and each reef row. Each removed strip has area equal to the mean of
+      its two widths times the height between the rows. Subtract those strips
+      from full area. This retains the upper roach but assumes straight,
+      parallel rows and a tack at the pin. Use measured sailmaker areas for
+      greater accuracy. The assumed force arm scales with the clew station. Reef
+      wind inputs are independent comparison scenarios.
+    </p>
+    <p>
+      <b>Slatting with tensioned lines.</b> Roll is sinusoidal around a
+      centreline axis at the waterline. At each extreme, gravity across the deck
+      and roll acceleration act on the moving mass. The comparison uses their
+      moment about the pin, fixed lever arms and elastic load sharing, ignoring
+      resonance, wave strikes, changing sail pressure and other axes of motion.
+      A slack line ends the two-line calculation. See the project README for
+      equations.
+    </p>
+    <p>
+      <b>Separate slack-line catch.</b> Estimate one inward catch from a short
+      timed interval ending when the slack is taken up. The tip moves on a
+      horizontal circle of radius R. A straight tip displacement D in time t
+      gives mean angular speed 2 asin(D / (2R)) / t. Use this as a proxy for
+      speed at engagement. The model converts rotational kinetic energy into
+      rope and snubber extension with no additional wind or wave work. It cannot
+      predict a series of reversed loads or fatigue. The moving mass and speed
+      are uncertain, particularly if the sail flogs independently.
     </p>
     <p>
       <b>Level catamaran time response.</b> The boom rotates about a vertical
@@ -1551,15 +1570,23 @@ SOFTWARE.
         (d.snub
           ? " · Snubber extension " + amount(1000 * r.snubberStretch, "mm", 1)
           : "") +
-        "<br>Checks use the higher of the initial and stretched holding forces for steady loads, or the first peak for shock loads. Turning loads are sampled over that movement. Winch pull does not check winch mounting loads.</p></article>"
+        (held(d)
+          ? "<br>Checks use the higher roll-extreme preventer load and a fixed turn angle. Sheet hardware loads are excluded.</p></article>"
+          : "<br>Checks use the higher of the initial and stretched holding forces for steady loads, or the first peak for shock loads. Turning loads are sampled over that movement. Winch pull does not check winch mounting loads.</p></article>")
       );
     }
 
     const terminology = [
       [
+        "Loads",
+        "Pretension",
+        "Tension in the preventer while it is already opposed by the mainsheet, before motion adds or removes load.",
+      ],
+
+      [
         "Sailing",
         "Slatting",
-        "The main repeatedly empties and fills as the boat moves in light air. The preventer can go slack and snap taut again. This estimate covers one inward catch.",
+        "The main repeatedly empties and fills in light air. Rolling can transfer load between a tensioned preventer and mainsheet even with little boom travel.",
       ],
       [
         "Sailing",
@@ -2039,7 +2066,7 @@ SOFTWARE.
     ]);
     hint("<b>What is happening?</b>");
     html +=
-      '<div class="tabs"><button id="gybeMode" onclick="useGybe(6)">Accidental gybe</button><button id="slatMode" onclick="useGybe(8)">Slatting in swell</button></div><p id="modelHint"></p>';
+      '<div class="tabs"><button id="gybeMode" onclick="useGybe(6)">Accidental gybe</button><button id="slatMode" onclick="useGybe(9)">Slatting in swell</button></div><p id="modelHint"></p>';
     menu("side", "Which side is the boom on?", ["Starboard", "Port"]);
     menu("point", "Preventer attachment on deck", names, 2);
     menu(
@@ -2099,7 +2126,13 @@ SOFTWARE.
       "Boom underside to lower block",
     ]);
 
-    menu("reef", "How much sail is set?", refs);
+    menu("reefCount", "Reefs to compare", [
+      "None · full main only",
+      "One",
+      "Two",
+      "Three",
+    ]);
+    menu("reef", "Sail shown in diagrams", refs);
     menu("snub", "Snubber arrangement", [
       "None",
       "Device with measured extension",
@@ -2140,7 +2173,8 @@ SOFTWARE.
       "Gybe · 5° past boom",
       "Gybe · 15° past boom",
       "Gybe · 30° past boom",
-      "Slatting · single catch",
+      "Slack line · single catch",
+      "Slatting · lines tensioned",
     ]);
     html += "</div></details>";
     menu("vang", "Is a pulling vang fitted?", [
@@ -2211,12 +2245,25 @@ SOFTWARE.
       "Zero the tape on the underside directly below the gooseneck pin centre. Measure along the underside to the centre of each strap or bail station. Use the underside itself, ignoring bail length, straps and pins. Project the clew onto the same scale.",
     );
     field("L", "Boom tip", 6);
-    field("foot", "Mainsail foot¹", 5.5);
+    field("foot", "Full main clew¹", 5.5);
     field("block", "Mainsheet station", 4.5);
     field("attach", "Preventer station", 4);
     hint(
-      "¹ Pin to clew along the spar for the selected reef. This locates the sail on the drawing. Check the assumed sail force position in optional settings.",
+      "¹ Measure from the gooseneck pin to the full sail clew along the underside.",
     );
+    field("area0", "Full main area", 52, "m²");
+    menu("knownAreas", "Reefed areas", [
+      "Estimate from reef measurements",
+      "Use sailmaker areas",
+    ]);
+    html +=
+      '<p id="reefGuide">For each reef measure along the boom from the gooseneck pin to the reefed clew. Measure height up the luff from the original tack to the matching reef tack on the full sail. Use cumulative heights, not spacing between reefs.</p>';
+    for (let i = 1; i <= 3; i++) {
+      field("reefX" + i, "Reef " + i + " · clew", [0, 4.9, 4.3, 3.7][i]);
+      field("reefH" + i, "Reef " + i + " · height", 2 * i);
+      field("area" + i, "Reef " + i + " · area", [52, 40, 30, 21][i], "m²");
+      html += '<p id="reefPreview' + i + '"></p>';
+    }
     start("Locate the boom and sheets", true);
     field("offset", "Tip offset", 4.5);
     field("span", "Block span", 3.3);
@@ -2389,14 +2436,47 @@ SOFTWARE.
     html +=
       '<p id="reviewLine"></p><div class="row wide"><button onclick="jumpTo(\'rope\')">Change rope</button><button onclick="jumpTo(\'lineWLL\')">Enter ratings</button></div>';
     html += '<p id="scenarioHeading"></p>';
+    const rollKeys = [
+      "rollRise",
+      "rollPeriod",
+      "freeboard",
+      "preload",
+      "purchase",
+      "sheetExtra",
+      "sheetSize",
+    ];
+    html +=
+      '<p id="rollGuide">Estimate how much higher one side deck is than the other at the largest roll, relative to the horizon across the full beam. Time one full cycle from high on one side back to high on that same side. Use observations or existing footage, with the boat upright on average.</p>';
+    field("rollRise", "Height across beam", 0.5);
+    field("rollPeriod", "Full roll cycle", 6, "s", 0, 120);
+    field("freeboard", "Mast-front zero above water", 1.3);
+    html +=
+      '<p id="preHelp">Optional · if you know the initial preventer tension from a load display, enter it below. Zero means unknown. Count the parallel rope parts pulling the boom block. The sheet model assumes polyester double braid.</p>';
+    field("preload", "Initial tension", 0, "kN");
+    field("purchase", "Mainsheet parts", 4, "", 1, 32);
+    field("sheetExtra", "Extra loaded sheet", 4);
+    menu(
+      "sheetSize",
+      "Sheet diameter · XLS3",
+      lines[1].sizes.map(sizeText),
+      defaults.size1,
+    );
     field("slatDistance", "Tip movement", 0.3);
     field("slatTime", "Elapsed time", 0.25, "s", 0, 120);
     html +=
       '<p id="slatHelp">Use existing footage of a slack line going taut. Measure the straight distance the tip moved relative to the boat just before the catch. Time that same short interval. Example values only. Never provoke a catch.</p>';
     field("wind", "Apparent wind", 22, "kn", 0, 300);
-    refs.forEach((s, i) =>
-      field("area" + i, s + " area", [52, 40, 30, 21][i], "m²"),
-    );
+    for (let i = 1; i <= 3; i++)
+      field(
+        "reefWind" + i,
+        "Reef " + i + " · wind",
+        [0, 25, 30, 35][i],
+        "kn",
+        0,
+        300,
+      );
+    html +=
+      '<p id="windNote">Enter apparent wind for each sail setting. Example speeds are for comparison only.</p>';
     field("chord", "Free tip travel", 0.3);
     html +=
       '<p id="motionHelp">How far can the tip move before the line tightens? Use a straight distance. Use zero if already taut. Never induce a gybe to measure this.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Optional · load and mass assumptions</summary><div class="fields">';
@@ -2412,7 +2492,7 @@ SOFTWARE.
     field("coef", "Sail force coefficient", 1, "", 0, 10);
 
     refs.forEach((s, i) => {
-      field("arm" + i, "Sail force arm¹", [2.1, 1.9, 1.7, 1.5][i]);
+      field("arm" + i, "Full sail force arm¹", [2.1, 1.9, 1.7, 1.5][i]);
     });
     hint(
       "¹ Horizontal distance from the gooseneck pin along the boom direction to the assumed centre of effort. Recheck boom heights and position after reefing.",
@@ -2650,6 +2730,19 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      if (!Object.hasOwn(d, "reefCount")) {
+        d.reefCount = d.reef || 0;
+        d.knownAreas = d.reef ? 1 : 0;
+        for (let i = 1; i <= 3; i++) {
+          d["reefX" + i] = d.reef
+            ? d.foot || defaults.foot
+            : defaults["reefX" + i];
+          d["reefH" + i] = defaults["reefH" + i];
+          d["reefWind" + i] = d.wind;
+        }
+      }
+      for (const k of rollKeys) if (!Object.hasOwn(d, k)) d[k] = defaults[k];
+
       for (const k of ["slatDistance", "slatTime"])
         if (!Object.hasOwn(d, k)) d[k] = defaults[k];
       for (const key of [
@@ -3100,7 +3193,7 @@ SOFTWARE.
       return PI + angle + pre + (backAngles[d.direction - 5] * PI) / 180;
     }
     function catWind(d, angle, R, bagArea) {
-      if (slatting(d)) return () => 0;
+      if (slatting(d) || held(d)) return () => 0;
       const V = (d.wind * 1852) / 3600;
       // Bearing is unwrapped from the bow via the stern onto the boom side.
       const dir = gybeCase(d)
@@ -3327,11 +3420,370 @@ SOFTWARE.
         cap: d.maxOut > 0 && d.maxOut < R ? asin(d.maxOut / R) : null,
       };
     }
+    function sailFor(d) {
+      if (!d.reefCount || !d.reef) return d;
+      check(d.reef <= d.reefCount, "Select an enabled reef.");
+      let width = d.foot,
+        height = 0,
+        area = d.area0;
+      for (let i = 1; i <= d.reef; i++) {
+        const clew = d["reefX" + i],
+          h = d["reefH" + i];
+        check(
+          clew > 0 && clew <= d.L && width > 0 && width <= d.L,
+          "Check the pin-to-clew distances against the boom length.",
+        );
+        if (!d.knownAreas)
+          check(
+            h > height,
+            "Each enabled reef needs a greater height above the full tack.",
+          );
+        const next = d.knownAreas
+          ? d["area" + i]
+          : area - ((h - height) * (width + clew)) / 2;
+        check(
+          next > 0 && next < area,
+          "Reef " +
+            i +
+            " area must be positive and smaller than the sail above it in the table. Check the heights, clew positions and full area.",
+        );
+        width = clew;
+        height = h;
+        area = next;
+      }
+      return {
+        ...d,
+        foot: width,
+        wind: d["reefWind" + d.reef],
+        ["area" + d.reef]: area,
+        ["arm" + d.reef]: (d.arm0 * width) / d.foot,
+      };
+    }
+    function reefReport(raw, g) {
+      if (!raw.reefCount) return "";
+      const roll = held(raw),
+        windDriven = !roll && !slatting(raw) && !raw.drive;
+      let rows = "";
+      for (let i = 0; i <= raw.reefCount; i++) {
+        const input = { ...raw, reef: i };
+        const start =
+          '<tr class="' +
+          (i === raw.reef ? "sel" : "") +
+          "\"><td><button onclick=\"writeValue('reef'," +
+          i +
+          ');update()">' +
+          refs[i] +
+          "</button></td>";
+        try {
+          const data = sailFor(input);
+          const model = i === raw.reef ? g : solve(input),
+            result = model.rows[raw.point];
+          const force = roll
+            ? raw.preload
+              ? result?.lineLoad
+              : result?.roll?.equivalent
+            : result?.T;
+          rows +=
+            start +
+            "<td>" +
+            amount(data["area" + i], "m²", 1) +
+            "</td>" +
+            (windDriven ? "<td>" + fmt(data.wind, 1) + "</td>" : "") +
+            "<td>" +
+            (Number.isFinite(force)
+              ? amount(force, "kN", roll ? 3 : 2)
+              : "Unresolved") +
+            "</td></tr>";
+        } catch (e) {
+          rows += start + '<td colspan="3">' + e.message + "</td></tr>";
+        }
+      }
+      return (
+        '<article class="limits"><div class="row pad"><h2>Full main and reefs</h2><small>' +
+        names[raw.point] +
+        '</small></div><div class="wideTable"><table><thead><tr><th>Sail set</th><th>Area</th>' +
+        (windDriven ? "<th>Apparent kn</th>" : "") +
+        "<th>" +
+        (roll
+          ? raw.preload
+            ? "Peak tension"
+            : "Acting alone"
+          : raw.shock
+            ? "First catch"
+            : "Initial hold") +
+        "</th></tr></thead><tbody>" +
+        rows +
+        '</tbody></table></div><p class="pad">Select a row to update the diagrams and all loads. ' +
+        (raw.knownAreas
+          ? "Areas supplied."
+          : "Areas estimated by subtracting trapezoids between reef rows.") +
+        " Same boom position and rigging throughout. The force arm scales with clew distance. Wind speeds are comparison inputs, never reefing recommendations.</p></article>"
+      );
+    }
+    function reefControls(raw, d, slat) {
+      const n = raw.reefCount;
+      by("reef").closest("label").hidden = !n;
+      if (by("reef").options)
+        for (let i = 1; i <= 3; i++) by("reef").options[i].hidden = i > n;
+      by("knownAreas").closest("label").hidden = !n;
+      by("reefGuide").hidden = !n;
+      by("area0").closest("label").hidden = false;
+      for (let i = 1; i <= 3; i++) {
+        const on = i <= n;
+        for (const [k, visible] of Object.entries({
+          reefX: on,
+          reefH: on && !raw.knownAreas,
+          area: on && raw.knownAreas,
+          arm: false,
+          reefWind: on && !slat && !raw.drive,
+        }))
+          by(k + i).closest("label").hidden = !visible;
+        const el = by("reefPreview" + i);
+        el.hidden = !on;
+        if (on)
+          try {
+            el.textContent =
+              refs[i] +
+              " · " +
+              amount(sailFor({ ...raw, reef: i })["area" + i], "m²", 1);
+          } catch (e) {
+            el.textContent = e.message;
+          }
+      }
+      by("arm0").closest("label").hidden = !!(raw.drive || slat);
+      const label = by("wind").closest("label");
+      if (label.firstChild)
+        label.firstChild.nodeValue = n ? "Full main · wind" : "Apparent wind";
+    }
+    function held(d) {
+      return !!(d.shock && !d.drive && d.direction === 9);
+    }
+    function rollControls(d, roll) {
+      for (const k of rollKeys) by(k).closest("label").hidden = !roll;
+      for (const k of ["rollGuide", "preHelp"]) by(k).hidden = !roll;
+      if (!roll) return;
+      if (by("sheetSize").options)
+        lines[1].sizes.forEach(
+          (r, i) => (by("sheetSize").options[i].textContent = sizeText(r)),
+        );
+      for (const k of [
+        "slatTime",
+        "slatDistance",
+        "heightTest",
+        "vang",
+        "vangForce",
+        "vangEye",
+        "vangDeck",
+        "vangZ",
+        "vangBase",
+      ])
+        by(k).closest("label").hidden = true;
+      for (const id of ["slatHelp", "heightHint"]) by(id).hidden = true;
+      by("scenarioHeading").textContent =
+        "Slatting · roll with both lines tight";
+      by("modelHint").textContent =
+        "The preventer is tensioned against the mainsheet. As the boat rolls, one line takes more load while the other unloads. The boom stays close to its set position.";
+      by("assumptions").textContent =
+        "Example motion only. Assumes slow roll about the waterline and no steady sail pressure. Pitch, yaw, heave, sail flapping and fatigue are excluded.";
+    }
+    function rollMoment(d, R, angle, k, bag) {
+      check(
+        d.rollPeriod > 0 && d.rollRise < d.beam,
+        "Enter the full roll period and a deck height difference smaller than the beam.",
+      );
+      const phi = asin(d.rollRise / d.beam),
+        alpha = phi * ((2 * PI) / d.rollPeriod) ** 2;
+      const [a, b, c] = sparSections(d),
+        f = (d.foot * R) / d.L;
+      const sail = k.flying + d.extras;
+      const first =
+        R *
+          ((a + 3 * b + 5 * c) / 6 +
+            (bag + k.bundled) / 2 +
+            (d.gear * d.gearAt) / d.L) +
+        (sail * f) / 3;
+      const h = (2 * d["area" + d.reef]) / d.foot;
+      const weightedHeight =
+        (d.freeboard + d.z) * first +
+        ((d.tip - d.z) * k.I) / R +
+        (sail * f * h) / 12;
+      const gravity = (9.80665 * sin(phi) * first * cos(angle)) / 1000;
+      const inertia = (alpha * weightedHeight * cos(angle)) / 1000;
+      return { phi, gravity, inertia, moment: gravity + inertia };
+    }
+    function rollRoute(d, base, curve, boom, angle, R, car, q, tail, k, bag) {
+      const roll = rollMoment(d, R, angle, k, bag);
+      const eye = boom(d.block),
+        span = len(diff(car, eye));
+      check(span > 0, "Check the mainsheet span.");
+      const u = unit(diff(car, eye)),
+        b = eye[1] * u[0] - eye[0] * u[1],
+        a = q.arm;
+      check(
+        b > 1e-5,
+        "The selected mainsheet does not oppose the preventer. Check the lower block or traveller position.",
+      );
+      const factor = d.returning ? len(diff(unit(tail), q.u)) : 1;
+      const m = roll.moment;
+      Object.assign(roll, {
+        equivalent: m / a,
+        sheetEquivalent: m / b,
+        b,
+        factor,
+      });
+      const result = { ...base, roll };
+
+      check(
+        Number.isInteger(d.purchase),
+        "Use a whole number of mainsheet parts.",
+      );
+      const n = d.purchase,
+        P = d.preload,
+        S = (P * a) / b;
+      const ea = lines[1].sizes[d.sheetSize][3];
+      const ks = (n * n * ea) / (n * span + d.sheetExtra);
+      check(
+        curve.minSlope > 0,
+        "Check the line stretch data for the tensioned case.",
+      );
+      if (!d.preload) {
+        if (!curve.main.knots.length && !curve.snubber.knots.length) {
+          const kp = 1 / curve.minSlope;
+          const theta = m / (a * a * kp + b * b * ks);
+          if (theta <= 0.05 && theta <= angle && angle + theta <= PI / 2) {
+            roll.pChange = theta * a * kp;
+            roll.sChange = theta * b * ks;
+            roll.travel = 2 * R * sin(theta);
+          }
+        }
+        return result;
+      }
+      const x0 = curve.extension(P);
+      function solveLoad(target) {
+        let lo = -x0 / a,
+          hi = S / (ks * b);
+        const at = (x) => {
+          const p = curve.force(max(0, x0 + a * x)),
+            s = max(0, S - ks * b * x);
+          return { p, s, x, m: a * p - b * s };
+        };
+        if (at(lo).m >= target || at(hi).m <= target) return null;
+        for (let i = 0; i < 55; i++) {
+          const mid = (lo + hi) / 2;
+          if (at(mid).m > target) hi = mid;
+          else lo = mid;
+        }
+        return at((lo + hi) / 2);
+      }
+      const low = solveLoad(-m),
+        high = solveLoad(m);
+      roll.initial = { p: P, s: S, x: 0, m: 0 };
+      if (!low || !high) {
+        roll.warning =
+          (!low && !high ? "Either line" : !low ? "Preventer" : "Mainsheet") +
+          " may go slack. A subsequent shock load is unresolved.";
+        return result;
+      }
+      if (d.snub === 1 && curve.snubber.x(high.p) * 1000 > d.cap)
+        roll.warning = "Snubber travel exceeded. Load sharing is unresolved.";
+      else if (
+        max(abs(low.x), abs(high.x)) > 0.05 ||
+        angle - high.x < 0 ||
+        angle - low.x > PI / 2
+      )
+        roll.warning =
+          "Predicted movement exceeds the small-angle model. Check leverage and line tension.";
+      if (roll.warning) return result;
+      Object.assign(roll, {
+        low,
+        high,
+        travel: 2 * R * sin((high.x - low.x) / 2),
+      });
+      return {
+        ...result,
+        lineLoad: high.p,
+        peakDeck: factor * high.p,
+        ropeStretch: curve.main.x(high.p),
+        snubberStretch: curve.snubber.x(high.p),
+      };
+    }
+    function rollReport(d, g, r) {
+      const z = r.roll;
+      if (!z) return "";
+      const load = (x) => amount(x, "kN", 3);
+      const line = (label, t) =>
+        "<tr><td>" +
+        label +
+        "</td><td>" +
+        load(t.p) +
+        "</td><td>" +
+        load(t.s) +
+        "</td><td>" +
+        load(t.s / d.purchase) +
+        "</td></tr>";
+      let body =
+        '<article class="limits"><div class="row pad"><h2>Reversing loads · one roll</h2><small>' +
+        refs[d.reef] +
+        '</small></div><p class="pad">At each extreme, gravity contributes ' +
+        amount(z.gravity, "kN·m", 3) +
+        " and roll acceleration adds " +
+        amount(z.inertia, "kN·m", 3) +
+        ". The turning moment reverses between ±" +
+        amount(z.moment, "kN·m", 3) +
+        ".</p>";
+      body +=
+        '<div class="wideTable"><table><thead><tr><th>Acting alone</th><th>Lever arm</th><th>Equivalent change</th></tr></thead><tbody><tr><td>Preventer</td><td>' +
+        amount(r.arm, "m") +
+        "</td><td>" +
+        load(z.equivalent) +
+        "</td></tr><tr><td>Mainsheet block</td><td>" +
+        amount(z.b, "m") +
+        "</td><td>" +
+        load(z.sheetEquivalent) +
+        '</td></tr></tbody></table></div><p class="pad">Each equivalent is the force required if that restraint alone carried the entire change. These are alternatives. Do not add them or use them as peak tensions.</p>';
+      if (Number.isFinite(z.pChange))
+        body +=
+          '<p class="pad"><b>Estimated change if both lines stay taut</b><br>Preventer ±' +
+          load(z.pChange) +
+          " · Mainsheet block ∓" +
+          load(z.sChange) +
+          " · Tip movement " +
+          amount(z.travel * 1000, "mm") +
+          " across a cycle. One line gains tension as the other unloads. Assumes linear stretch, fixed lever arms and no travel limit reached.</p>";
+      if (!d.preload)
+        body +=
+          '<p class="pad"><b>Initial tension unknown.</b> Actual minimum and maximum line loads, slack and component checks require the initial tension. Use a verified reading if available.</p>';
+      else if (z.warning) body += '<p class="alert">' + z.warning + "</p>";
+      else
+        body +=
+          '<div class="wideTable"><table><thead><tr><th>Boom side</th><th>Preventer</th><th>Sheet block</th><th>Per part</th></tr></thead><tbody>' +
+          line("Deck low", z.low) +
+          line("Level reference", z.initial) +
+          line("Deck high", z.high) +
+          '</tbody></table></div><p class="pad">Estimated tip travel over the cycle · ' +
+          amount(z.travel * 1000, "mm") +
+          ". Peak deck fitting load · " +
+          load(r.peakDeck) +
+          ". Assumes " +
+          d.purchase +
+          " parallel parts with equal tension, ideal blocks and XLS3 sheet stiffness.</p>";
+      body +=
+        '<p class="pad">Roll only · slow motion, fixed leverage and an upright mean position. ' +
+        (d.sheetType === 1
+          ? "Only the selected sheet is carrying load. "
+          : "") +
+        "The sail mass moves with the boom. Changing wind pressure, wave impact, resonance and fatigue are excluded.</p></article>";
+      if (z.high) body += limitsPanel(d, r, componentChecks(d, r));
+      return body;
+    }
+
     function solve(d) {
       check(
         valid(d),
         "Check the highlighted fields and complete all measurements.",
       );
+      d = sailFor(d);
+      if (held(d)) d = { ...d, chord: 0, wind: 0, speed: 0, energyMode: 0 };
       if (slatting(d)) {
         check(
           !d.energyMode && d.slatDistance > 0 && d.slatTime > 0,
@@ -3474,7 +3926,8 @@ SOFTWARE.
         angle,
         M,
       );
-      if (dynamic && !slatting(d)) kinetic = engagement(d, kinetic, R, wind);
+      if (dynamic && !slatting(d) && !held(d))
+        kinetic = engagement(d, kinetic, R, wind);
       function route(p) {
         const state = (a) => {
           let r = boom(d.attach, a),
@@ -3499,6 +3952,25 @@ SOFTWARE.
           steady = M / q.arm,
           cs = d.snub === 1 ? d.travel / 1000 / d.sref : 0,
           curve = elasticity(d, length);
+        if (held(d)) {
+          try {
+            return rollRoute(
+              d,
+              base,
+              curve,
+              boom,
+              angle,
+              R,
+              car,
+              q,
+              tail,
+              kinetic,
+              bagMass,
+            );
+          } catch (e) {
+            return fail(e.message);
+          }
+        }
         let T = steady,
           rotation = 0;
         let history;
@@ -4426,7 +4898,11 @@ SOFTWARE.
         );
       const raw = d;
       lastInputs = { ...raw };
-      d = heights(raw);
+      try {
+        d = heights(sailFor(raw));
+      } catch {
+        d = heights(raw);
+      }
       for (let i of [0, 1])
         by("boat" + i).classList.toggle("active", i === boat);
       for (let [id, show] of Object.entries({
@@ -4519,13 +4995,14 @@ SOFTWARE.
       by("heightHint").hidden = d.shock !== 2;
       const estimating = d.shock && (!d.energyMode || d.shock === 2);
       if (by("shock").options) by("shock").options[2].disabled = !!d.boat;
-      const slat = slatting(d);
+      const roll = held(d),
+        slat = slatting(d) || roll;
       by("gybeMode").classList.toggle("active", !!gybeCase(d));
-      by("slatMode").classList.toggle("active", slat);
+      by("slatMode").classList.toggle("active", roll);
       by("gybeMode").setAttribute?.("aria-pressed", String(!!gybeCase(d)));
-      by("slatMode").setAttribute?.("aria-pressed", String(slat));
+      by("slatMode").setAttribute?.("aria-pressed", String(roll));
       by("scenarioHeading").textContent = slat
-        ? "Slatting · time one inward movement"
+        ? "Slack line · time one inward movement"
         : "Check wind and sail area";
       by("slatHelp").hidden = !slat;
       for (const id of ["slatTime", "slatDistance"])
@@ -4633,6 +5110,9 @@ SOFTWARE.
         by("assumptions").textContent =
           "The average speed over this interval represents speed at the catch. Wind and continued wave forcing are excluded. " +
           preset;
+      reefControls(raw, d, slat);
+      by("windNote").hidden = !d.reefCount || slat || !!d.drive;
+      rollControls(d, roll);
       by("rig").closest("label").hidden = !!d.boat;
       for (const k of ["stayX", "stayY", "stayZ", "maxOut"])
         by(k).closest("label").hidden = !!(d.boat || d.rig);
@@ -4792,6 +5272,7 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      by("reefs").innerHTML = "";
       by("gybe").hidden = true;
       by("gybe").innerHTML = "";
       by("poses").hidden = true;
@@ -4891,6 +5372,7 @@ SOFTWARE.
             ? "Accidental gybe"
             : options.shock[d.shock],
       ].join(" · ");
+      by("reefs").innerHTML = stage === 3 ? reefReport(raw, g) : "";
       let r = g.rows[d.point],
         msg = [];
       if (r.reason) msg.push(r.reason);
@@ -4913,6 +5395,25 @@ SOFTWARE.
         msg.push(
           "The forward support is drawn at your selected centreline mark. Check that it coincides with the forestay fitting.",
         );
+      if (roll) {
+        if (
+          r.roll?.high &&
+          ((ropeData(d).avg && r.lineLoad > ropeData(d).avg * 0.3) ||
+            (d.snub === 2 && r.lineLoad > snubberData(d).avg * 0.3))
+        )
+          msg.push(
+            "High tension relative to the published rope data. Stretch is uncertain.",
+          );
+        if (
+          r.roll?.high &&
+          ((!d.rope && r.lineLoad > d.ref) ||
+            (d.snub === 1 && r.lineLoad > d.sref))
+        )
+          msg.push("Stretch extrapolated beyond the reference load.");
+        by("message").innerHTML = msg.map(warn).join("");
+        by("results").innerHTML = rollReport(d, g, r);
+        return;
+      }
       if (d.boat)
         msg.push(
           "Monohull · heel and rebound excluded. Treat this as a fixed-hull comparison.",
@@ -4925,7 +5426,7 @@ SOFTWARE.
       if (stage === 3 && slat) {
         by("gybe").hidden = false;
         by("gybe").innerHTML =
-          "<h2>Slatting · one inward catch</h2><p>Estimated tip speed " +
+          "<h2>Slatting with slack · one inward catch</h2><p>Estimated tip speed " +
           amount(g.kinetic.tipSpeed, "m/s") +
           " · moving energy " +
           amount(g.kinetic.E, "J") +
@@ -5152,6 +5653,20 @@ SOFTWARE.
       }
     }
     by("form").oninput = (e) => {
+      if (["reefCount", "knownAreas"].includes(e.target.id)) {
+        const n = +by("reefCount").value;
+        if (+by("reef").value > n) writeValue("reef", 0);
+        for (let i = 1; i <= 3; i++)
+          for (const k of ["reefX", "reefH", "area", "reefWind"]) {
+            const key = k + i;
+            if (
+              (i > n || k === (+by("knownAreas").value ? "reefH" : "area")) &&
+              !Number.isFinite(read()[key])
+            )
+              writeValue(key, defaults[key]);
+          }
+      }
+
       if (e.target.id === "direction" && Number(e.target.value) === 8)
         writeValue("energyMode", 0);
       if (["drive", "energyMode", "massMode", "vang"].includes(e.target.id))
@@ -5283,7 +5798,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.20 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.21 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
