@@ -4,14 +4,20 @@
 
 **Experimental engineering model.** The defaults are fictional. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
 
+## Safety and limitations
+
+Actual loads may exceed the displayed estimates. No safety factor, strength check or certificate is provided. A plotted chainplate, cleat or other attachment may be unsuitable. A qualified marine rigger should review all components and their supporting structure. Stay clear of loaded lines and the boom. Never induce a gybe to take measurements.
+
+The model excludes heel, wave impacts, component failure and further impacts after slack. Aerodynamic forces, mass distribution and line stiffness are approximations. The vertical sensitivity calculation cannot predict boom height. Check all saved and example inputs. The software is provided as is, without warranty, under the [MIT licence](LICENSE).
+
 ## Measuring a boat
 
 1. **Ask questions.** Select hull, boom side, attachment, termination, car position, boom location method, reef, snubber and load scenario.
 2. **Make key measurements.** Use the deck at the mast front as zero elevation and measure the horizontal distance aft from the front face of the mast to the gooseneck pin centre. Deck positions and the traveller use the mast front. The boom pivots at the pin. The example pin setback of 0.35 m must be replaced with the actual value. Older JSON files import with zero setback to retain their original geometry.
    - Measure along the boom underside from directly below the gooseneck pin. Ignore bail, strap and pin offsets. The example uses a 6 m boom, clew at 5.5 m, mainsheet at 4.5 m and preventer at 4 m. The clew station is a visual check. Enter the sail force arm independently.
    - Use tip offset or a single straight span from the boom underside to the lower block. Check which side of the pin-to-car ray the boom occupies.
-   - For an outboard cleat use two straight tape lengths from centreline marks at the mast front and the genoa tack pin (catamaran) or bow (monohull). Measure between the marks as well. Enter all three heights. The model projects each tape length into plan and intersects two circles on the boom side. For opposite-side fittings use negative across offsets. Hull outlines are indicative.
-   - Recheck reference distances when changing hull type. The app converts valid positions to example distances for the new reference. Check the line and snubber data against supplier figures.
+   - Use the three-distance survey below for deck fittings. If a cabin blocks the tape, choose a fallback for that fitting.
+   - Recheck reference distances when changing hull type. Confirm the selected centreline mark and remeasure the baseline if it changes. Check the line and snubber data against supplier figures.
 3. **Calculate / Display.** Enter the assumed yaw moment or specify wind, effective coefficient, sail area and horizontal force arm. Compare routes in the table and visually verify the projections. The return route assumes a single frictionless turn and a straight line to the winch. Check clearances separately.
 
 ## Model
@@ -74,3 +80,7 @@ Under Clear tape paths choose a fallback independently for each fitting. Two cle
 Select the mounting surface separately from the arrangement. The user supplies actual elevations and positions. The estimator supports a straight traveller, a fixed block, the measured apex of a bridle or two independent lower blocks leading to the same boom station. The twin sheet span check assumes separate port and starboard leads. A double-ended sheet through a common block is a single lead. The simulation does not compute sheet tension or a moving bridle apex.
 
 Examples include [cockpit and aft-helm arrangements](https://www.cruisingworld.com/deck-designs/), [coachroof bridles](https://www.jeanneau.com/en-us/articles/2278-sailboat-review-jeanneau-sun-odyssey-380), [overhead arches](https://www.beneteau.com/page-innovation/mainsail-arch) and [bridgedeck, cabin-top and transom arrangements](https://sailboatrefit.com/how-to-update-mid-boom-sheeting/).
+
+## Publishing
+
+After committing and running the tests, run `node build.cjs` to emit the committed HTML with the revision and date in its footer. The local HTML also works on its own. Publish only the stamped HTML as index.html. Verify the public copy and its build number after upload.

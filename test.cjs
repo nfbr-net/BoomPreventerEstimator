@@ -392,3 +392,12 @@ for (const sheetType of [0, 1, 2, 3]) {
 console.log(
   "Three-reference survey, cabin obstruction fallbacks, twin sheets, fixed, bridle and traveller checks passed.",
 );
+const page = fs.readFileSync(__dirname + "/index.html", "utf8");
+assert.match(page, /id="safety"/);
+assert.match(page, /class="caution"/);
+assert.match(page, /class="report-note"/);
+assert.match(
+  elements.results.innerHTML,
+  /Do not size hardware from this report/,
+);
+console.log("Public and printed safety notices present.");

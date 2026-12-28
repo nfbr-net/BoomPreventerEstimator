@@ -27,7 +27,47 @@ SOFTWARE.
     name="viewport"
     content="width=device-width,initial-scale=1"
   /><title>Boom Preventer Estimator</title>
+  <meta
+    name="description"
+    content="Compare boom preventer geometry and estimated loads on catamarans and monohulls. Experimental model for comparison only."
+  />
   <style>
+    .caution {
+      background: #fff6e5;
+      color: #673707;
+      border-bottom: 1px solid #eedabd;
+      padding: 10px max(3%, calc((100% - 1480px) / 2));
+      font-size: 13px;
+    }
+    .caution button {
+      background: none;
+      border: 0;
+      text-decoration: underline;
+      color: inherit;
+      padding: 0 4px;
+      font-size: inherit;
+    }
+    .report-note {
+      display: none;
+    }
+    @media print {
+      .caution {
+        padding: 10px;
+        border: 1px solid #774411;
+        color: #321d09;
+        break-inside: avoid;
+      }
+      .caution button {
+        display: none;
+      }
+      .report-note {
+        display: block;
+        font-size: 11px;
+      }
+      .load-report {
+        break-inside: avoid;
+      }
+    }
     * {
       box-sizing: border-box;
     }
@@ -635,6 +675,17 @@ SOFTWARE.
       </button>
     </nav>
   </header>
+  <div class="caution" role="note">
+    <strong>Experimental · For comparison only.</strong>
+    Actual gybe loads can be much higher. Do not use these estimates to size
+    hardware or set safe wind limits.
+    <button onclick="by('safety').showModal()">Safety &amp; limitations</button>
+    <div class="report-note">
+      The model has no full-scale validation. No safety factor is applied. Ask a
+      qualified marine rigger to assess the complete load path. This report does
+      not certify any fitting or installation.
+    </div>
+  </div>
   <div class="steps">
     <button id="step1" onclick="go(1)">1 &nbsp; Ask questions</button>
     <button id="step2" onclick="go(2)">2 &nbsp; Make key measurements</button>
@@ -659,8 +710,8 @@ SOFTWARE.
           <div>
             <h2>Rig geometry</h2>
             <p>
-              Experimental · Check all inputs · Do not size hardware from these
-              estimates.
+              Check the measurements and assumed load case before comparing
+              routes.
             </p>
           </div>
           <span id="tag" class="tag"></span>
@@ -694,6 +745,51 @@ SOFTWARE.
       </p>
     </section>
   </main>
+  <dialog id="safety" aria-labelledby="safetyTitle">
+    <div class="row">
+      <h2 id="safetyTitle">Safety &amp; limitations</h2>
+      <button onclick="by('safety').close()">Close</button>
+    </div>
+    <p>
+      <strong>Use this model to compare arrangements.</strong> It has not been
+      validated against full-scale gybes. The examples and material presets are
+      illustrative. No result establishes a safe working load, a maximum wind
+      speed or a safe sailing procedure.
+    </p>
+    <p>
+      <strong>Before relying on any installation,</strong> have a qualified
+      marine rigger assess the boom, fittings, line, snubber, blocks, winch,
+      deck attachments and supporting structure. A chainplate or cleat shown
+      here may be unsuitable for a preventer. No safety factor or component
+      strength check is included.
+    </p>
+    <p>
+      <strong>Keep clear of the boom and loaded lines.</strong> Never induce a
+      gybe or bring the sail into contact with a shroud to collect measurements.
+      A failed fitting or recoiling line can cause serious injury.
+    </p>
+    <p>
+      The model simplifies airflow, sail shape, rope stretch and load sharing.
+      It excludes heel, wave impacts and subsequent catches after the line goes
+      slack. The height comparison does not predict vertical motion. An absent
+      warning does not establish clearance or safety.
+    </p>
+    <p>
+      Read the
+      <a
+        href="https://assets.publishing.service.gov.uk/media/58ee0b5040f0b606e7000166/MAIBInvReport07_2017.pdf"
+        >MAIB investigation into CV21</a
+      >
+      for the hazards of an accidental gybe.
+    </p>
+    <p>
+      Software provided as is, without warranty, under the
+      <a
+        href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/LICENSE"
+        >MIT licence</a
+      >. Anyone with a shared setup link can read its inputs.
+    </p>
+  </dialog>
   <dialog id="help">
     <div class="row">
       <h2>Measurements &amp; method</h2>
@@ -3446,7 +3542,7 @@ SOFTWARE.
         desc +
         "</p></div>";
       by("results").innerHTML =
-        '<div class="cards">' +
+        '<p class="report-note"><b>Experimental loads · No safety factor.</b> Do not size hardware from this report.</p><div class="cards">' +
         card(
           d.shock ? "Arrest tension" : "Line tension",
           r.T,
@@ -3687,10 +3783,20 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.16
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.17 ·
+      <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
-        >Source &amp; MIT licence</a
+        >Source code</a
+      >
+      ·
+      <a
+        href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/LICENSE"
+        >MIT licence</a
+      >
+      ·
+      <a href="https://github.com/nfbr-net/BoomPreventerEstimator/issues"
+        >Report an issue</a
       ></small
     >
   </footer>
