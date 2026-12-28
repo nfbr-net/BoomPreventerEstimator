@@ -303,3 +303,38 @@ console.log(
   "Shroud intersection and sail margin checks passed.",
   current.sweep,
 );
+const camber = {
+  ...defaults,
+  deck2: -0.3,
+  z2: 0.1,
+  refDeck: 0.14,
+  refZ: 0.05,
+  mastZ: 0.25,
+  carDeck: 0.3,
+  tipDeck: 0.12,
+};
+const equivalent = {
+  ...defaults,
+  z2: -0.2,
+  refZ: 0.19,
+  mastZ: 0.25,
+  tz: 1.15,
+  tip: 2.32,
+};
+near(result(camber).T, result(equivalent).T);
+near(solve(camber).sheet, solve(equivalent).sheet);
+const viaMarks = {
+  ...camber,
+  hm2: 1,
+  upper2: Math.sqrt(camber.m2 ** 2 + 1.5 ** 2 + 2 * 1.5 * 0.45),
+};
+near(solve(viaMarks).points[2][2], -0.2);
+near(result(viaMarks).T, result(camber).T);
+near(result({ ...camber, tipMethod: 1, tipDiff: 0.22 }).T, result(camber).T);
+assert.throws(() => solve({ ...viaMarks, separation: 0 }));
+assert.throws(() => solve({ ...viaMarks, upper2: 30 }));
+apply(viaMarks);
+assert.ok(!/NaN|undefined/.test(elements.views.innerHTML));
+console.log(
+  "Local deck heights, vertical-tape heights and pin-relative tip passed.",
+);

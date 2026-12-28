@@ -7,7 +7,7 @@
 ## Measuring a boat
 
 1. **Ask questions.** Select hull, boom side, attachment, termination, car position, boom location method, reef, snubber and load scenario.
-2. **Make key measurements.** Use a common deck plane and measure the horizontal distance aft from the front face of the mast to the gooseneck pin centre. Deck positions and the traveller use the mast front. The boom pivots at the pin. The example pin setback of 0.35 m must be replaced with the actual value. Older JSON files import with zero setback to retain their original geometry.
+2. **Make key measurements.** Use the deck at the mast front as zero elevation and measure the horizontal distance aft from the front face of the mast to the gooseneck pin centre. Deck positions and the traveller use the mast front. The boom pivots at the pin. The example pin setback of 0.35 m must be replaced with the actual value. Older JSON files import with zero setback to retain their original geometry.
    - Measure each boom station from the pin. The example uses a 6 m boom, clew at 5.5 m, mainsheet at 4.5 m and preventer at 4 m. The clew station is a visual check. Enter the sail force arm independently.
    - Use tip offset or a single straight span between mainsheet blocks. Check which side of the pin-to-car ray the boom occupies.
    - For an outboard cleat use two straight tape lengths from centreline marks at the mast front and the genoa tack pin (catamaran) or bow (monohull). Measure between the marks as well. Enter all three heights. The model projects each tape length into plan and intersects two circles on the boom side. For opposite-side fittings use negative across offsets. Hull outlines are indicative.
@@ -52,3 +52,10 @@ The example catamaran has swept shrouds. Locate the boom-side chainplate indepen
 In step 2 enter the upper endpoint of the straight shroud segment spanning the boom height. This may be at a spreader. Red marks the calculated boom centreline contact position. Gold marks a separate maximum operating offset supplied by the user for sail shape, fittings and chafe. Check it for each reef. A zero operating limit disables that additional check and raises a warning. The example 5 m value is fictional. Neither line establishes safe clearance.
 
 The code compares the outermost position, including any specified free swing before line engagement, to both limits. Known engagement energy alone does not determine earlier travel. Older setups retain existing chainplate locations and have no operating offset until entered. Review the upper shroud example dimensions when opening a saved file.
+
+
+## Curved decks
+
+Measure each local deck elevation relative to the deck at the mast front. Enter positive for higher and negative for lower. Add the local height of the fitting in the separate field. This handles camber, sheer and fittings mounted on different levels. A dashed zero line in the rear and side views is a reference. Short ticks represent individual local measurements. The app does not infer an entire surface from isolated points.
+
+For fittings located by tape you may instead use vertically aligned marks. Enter the spacing and the straight distances to the same attachment point from the lower mast-front mark and the mark directly above it. The upper mark must be plumb above the lower one, including on a raked mast. The second tape determines the height. The forward reference tape still determines the plan position. For the boom tip over water use the vertical difference from the pin. Old setups preserve their original heights with local offsets defaulting to zero.

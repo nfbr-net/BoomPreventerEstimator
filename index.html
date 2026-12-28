@@ -720,15 +720,24 @@ SOFTWARE.
       attachment suitability can be inferred.
     </p>
     <p>
-      Use a common level deck datum. Deck offsets and traveller position start
-      at the front face of the mast. Subtracting the horizontal distance from
-      this face to the gooseneck pin gives the fore-and-aft coordinates relative
-      to the boom pivot. Boom stations start at that pin. The clew station is a
-      visual check only. The model uses the independently supplied sail area and
-      force arm or yaw moment. Measure horizontal distances along and across the
-      boat, and vertical heights from that datum. Use the same units throughout.
-      Hull outlines are illustrative. Diagrams start at engagement. Step 3 opens
-      the time response at first arrest.
+      The deck may have both camber and sheer. The deck at the mast front
+      defines zero elevation. Each local deck height is a signed rise or drop
+      relative to that point. Add the fitting height above the local deck. A
+      water level can transfer zero across a stationary boat. Use straight
+      distances, never a tape following the surface. If two vertically aligned
+      marks are separated by H, and the straight distances from them to a
+      fitting are a (lower) and b (upper), its elevation relative to the lower
+      mark is (a² − b² + H²)/(2H). Poor mark separation magnifies measurement
+      error. The grey hull is schematic. Short blue ticks in the elevation views
+      indicate local deck measurements. Deck offsets and traveller position
+      start at the front face of the mast. Subtracting the horizontal distance
+      from this face to the gooseneck pin gives the fore-and-aft coordinates
+      relative to the boom pivot. Boom stations start at that pin. The clew
+      station is a visual check only. The model uses the independently supplied
+      sail area and force arm or yaw moment. Measure horizontal distances along
+      and across the boat, and vertical heights from that datum. Use the same
+      units throughout. Hull outlines are illustrative. Diagrams start at
+      engagement. Step 3 opens the time response at first arrest.
     </p>
     <p>
       For two tape distances, use the genoa tack pin on a catamaran or the bow
@@ -1085,13 +1094,23 @@ SOFTWARE.
       "Mark the front face of the mast on the centreline. Measure horizontally aft to the centre of the gooseneck pin, including the mast depth and bracket.",
     );
     field("setback", "Pin setback", 0.35);
-    field("z", "Gooseneck height", 2.1);
+    hint(
+      "Use the deck at the mast front as zero. At each location enter the deck rise (+) or drop (−) relative to that mark, then the height above the local surface. For example, a fitting 0.10 m above a deck 0.30 m lower sits at −0.20 m. Use a water level to transfer the reference.",
+    );
+    field("z", "Gooseneck above zero", 2.1);
     field("loa", "Overall length", 12);
     field("beam", "Beam", 6.6);
     field("stern", "Front to stern", 7.35);
-    field("tip", "Boom tip height", 2.2);
+    menu("tipMethod", "Locate the boom tip vertically", [
+      "Height above local deck",
+      "Rise or drop from gooseneck pin",
+    ]);
+    field("tipDeck", "Deck at tip ±", 0, "m", -100);
+    field("tip", "Tip above deck", 2.2);
+    field("tipDiff", "Tip vs pin ±", 0.1, "m", -100);
+    html += '<p id="tipInfo"></p>';
     hint(
-      "Front to stern is horizontal, for the hull outline. Use one deck plane for all heights.",
+      "Front to stern is horizontal, for the hull outline. For a tip over open water use rise or drop from the pin.",
     );
     start("Measure from the pin", true);
     hint(
@@ -1113,7 +1132,8 @@ SOFTWARE.
     ]);
 
     field("tx", "Aft of mast front", 4.95);
-    field("tz", "Car height", 0.85);
+    field("tz", "Car above deck", 0.85);
+    field("carDeck", "Deck at car ±", 0, "m", -100);
     field("port", "Port end", 2.7);
     field("star", "Starboard end", 2.7);
     field("custom", "From port end", 4);
@@ -1137,8 +1157,13 @@ SOFTWARE.
     field("baseline", "Mast front to pin", 4.5);
     field("mastZ", "Front mark height", 0, "m", -100);
     field("refZ", "Pin height", 0, "m", -100);
+    field("refDeck", "Forward deck ±", 0, "m", -100);
+    field("separation", "Mark spacing", 1.5);
     hint(
-      "Use the front face of the mast and a forward mark on the centreline. Pull the tape straight between marks, then from each mark to the same point on each fitting. Heights are above the deck datum.",
+      "For tape-only fitting heights, place a second mark vertically above the mast-front mark by the mark spacing. Check the vertical with a plumb line. A raked mast surface is unsuitable. Measure to the same fitting point from both marks.",
+    );
+    hint(
+      "Use the front face of the mast and a forward mark on the centreline. Pull the tape straight between marks, then from each mark to the same point on each fitting. Measure the forward mark above its own local surface. Upper shroud height is above mast-front zero.",
     );
     hint(
       "Tape measurements place fittings on the boom side. Use offsets for opposite-side fittings.",
@@ -1174,7 +1199,17 @@ SOFTWARE.
       );
       field("x" + i, "Aft (+) / fwd (−)", a[0], "m", -1000);
       field("y" + i, "Across", a[1], "m", -1000);
-      field("z" + i, "Height", a[2], "m", -100);
+      menu("hm" + i, "Fitting height", [
+        "Local deck and fitting",
+        "Two vertical reference marks",
+      ]);
+      field("deck" + i, "Local deck ±", 0, "m", -100);
+      field("z" + i, "Above deck", a[2], "m", -100);
+      field(
+        "upper" + i,
+        "From upper mark",
+        Number(Math.hypot(a[0], a[1], a[2] - 1.5).toFixed(5)),
+      );
       html += '<p id="location' + i + '"></p>';
     });
 
@@ -1196,7 +1231,8 @@ SOFTWARE.
     field("heightTest", "Tip change ±", 0.25);
     field("vangEye", "Vang eye from pin", 1.5);
     field("vangBase", "Base aft of front", 0.25, "m", -100);
-    field("vangZ", "Base height", 0.25);
+    field("vangZ", "Base above deck", 0.25);
+    field("vangDeck", "Deck at base ±", 0, "m", -100);
     field("vangForce", "Vang pull", 1, "kN");
     field("wind", "Apparent wind", 22, "kn", 0, 300);
     field("coef", "Effective coeff.", 1, "", 0, 10);
@@ -1420,6 +1456,17 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      for (const key of [
+        "tipMethod",
+        "tipDeck",
+        "tipDiff",
+        "carDeck",
+        "refDeck",
+        "separation",
+        "vangDeck",
+        ...indices.flatMap((i) => ["deck" + i, "hm" + i, "upper" + i]),
+      ])
+        if (!Object.hasOwn(d, key)) d[key] = defaults[key];
       if (!Object.hasOwn(d, "maxOut")) {
         d.maxOut = 0;
         for (const key of ["stayX", "stayY", "stayZ"]) d[key] = defaults[key];
@@ -1475,6 +1522,25 @@ SOFTWARE.
       }
       return d;
     }
+    function heights(d) {
+      const out = {
+        ...d,
+        tip: d.tipMethod ? d.z + d.tipDiff : d.tipDeck + d.tip,
+        tz: d.tz + d.carDeck,
+        refZ: d.refZ + d.refDeck,
+        vangZ: d.vangZ + d.vangDeck,
+      };
+      for (const i of indices) {
+        if (d["tape" + i] && d["hm" + i]) {
+          const H = d.separation,
+            a = d["m" + i],
+            b = d["upper" + i];
+          out["z" + i] =
+            H > 0 ? d.mastZ + (a * a - b * b + H * H) / (2 * H) : NaN;
+        } else out["z" + i] = d["deck" + i] + d["z" + i];
+      }
+      return out;
+    }
     function run(d) {
       const h = Math.sqrt(d.baseline ** 2 - (d.refZ - d.mastZ) ** 2);
       check(
@@ -1507,7 +1573,7 @@ SOFTWARE.
       ];
     }
     function switchRef(type) {
-      const d = read();
+      const d = heights(read());
       if (type === d.refType) return;
       const next = {
         ...d,
@@ -1832,6 +1898,11 @@ SOFTWARE.
         valid(d),
         "Check the highlighted fields and complete all measurements.",
       );
+      d = heights(d);
+      check(
+        indices.every((i) => Number.isFinite(d["z" + i])),
+        "Use a positive vertical spacing between the two marks.",
+      );
       let s = d.side ? -1 : 1,
         dz = d.tip - d.z,
         R = sqrt(d.L ** 2 - dz ** 2);
@@ -2070,7 +2141,16 @@ SOFTWARE.
               [points[0][0], -points[0][1], points[0][2]],
             ]
           : []),
-        [A, -F, -0.65],
+        [
+          A,
+          -F,
+          min(
+            -0.65,
+            d.carDeck,
+            d.refDeck,
+            ...indices.map((i) => d["deck" + i]),
+          ),
+        ],
         [B, F, 0],
         mast,
         g.boom(d.L),
@@ -2225,6 +2305,20 @@ SOFTWARE.
           '" rx="13" fill="#f5f9fb" stroke="#acbfcb"/>';
         line([A, 0, 0], [B, 0, 0], "#8da6b7", 1, "7 5");
         if (!refPoint) label([A, 0, 0], "Bow", navy, -19, 4);
+      } else if (
+        [
+          d.carDeck,
+          d.refDeck,
+          d.tipDeck,
+          d.vangDeck,
+          ...indices.map((i) => d["deck" + i]),
+        ].some((v) => v !== 0) ||
+        indices.some((i) => d["hm" + i] && d["tape" + i])
+      ) {
+        const start = rear ? [0, -s * F, 0] : [A, 0, 0],
+          finish = rear ? [0, s * F, 0] : [B, 0, 0];
+        line(start, finish, grey, 1.2, "5 5");
+        label(start, "Zero", grey, -13, -7);
       } else if (rear) {
         for (let y of boat ? [0] : [-F * 0.81, F * 0.81]) {
           let f = boat ? F : F * 0.19;
@@ -2244,6 +2338,25 @@ SOFTWARE.
             ",0.5Z",
         );
         label([A, 0, 0], "Bow", navy, -15, 3);
+      }
+      if (!top) {
+        const tick = (point, z) => {
+          const [x, y] = pos([point[0], point[1], z]);
+          line([point[0], point[1], z], point, "#548fa6", 1.4, "3 2");
+          svg +=
+            '<path d="M' +
+            (x - 8) +
+            " " +
+            y +
+            'h16" stroke="#548fa6" stroke-width="2.5"/>';
+        };
+        for (const i of [d.point, ...(d.returning ? [4] : [])])
+          if (!(d["hm" + i] && d["tape" + i])) tick(points[i], d["deck" + i]);
+        tick(car, d.carDeck);
+        if (d.shock === 2 && d.vang)
+          tick([d.vangBase - d.setback, 0, d.vangZ], d.vangDeck);
+        if (!d.tipMethod && d.tipDeck) tick(g.boom(d.L), d.tipDeck);
+        if (refPoint) tick(refPoint, d.refDeck);
       }
       const front = [-d.setback, 0, d.mastZ];
       if (!top) line([-d.setback, 0, 0], mast, grey, 5);
@@ -2327,7 +2440,7 @@ SOFTWARE.
     function verticalCase(d, g, r, delta) {
       const a = g.angle - r.rotation,
         h = d.tip - d.z + delta;
-      if (!(abs(h) < d.L) || d.tip + delta < 0) return null;
+      if (!(abs(h) < d.L)) return null;
       const radius = sqrt(d.L ** 2 - h * h);
       const station = (l) => [
         ((l * radius) / d.L) * cos(a),
@@ -2505,9 +2618,16 @@ SOFTWARE.
     function update() {
       let d = read();
       persist(d);
+      const raw = d;
+      d = heights(raw);
       for (let i of [0, 1])
         by("boat" + i).classList.toggle("active", i === boat);
       for (let [id, show] of Object.entries({
+        tipMethod: true,
+        tip: !d.tipMethod,
+        tipDeck: !d.tipMethod,
+        tipDiff: d.tipMethod,
+        vangDeck: d.shock === 2 && d.vang,
         vang: d.shock === 2,
         heightTest: d.shock === 2,
         ...Object.fromEntries(
@@ -2640,15 +2760,33 @@ SOFTWARE.
         if (field.firstChild) field.firstChild.nodeValue = title;
       }
       caption("baseline", "Mast front to " + ref);
-      caption("refZ", ref[0].toUpperCase() + ref.slice(1) + " height");
-      for (let id of ["baseline", "mastZ", "refZ", "refType"])
+      caption("refZ", ref[0].toUpperCase() + ref.slice(1) + " above deck");
+      by("tipInfo").textContent =
+        "Tip relative to mast-front zero · " +
+        amount(d.tip, "m") +
+        " · Car " +
+        amount(d.tz, "m");
+      for (let id of [
+        "baseline",
+        "mastZ",
+        "refZ",
+        "refType",
+        "refDeck",
+        "separation",
+      ])
         by(id).closest("label").hidden = !hasTape;
       for (let i of indices) {
         caption("f" + i, "From " + ref);
         for (let k of ["m", "f", "x", "y"])
           by(k + i).closest("label").hidden =
             Boolean(d["tape" + i]) !== "mf".includes(k);
-        by("location" + i).textContent = "";
+        const viaMarks = d["tape" + i] && d["hm" + i];
+        by("hm" + i).closest("label").hidden = !d["tape" + i];
+        by("upper" + i).closest("label").hidden = !viaMarks;
+        for (let k of ["z", "deck"])
+          by(k + i).closest("label").hidden = !!viaMarks;
+        by("location" + i).textContent =
+          "Height vs mast-front zero · " + amount(d["z" + i], "m");
         if (d["tape" + i])
           try {
             const [x, y] = locate(d, i);
@@ -2659,7 +2797,8 @@ SOFTWARE.
                 (x < 0 ? "forward" : "aft") +
                 " · " +
                 amount(y, "m") +
-                " outboard";
+                " outboard · Height vs zero " +
+                amount(d["z" + i], "m");
           } catch {}
       }
       by("tag").textContent =
@@ -2669,7 +2808,7 @@ SOFTWARE.
       by("ruler").innerHTML = "";
       let g;
       try {
-        g = solve(d);
+        g = solve(raw);
       } catch (e) {
         by("message").innerHTML = warn(e.message);
         by("views").innerHTML = by("results").innerHTML = "";
@@ -2968,12 +3107,35 @@ SOFTWARE.
       }
     }
     by("form").oninput = (e) => {
+      if (e.target.id === "tipMethod") {
+        const d = read();
+        if (d.tipMethod) writeValue("tipDiff", d.tip + d.tipDeck - d.z);
+        else writeValue("tip", d.z + d.tipDiff - d.tipDeck);
+      }
+      if (e.target.id.startsWith("hm")) {
+        const i = Number(e.target.id.slice(2)),
+          d = read(),
+          old = heights({ ...d, ["hm" + i]: 1 - d["hm" + i] });
+        const z = old["z" + i];
+        if (d["hm" + i]) {
+          const b2 =
+            d["m" + i] ** 2 +
+            d.separation ** 2 -
+            2 * d.separation * (z - d.mastZ);
+          if (b2 >= 0) writeValue("upper" + i, sqrt(b2));
+        } else if (Number.isFinite(z)) writeValue("z" + i, z - d["deck" + i]);
+      }
       if (e.target.id.startsWith("tape")) {
         const i = Number(e.target.id.slice(4)),
           d = read();
         try {
-          const p = locate({ ...d, ["tape" + i]: 1 - d["tape" + i] }, i);
-          const pair = d["tape" + i] ? tapes(d, p) : p;
+          const old = heights({ ...d, ["tape" + i]: 1 - d["tape" + i] });
+          const p = locate(old, i);
+          if (!d["tape" + i]) {
+            writeValue("z" + i, p[2] - d["deck" + i]);
+            by("hm" + i).value = 0;
+          }
+          const pair = d["tape" + i] ? tapes(old, p) : p;
           const keys = d["tape" + i] ? ["m", "f"] : ["x", "y"];
           keys.forEach((k, j) => writeValue(k + i, pair[j]));
         } catch {}
@@ -3000,7 +3162,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.12
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.13
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
         >Source &amp; MIT licence</a
