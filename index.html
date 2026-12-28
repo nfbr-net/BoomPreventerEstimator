@@ -1,0 +1,1421 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 nfbr-net
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Boom Preventer Estimator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eff3f6;
+      color: #172f44;
+      font:
+        14px/1.45 "Segoe UI",
+        Arial,
+        sans-serif;
+      --sea: #007a78;
+      --line: #d9e2e8;
+      --orange: #db621e;
+    }
+    header,
+    nav,
+    .row,
+    summary,
+    .legend,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      background: #102b42;
+      color: white;
+      padding: 17px max(3vw, calc((100vw - 1480px) / 2));
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 21px;
+      letter-spacing: -0.45px;
+    }
+    nav {
+      margin-left: auto;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #cbd7df;
+      border-radius: 7px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    button,
+    summary,
+    select {
+      cursor: pointer;
+    }
+    button {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    button:hover {
+      border-color: #009d99;
+      color: #007572;
+    }
+    header button {
+      background: transparent;
+      border-color: #486175;
+      color: white;
+    }
+    header button:hover {
+      background: #28475e;
+      color: white;
+    }
+    header button:last-child {
+      background: #fff;
+      color: #16334a;
+    }
+    main {
+      width: min(94%, 1480px);
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: 335px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    aside,
+    article,
+    .card,
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+      box-shadow: 0 2px 5px #142e4410;
+      overflow: hidden;
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.3px;
+    }
+    .row {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .pad,
+    summary {
+      padding: 16px 19px;
+    }
+    details {
+      border-top: 1px solid var(--line);
+    }
+    summary {
+      font-weight: 650;
+      list-style: none;
+    }
+    summary:after {
+      content: "+";
+      margin-left: auto;
+      color: #64798b;
+      font-size: 18px;
+    }
+    details[open] summary:after {
+      content: "−";
+    }
+    summary b {
+      font-size: 11px;
+      background: #eff4f6;
+      color: #587082;
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    details[open] summary b,
+    .tag {
+      background: #e1f4f0;
+      color: #006e67;
+    }
+    .fields {
+      padding: 0 19px 19px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .wide,
+    .fields p,
+    .tabs {
+      grid-column: 1/-1;
+    }
+    .tabs {
+      gap: 5px;
+      background: #edf2f5;
+      padding: 4px;
+      border-radius: 9px;
+    }
+    .tabs button {
+      flex: 1;
+      padding: 7px 3px;
+      border-color: transparent;
+      background: none;
+      color: #52697c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tabs .active {
+      color: #007570;
+      background: white;
+      border-color: #aad7d4;
+      box-shadow: 0 1px 4px #31576c19;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      gap: 5px;
+    }
+    input,
+    select {
+      width: 100%;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    label span {
+      position: relative;
+    }
+    i {
+      position: absolute;
+      right: 9px;
+      top: 9px;
+      color: #617689;
+      font-style: normal;
+      font-weight: 400;
+    }
+    input {
+      padding-right: 33px;
+      appearance: textfield;
+    }
+    input::-webkit-inner-spin-button {
+      appearance: none;
+    }
+    input:invalid {
+      border-color: #c74c24;
+    }
+    p,
+    small,
+    .legend {
+      font-size: 12px;
+      color: #566e80;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 20px;
+      padding: 5px 11px;
+    }
+    .views {
+      display: grid;
+      grid-template-columns: 60% 40%;
+      background:
+        linear-gradient(#cfdee650 1px, transparent 1px),
+        linear-gradient(90deg, #cfdee650 1px, transparent 1px), #f8fbfd;
+      background-size: 22px 22px;
+      border-block: 1px solid var(--line);
+    }
+    figure {
+      position: relative;
+      margin: 0;
+      min-width: 0;
+    }
+    figure:first-child {
+      grid-row: span 2;
+      border-right: 1px solid var(--line);
+    }
+    figure:last-child {
+      border-top: 1px solid var(--line);
+    }
+    figcaption {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #506b7f;
+    }
+    figure svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+    figure:nth-child(n + 2) {
+      height: clamp(160px, 13vw, 215px);
+    }
+    .legend {
+      justify-content: center;
+      gap: 20px;
+      padding: 13px;
+      flex-wrap: wrap;
+    }
+    .legend span:before {
+      content: "";
+      display: inline-block;
+      width: 20px;
+      border-top: 3px solid var(--c);
+      margin: 0 6px 3px 0;
+    }
+    .legend span:nth-child(3):before,
+    .legend span:nth-child(4):before {
+      border-top-style: dashed;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 17px 0;
+    }
+    .card {
+      padding: 17px 19px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .card:first-child {
+      color: white;
+      background: #11344e;
+      border-color: #11344e;
+    }
+    .card:first-child p {
+      color: #c3d7e5;
+    }
+    .card strong {
+      display: block;
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 3px 0;
+    }
+    .card strong small {
+      font-size: 16px;
+      color: inherit;
+    }
+    .card:nth-child(2) strong {
+      color: var(--sea);
+    }
+    .card:nth-child(3) strong {
+      color: #ba5219;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+    th,
+    td {
+      padding: 11px 18px;
+      border-top: 1px solid #e5ebef;
+    }
+    th {
+      background: #f6f9fa;
+      font-size: 11px;
+      color: #546b7e;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    td button {
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    tr.sel {
+      background: #e6f6f3;
+      color: #006b65;
+      font-weight: 650;
+    }
+    .alert {
+      padding: 12px 15px;
+      background: #fff2df;
+      color: #81420e;
+      border-radius: 9px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    dialog {
+      max-width: min(600px, 94%);
+      max-height: 86vh;
+      overflow: auto;
+      padding: 25px;
+    }
+    dialog::backdrop {
+      background: #102b4277;
+    }
+    dialog p {
+      font-size: 14px;
+      margin: 12px 0;
+    }
+    a {
+      color: var(--sea);
+    }
+    #numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 22px;
+      padding: 13px 19px;
+      border-top: 1px solid var(--line);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 1050px) {
+      main {
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 13px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .cards {
+        gap: 7px;
+      }
+      td,
+      th {
+        padding: 10px 7px;
+      }
+      .views {
+        grid-template-columns: 50% 50%;
+      }
+      figure:first-child {
+        grid-column: span 2;
+        height: 300px;
+        border-bottom: 1px solid var(--line);
+      }
+      figure:last-child {
+        border-left: 1px solid var(--line);
+        border-top: none;
+      }
+    }
+    @media (max-width: 780px) {
+      main {
+        display: block;
+        margin: 14px auto;
+      }
+      aside {
+        margin-bottom: 15px;
+      }
+      nav {
+        margin: 0;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      .legend {
+        gap: 9px;
+      }
+      .card strong {
+        font-size: 21px;
+      }
+      .card {
+        font-size: 12px;
+        padding: 9px;
+      }
+      .card strong small {
+        font-size: 12px;
+      }
+      .row.pad {
+        padding: 12px;
+      }
+      table {
+        font-size: 12px;
+      }
+      figure:first-child {
+        height: 60vw;
+      }
+      figure:nth-child(n + 2) {
+        height: 35vw;
+      }
+      figcaption {
+        top: 5px;
+        left: 7px;
+      }
+      .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow-wrap: anywhere;
+      }
+    }
+    @media print {
+      nav,
+      aside button#reset,
+      dialog {
+        display: none;
+      }
+      main {
+        display: block;
+        width: 100%;
+      }
+      aside {
+        break-before: page;
+      }
+      main {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+      section,
+      aside {
+        width: 100%;
+      }
+      article,
+      .cards,
+      details {
+        break-inside: avoid;
+      }
+      * {
+        print-color-adjust: exact;
+      }
+      .fields {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+  <header>
+    <svg width="37" height="37" viewBox="0 0 40 40">
+      <path fill="#56d6c5" d="M19 2L4 29 19 25Z" />
+      <path fill="white" d="M22 7L36 28 22 25Z" />
+      <path
+        stroke="#56d6c5"
+        fill="none"
+        stroke-width="3"
+        d="M2 33Q10 36 19 32T38 32"
+      />
+    </svg>
+    <h1>Boom Preventer Estimator</h1>
+    <nav>
+      <button onclick="by('help').showModal()">ⓘ &nbsp; Method</button
+      ><button onclick="save()">Save setup</button
+      ><button onclick="by('file').click()">Open</button
+      ><input id="file" type="file" accept=".json" hidden /><button
+        onclick="print()"
+      >
+        Print / PDF
+      </button>
+    </nav>
+  </header>
+  <main>
+    <aside>
+      <div class="row pad">
+        <h2>Boat setup</h2>
+        <button id="reset" onclick="resetBoat()">↺ Reset</button>
+      </div>
+      <div id="form"></div>
+    </aside>
+    <section>
+      <article>
+        <div class="row pad">
+          <div>
+            <h2>Rig geometry</h2>
+            <p>
+              Experimental · Check all inputs · Do not size hardware from these
+              estimates.
+            </p>
+          </div>
+          <span id="tag" class="tag"></span>
+        </div>
+        <div class="views" id="views"></div>
+        <div class="legend">
+          <span style="--c: #173c5b">Boom</span
+          ><span style="--c: #e96620">Preventer</span
+          ><span style="--c: #008b89">Mainsheet</span
+          ><span style="--c: #8063b6">Winch return</span>
+        </div>
+      </article>
+      <div id="message" role="alert"></div>
+      <div id="results" aria-live="polite"></div>
+      <p style="margin: 14px 3px">
+        <b>For comparison only.</b> Initial values are examples. Actual gybe
+        loads can be much higher. Have a qualified rigger verify the entire load
+        path before use. These estimates cannot establish safe working loads.
+      </p>
+    </section>
+  </main>
+  <dialog id="help">
+    <div class="row">
+      <h2>Measurements &amp; method</h2>
+      <button onclick="by('help').close()">Close</button>
+    </div>
+    <p>
+      Use one level deck datum and the centreline directly under the gooseneck
+      as origin. Measure horizontal distances along and across the boat, and
+      vertical heights from that datum. Use the same units throughout. Hull
+      outlines are illustrative. Diagrams show the initial taut position.
+    </p>
+    <p>
+      For a straight boom of length L with height difference h, its horizontal
+      reach is √(L² − h²). Measure the tip’s horizontal distance from the
+      centreline or measure one straight span from the boom block to the
+      traveller car. The span uses the cosine rule in plan after removing the
+      height difference. Where two positions fit, choose the observed side of
+      the mast-to-car ray. Only aft-facing boom positions on the selected side
+      are modelled.
+    </p>
+    <p>
+      With apparent wind V in m/s, the assumed horizontal force perpendicular to
+      the boom is ½ × 1.225 × V² × active area × effective coefficient. Enter a
+      coefficient appropriate to the sail and wind direction, or supply the yaw
+      moment directly. The example coefficient and centre of effort are
+      illustrative. Reef profiles are independent. Direct moment overrides them.
+    </p>
+    <p>
+      For boom attachment vector r and unit vector u towards the fitting, the
+      resisting arm is the signed vertical component of r × u in coordinates aft
+      and outboard. Initial holding tension = yaw moment / arm. The mainsheet
+      sets geometry only. The preventer carries all centreward torque. A winch
+      return assumes a frictionless turn with equal tensions. Fitting load is
+      the magnitude of both force vectors added at the turn. Winch line pull
+      equals tension.
+    </p>
+    <p>
+      Stretch uses linear compliance C = active rope length × fractional strain
+      / reference force + snubber travel / reference force. Holding stretch is C
+      × tension. This does not reduce the holding load. Use measured data over
+      the relevant range. A snubber in series adds compliance until its stated
+      travel limit. Beyond that limit results are withheld.
+    </p>
+    <p>
+      The optional shock case starts taut with zero preload, specified kinetic
+      energy E at engagement and constant driving moment M. For centreward
+      rotation θ in radians, the increase x in boom-to-fitting distance stores
+      x²/(2C) = E + Mθ at arrest. The solver searches to centreline or loss of
+      leverage, whichever comes first. It reports line and fitting forces at
+      arrest. Near-limit solutions can be missed. Enter E in joules, for example
+      ½ Iω² for a known rotational inertia and angular speed. Zero energy still
+      models a suddenly applied torque.
+    </p>
+    <p>
+      Ignores roll, waves, friction, damping, line mass, changing sail force,
+      boom flex, vertical movement, other restraints and hardware failure. No
+      allowance for chafe, knots, deck strength or safety factors. Keep clear of
+      loaded lines and the boom’s sweep.
+    </p>
+    <p>
+      <a
+        href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/"
+        >NASA force equation</a
+      >
+      ·
+      <a
+        href="https://gallery.harken.com/gallery/49fdd822-a6f4-4953-a4be-b696514cccec.pdf"
+        >Harken block loading</a
+      >
+      ·
+      <a
+        href="https://assets.publishing.service.gov.uk/media/58ee0b5040f0b606e7000166/MAIBInvReport07_2017.pdf"
+        >MAIB CV21 investigation</a
+      >
+    </p>
+  </dialog>
+  <script>
+    const by = (id) => document.getElementById(id),
+      names = ["Chainplate", "Centre cleat", "Forward cleat", "Other"],
+      refs = ["Full main", "Reef 1", "Reef 2", "Reef 3"],
+      defaults = { boat: 0 },
+      options = {},
+      limits = {};
+    let html = "",
+      group = 0;
+    function start(title, open = false) {
+      html +=
+        (group ? "</div></details>" : "") +
+        "<details " +
+        (open ? "open" : "") +
+        "><summary><b>0" +
+        ++group +
+        "</b>" +
+        title +
+        '</summary><div class="fields">';
+    }
+    function field(k, title, v, unit = "m", min = 0, max = 1000) {
+      defaults[k] = v;
+      limits[k] = [min, max];
+      html +=
+        "<label>" +
+        title +
+        '<span><input type="number" step="any" min="' +
+        min +
+        '" max="' +
+        max +
+        '" id="' +
+        k +
+        '"><i>' +
+        unit +
+        "</i></span></label>";
+    }
+    function menu(k, title, items, v = 0) {
+      options[k] = items;
+      defaults[k] = v;
+      html +=
+        '<label class="wide">' +
+        title +
+        '<select id="' +
+        k +
+        '">' +
+        items
+          .map((o, i) => '<option value="' + i + '">' + o + "</option>")
+          .join("") +
+        "</select></label>";
+    }
+    function hint(s) {
+      html += "<p>" + s + "</p>";
+    }
+    start("Hull & boom", true);
+    html +=
+      '<div class="tabs">' +
+      ["Catamaran", "Monohull"]
+        .map(
+          (s, i) =>
+            '<button onclick="changeBoat(' +
+            i +
+            ')" id="boat' +
+            i +
+            '"><svg width="23" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">' +
+            (i
+              ? '<path d="M12 2Q3 10 8 22H16Q21 10 12 2Z"/>'
+              : '<path d="M5 2Q1 9 3 22H7Q9 9 5 2ZM19 2Q15 9 17 22H21Q23 9 19 2ZM8 10H16M8 17H16"/>') +
+            "</svg>" +
+            s +
+            "</button>",
+        )
+        .join("") +
+      "</div>";
+    field("loa", "Overall length", 12);
+    field("beam", "Beam", 6.6);
+    field("bow", "Bow to mast¹", 5);
+    field("L", "Boom length", 5.5);
+    field("z", "Gooseneck height", 2.1);
+    field("tip", "Boom tip height", 2.2);
+    hint(
+      "¹ Use the gooseneck as the mast reference. Measure all heights from a common deck plane.",
+    );
+    menu("side", "Boom side", ["Starboard", "Port"]);
+    menu("mode", "Locate boom using", [
+      "Tip offset from centreline",
+      "Mainsheet block span",
+    ]);
+    field("offset", "Tip offset", 4.5);
+    field("span", "Block span", 3.3);
+    menu("branch", "Boom relative to mast-to-car ray", [
+      "Further outboard",
+      "Closer to centreline",
+    ]);
+    start("Preventer route", true);
+    menu("point", "Deck attachment", names, 2);
+    menu(
+      "returning",
+      "Line termination",
+      ["Stop at attachment", "Return to cockpit winch"],
+      1,
+    );
+    field("attach", "Along boom¹", 5.3);
+    field("extra", "Extra loaded line", 0);
+    hint(
+      "¹ From gooseneck to preventer eye. Extra length contributes stretch only.",
+    );
+    start("Deck fittings");
+    hint(
+      "From the gooseneck, enter positive distances aft and negative forward. Across is from centreline towards the boom side. Use negative for opposite side.",
+    );
+    [
+      [-0.25, 2.8, 0.12],
+      [1.2, 3.15, 0.1],
+      [-4, 3, 0.12],
+      [-2, 2, 0.2],
+      [4.4, 2.35, 0.85],
+    ].forEach((a, i) => {
+      hint("<b>" + [...names, "Cockpit winch"][i] + "</b>");
+      field("x" + i, "Aft (+) / fwd (−)", a[0], "m", -1000);
+      field("y" + i, "Across", a[1], "m", -1000);
+      field("z" + i, "Height", a[2], "m", -100);
+    });
+    start("Traveller & mainsheet");
+    field("tx", "Aft of mast", 4.6);
+    field("tz", "Car height", 0.85);
+    field("port", "Port end¹", 2.7);
+    field("star", "Starboard end¹", 2.7);
+    menu(
+      "car",
+      "Car position",
+      ["Port endpoint", "Centre", "Starboard endpoint", "Custom"],
+      2,
+    );
+    field("custom", "From port end", 4);
+    field("block", "Along boom", 4.9);
+    hint(
+      "¹ From centreline. Measure to the block centres. In tip offset mode the car changes the sheet span only.",
+    );
+    start("Sail & loading");
+    menu("drive", "Driving load", [
+      "Apparent wind estimate",
+      "Known yaw moment",
+    ]);
+    field("moment", "Yaw moment", 4, "kN·m");
+    field("wind", "Apparent wind", 22, "kn", 0, 300);
+    field("coef", "Effective coeff.", 1, "", 0, 10);
+    menu("reef", "Active sail", refs);
+    refs.forEach((s, i) => {
+      field("area" + i, s + " area", [52, 40, 30, 21][i], "m²");
+      field("arm" + i, "Force arm¹", [2.1, 1.9, 1.7, 1.5][i]);
+    });
+    hint(
+      "¹ Horizontal distance along the boom direction to the assumed centre of effort. Recheck boom heights and position after reefing.",
+    );
+    start("Stretch & shock");
+    field("strain", "Line elongation", 3, "%", 0, 100);
+    field("ref", "At tension", 5, "kN");
+    menu("snub", "Inline snubber", ["None", "Linear snubber"]);
+    field("travel", "Extension", 120, "mm");
+    field("sref", "At tension", 5, "kN");
+    field("cap", "Travel limit", 250, "mm");
+    menu("shock", "Load case", ["Steady hold", "Sudden load + kinetic energy"]);
+    field("energy", "At engagement", 500, "J", 0, 1e8);
+    hint("Use supplier data. See Method for assumptions and limitations.");
+    by("form").innerHTML = html + "</div></details>";
+    let boat = 0;
+    function apply(d) {
+      boat = d.boat;
+      for (let k in defaults) if (k != "boat") by(k).value = d[k];
+      update();
+    }
+    function changeBoat(i) {
+      boat = i;
+      update();
+    }
+    function read() {
+      let d = { boat };
+      for (let k in defaults)
+        if (k != "boat") d[k] = by(k).value === "" ? NaN : Number(by(k).value);
+      return d;
+    }
+    function resetBoat() {
+      if (confirm("Replace all measurements with the example setup?"))
+        apply(defaults);
+    }
+    function save() {
+      let d = read();
+      if (!valid(d)) return alert("Check all numeric entries before saving.");
+      let a = document.createElement("a");
+      a.download = "boom-setup.json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function valid(d) {
+      return (
+        d &&
+        [0, 1].includes(d.boat) &&
+        Object.keys(defaults).every(
+          (k) =>
+            k === "boat" ||
+            (Number.isFinite(d[k]) &&
+              (options[k]
+                ? Number.isInteger(d[k]) &&
+                  d[k] >= 0 &&
+                  d[k] < options[k].length
+                : d[k] >= limits[k][0] && d[k] <= limits[k][1])),
+        )
+      );
+    }
+    by("file").onchange = async (e) => {
+      try {
+        let d = JSON.parse(await e.target.files[0].text());
+        if (!valid(d)) throw Error();
+        apply(d);
+      } catch {
+        alert("Unable to open this setup. Choose a valid estimator JSON file.");
+      }
+      e.target.value = "";
+    };
+    const { hypot, sin, cos, atan2, acos, asin, sqrt, abs, min, max, PI } =
+      Math;
+    const diff = (a, b) => a.map((v, i) => v - b[i]),
+      len = (a) => hypot(...a),
+      unit = (a) => a.map((v) => v / len(a)),
+      fmt = (v, n = 2) => (Number.isFinite(v) ? v.toFixed(n) : "—");
+    function check(ok, msg) {
+      if (!ok) throw Error(msg);
+    }
+    function solve(d) {
+      check(
+        valid(d),
+        "Check the highlighted fields and complete all measurements.",
+      );
+      let s = d.side ? -1 : 1,
+        dz = d.tip - d.z,
+        R = sqrt(d.L ** 2 - dz ** 2);
+      check(
+        d.loa > d.bow && d.beam > 0 && R > 0,
+        "Check hull dimensions and boom height difference against boom length.",
+      );
+      check(
+        d.block > 0 && d.attach > 0 && max(d.block, d.attach) <= d.L,
+        "Boom eyes must be beyond the gooseneck and within the boom length.",
+      );
+      let car = [
+        d.tx,
+        [-d.port, 0, d.star, d.custom - d.port][d.car] * s,
+        d.tz,
+      ];
+      check(
+        d.car !== 3 || d.custom <= d.port + d.star,
+        "The car lies beyond the traveller endpoints.",
+      );
+      let angle = asin(d.offset / R),
+        b = (R * d.block) / d.L,
+        rise = d.z + (dz * d.block) / d.L - d.tz;
+      if (d.mode) {
+        let h = hypot(...car.slice(0, 2)),
+          c = (h * h + b * b + rise * rise - d.span * d.span) / (2 * h * b);
+        check(
+          h > 0 && abs(c) <= 1 + 1e-10,
+          "Block span cannot reach this traveller position. Check the car and boom measurements.",
+        );
+        angle =
+          atan2(car[1], car[0]) +
+          (d.branch ? -1 : 1) * acos(max(-1, min(1, c)));
+      }
+      check(
+        angle >= -1e-9 && angle <= PI / 2 + 1e-9,
+        d.mode
+          ? "No aft boom position on this side. Check the ray selection or span."
+          : "Tip offset exceeds the horizontal boom reach.",
+      );
+      const boom = (l, a = angle) => [
+        ((R * l) / d.L) * cos(a),
+        ((R * l) / d.L) * sin(a),
+        d.z + (dz * l) / d.L,
+      ];
+      let points = Array.from({ length: 5 }, (_, i) => [
+          d["x" + i],
+          d["y" + i],
+          d["z" + i],
+        ]),
+        win = points[4];
+      let M = d.drive
+        ? d.moment
+        : 0.0006125 *
+          ((d.wind * 1852) / 3600) ** 2 *
+          d.coef *
+          d["area" + d.reef] *
+          d["arm" + d.reef];
+      check(
+        d.ref > 0 &&
+          (!d.snub || (d.sref > 0 && d.travel > 0 && d.cap >= d.travel)),
+        "Check reference forces and snubber travel in Stretch & shock.",
+      );
+      check(
+        !d.shock || d.strain > 0 || d.snub,
+        "The shock case needs positive compliance.",
+      );
+      function route(p) {
+        const state = (a) => {
+          let r = boom(d.attach, a),
+            v = diff(p, r),
+            u = unit(v);
+          return { arm: r[0] * u[1] - r[1] * u[0], u, l: len(v) };
+        };
+        let q = state(angle),
+          tail = diff(win, p),
+          length = q.l + d.extra + (d.returning ? len(tail) : 0);
+        let base = { length, arm: q.arm };
+        const fail = (reason) => ({ ...base, reason });
+        if (!(q.arm > 1e-6))
+          return fail("No resisting leverage towards centreline.");
+        if (d.returning && !len(tail))
+          return fail("The winch coincides with the turning point.");
+        let initialLength = q.l,
+          steady = M / q.arm,
+          cs = d.snub ? d.travel / 1000 / d.sref : 0,
+          C = (length * d.strain) / 100 / d.ref + cs;
+        let T = steady,
+          rotation = 0;
+        if (d.shock && (M || d.energy)) {
+          const balance = (t) =>
+            (state(angle - t).l - q.l) ** 2 / (2 * C) - M * t - d.energy / 1000;
+          let hi = 0,
+            lo = 0;
+          for (let i = 1; i <= 2048; i++) {
+            let t = (angle * i) / 2048;
+            if (state(angle - t).arm <= 0) break;
+            if (balance(t) >= 0) {
+              hi = t;
+              break;
+            }
+            lo = t;
+          }
+          if (!hi)
+            return fail(
+              "No arrest found before centreline or loss of leverage.",
+            );
+          for (let i = 0; i < 55; i++) {
+            let t = (lo + hi) / 2;
+            if (balance(t) > 0) hi = t;
+            else lo = t;
+          }
+          rotation = hi;
+          q = state(angle - hi);
+          T = (q.l - initialLength) / C;
+        }
+        if (d.snub && T * cs * 1000 > d.cap)
+          return fail("Snubber travel limit exceeded.");
+        let factor = d.returning ? len(diff(unit(tail), q.u)) : 1;
+        return {
+          ...base,
+          T,
+          steady,
+          rotation,
+          stretch: C * T,
+          fitting: T * factor,
+          down: -T * q.u[2],
+        };
+      }
+      return {
+        s,
+        car,
+        boom,
+        angle,
+        M,
+        points,
+        rows: points.slice(0, 4).map(route),
+        sheet: len(diff(boom(d.block), car)),
+      };
+    }
+    function draw(d, g, view) {
+      const { s, car, boom, points } = g,
+        top = view === 0,
+        rear = view === 1;
+      const W = top ? 560 : 370,
+        H = top ? 340 : 180,
+        A = -d.bow,
+        B = d.loa + A,
+        F = d.beam / 2;
+      const project = ([x, y, z]) =>
+        top ? [x, -s * y] : rear ? [s * y, -z] : [x, -z];
+      let mast = [0, 0, d.z + min(1.2, d.L / 4)],
+        track = [
+          [d.tx, -s * d.port, d.tz],
+          [d.tx, s * d.star, d.tz],
+        ];
+      let bounds = [
+        [A, -F, -0.65],
+        [B, F, 0],
+        mast,
+        boom(d.L),
+        ...track,
+        ...points.slice(0, d.returning ? 5 : 4),
+      ].map(project);
+      let xs = bounds.map((p) => p[0]),
+        ys = bounds.map((p) => p[1]);
+      let scale = min(
+        (W - 70) / (max(...xs) - min(...xs)),
+        (H - 62) / (max(...ys) - min(...ys)),
+      );
+      let X = (x) => W / 2 + scale * (x - (max(...xs) + min(...xs)) / 2),
+        Y = (y) => H / 2 + 7 + scale * (y - (max(...ys) + min(...ys)) / 2);
+      let pos = (p) => {
+        let [x, y] = project(p);
+        return [X(x), Y(y)];
+      };
+      let svg =
+        '<svg role="img" aria-label="' +
+        ["Plan", "Stern", "Profile"][view] +
+        ' rig diagram" viewBox="0 0 ' +
+        W +
+        " " +
+        H +
+        '"><g stroke-linecap="round" stroke-linejoin="round" fill="none">';
+      function shape(path, fill = "#e1ebf1") {
+        svg +=
+          '<path d="' +
+          path +
+          '" fill="' +
+          fill +
+          '" stroke="#829eb1" stroke-width="1.5"/>';
+      }
+      function line(a, b, color, w = 2, dash = "") {
+        let [x, y] = pos(a),
+          [u, v] = pos(b);
+        svg +=
+          '<path d="M' +
+          x +
+          " " +
+          y +
+          "L" +
+          u +
+          " " +
+          v +
+          '" stroke="' +
+          color +
+          '" stroke-width="' +
+          w +
+          '" stroke-dasharray="' +
+          dash +
+          '"/>';
+      }
+      function dot(p, c, r = 4, t = "") {
+        let [x, y] = pos(p);
+        svg +=
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r="' +
+          r +
+          '" fill="' +
+          c +
+          '" stroke="white" stroke-width="1.5"><title>' +
+          t +
+          "</title></circle>";
+      }
+      function label(p, t, c, dx, dy) {
+        let [x, y] = pos(p);
+        svg +=
+          '<text x="' +
+          (x + dx) +
+          '" y="' +
+          (y + dy) +
+          '" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="600" font-size="12" stroke="#f8fbfd" stroke-width="4" paint-order="stroke" fill="' +
+          c +
+          '">' +
+          t +
+          "</text>";
+      }
+      function path(str) {
+        shape(
+          str.replace(
+            /(-?[\d.]+),(-?[\d.]+)/g,
+            (_, x, y) => X(+x) + "," + Y(+y),
+          ),
+        );
+      }
+      const navy = "#173c5b",
+        orange = "#e96620",
+        teal = "#008b89",
+        purple = "#8063b6",
+        grey = "#829eb1";
+      if (top) {
+        if (!boat)
+          path(
+            "M" +
+              (A + d.loa * 0.19) +
+              "," +
+              -F * 0.8 +
+              " h" +
+              d.loa * 0.74 * scale +
+              " v" +
+              1.6 * F * scale +
+              " h-" +
+              d.loa * 0.74 * scale +
+              "Z",
+          );
+        for (let y of boat ? [0] : [-F * 0.82, F * 0.82]) {
+          let f = boat ? F : F * 0.18;
+          path(
+            "M" +
+              A +
+              "," +
+              y +
+              " Q" +
+              (A + d.loa * 0.34) +
+              "," +
+              (y - 1.32 * f) +
+              " " +
+              B +
+              "," +
+              (y - 0.78 * f) +
+              " L" +
+              B +
+              "," +
+              (y + 0.78 * f) +
+              " Q" +
+              (A + d.loa * 0.34) +
+              "," +
+              (y + 1.32 * f) +
+              " " +
+              A +
+              "," +
+              y +
+              "Z",
+          );
+        }
+        let f = F * 0.52;
+        svg +=
+          '<rect x="' +
+          X(A + d.loa * 0.34) +
+          '" y="' +
+          Y(-f) +
+          '" width="' +
+          d.loa * 0.35 * scale +
+          '" height="' +
+          2 * f * scale +
+          '" rx="13" fill="#f5f9fb" stroke="#acbfcb"/>';
+        line([A, 0, 0], [B, 0, 0], "#8da6b7", 1, "7 5");
+        label([A, 0, 0], "Bow", navy, -19, 4);
+      } else if (rear) {
+        for (let y of boat ? [0] : [-F * 0.81, F * 0.81]) {
+          let f = boat ? F : F * 0.19;
+          path("M" + (y - f) + ",0 Q" + y + ",1.35 " + (y + f) + ",0Z");
+        }
+        line([0, -F, 0], [0, F, 0], grey, 4);
+      } else {
+        path(
+          "M" +
+            A +
+            ",0 L" +
+            B +
+            ",0 L" +
+            (B - 0.3) +
+            ",0.54 Q0,0.8 " +
+            (A + 0.6) +
+            ",0.5Z",
+        );
+        label([A, 0, 0], "Bow", navy, -15, 3);
+      }
+      if (!top) line([0, 0, 0], mast, grey, 5);
+      line(...track, grey, 4);
+      track.forEach((p) => dot(p, grey, 3));
+      points.slice(0, 4).forEach((p, i) => {
+        if (top || i === d.point) dot(p, grey, 4, names[i]);
+      });
+      if (d.returning) {
+        line(points[d.point], points[4], purple, 3, "7 5");
+        dot(points[4], purple, 5, "Winch");
+      }
+      line(boom(0), boom(d.L), navy, top ? 7 : 5);
+      line(car, boom(d.block), teal, 3, "5 4");
+      line(boom(d.attach), points[d.point], orange, 3.5);
+      dot(car, teal, 5, "Traveller car");
+      dot(boom(0), navy, 6, "Gooseneck");
+      dot(boom(d.attach), orange, 5);
+      dot(points[d.point], orange, 6, names[d.point]);
+      if (top) {
+        let p = points[d.point];
+        label(p, names[d.point], "#b7490e", 0, p[1] * s >= 0 ? -12 : 20);
+        label(car, "Car", teal, 17, 4);
+        if (d.returning) label(points[4], "Winch", purple, 0, s > 0 ? 19 : -10);
+        label(boom(0), "Mast", navy, -11, s > 0 ? 20 : -12);
+      }
+      return (
+        "<figure><figcaption>" +
+        ["Top", "Rear", "Side"][view] +
+        " view</figcaption>" +
+        svg +
+        "</g></svg></figure>"
+      );
+    }
+    function pick(i) {
+      by("point").value = i;
+      update();
+    }
+    function update() {
+      let d = read();
+      for (let i of [0, 1])
+        by("boat" + i).classList.toggle("active", i === boat);
+      for (let [id, show] of Object.entries({
+        offset: !d.mode,
+        span: d.mode,
+        branch: d.mode,
+        custom: d.car === 3,
+        moment: d.drive,
+        wind: !d.drive,
+        coef: !d.drive,
+        reef: !d.drive,
+        travel: d.snub,
+        sref: d.snub,
+        cap: d.snub,
+        energy: d.shock,
+      }))
+        by(id).closest("label").hidden = !show;
+      refs.forEach((_, i) => {
+        for (let k of ["area", "arm"])
+          by(k + i).closest("label").hidden = d.drive || d.reef !== i;
+      });
+      by("tag").textContent =
+        names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
+      const warn = (t) => '<div class="alert">' + t + "</div>";
+      let g;
+      try {
+        g = solve(d);
+      } catch (e) {
+        by("message").innerHTML = warn(e.message);
+        by("views").innerHTML = by("results").innerHTML = "";
+        return;
+      }
+      by("views").innerHTML = [0, 1, 2].map((i) => draw(d, g, i)).join("");
+      let r = g.rows[d.point],
+        msg = [];
+      if (r.reason) msg.push(r.reason);
+      if (r.arm > 0 && r.arm < 0.15 * d.attach)
+        msg.push(
+          "Small resisting arm. Results are highly sensitive to measurements.",
+        );
+      if (
+        max(
+          d.star,
+          d.port,
+          ...g.points.slice(0, d.returning ? 5 : 4).map((p) => abs(p[1])),
+        ) >
+          d.beam / 2 ||
+        g.points
+          .slice(0, d.returning ? 5 : 4)
+          .some((p) => p[0] < -d.bow || p[0] > d.loa - d.bow) ||
+        d.tx > d.loa - d.bow
+      )
+        msg.push(
+          "A fitting or traveller endpoint lies outside the hull dimensions. Check deck measurements.",
+        );
+      if (r.T > d.ref || (d.snub && r.T > d.sref))
+        msg.push("Stretch extrapolated beyond a reference tension.");
+      by("message").innerHTML = msg.map(warn).join("");
+      const card = (name, n, u, desc) =>
+        '<div class="card">' +
+        name +
+        "<strong>" +
+        fmt(n) +
+        " <small>" +
+        u +
+        "</small></strong><p>" +
+        desc +
+        "</p></div>";
+      by("results").innerHTML =
+        '<div class="cards">' +
+        card(
+          d.shock ? "Arrest tension" : "Line tension",
+          r.T,
+          "kN",
+          d.returning ? "Also winch line pull" : "At the boom eye",
+        ) +
+        card(
+          "Deck fitting load",
+          r.fitting,
+          "kN",
+          d.returning ? "Turning block resultant" : "Direct termination",
+        ) +
+        card(
+          "Total stretch",
+          r.stretch * 1000,
+          "mm",
+          d.snub ? "Line and snubber" : "Loaded line",
+        ) +
+        '</div><article><div class="row pad"><h2>Attachment comparison</h2><small>' +
+        (d.drive ? "Known moment" : refs[d.reef] + " · " + d.wind + " kn") +
+        " · " +
+        (d.shock ? "Sudden load" : "Steady hold") +
+        "</small></div><table><thead><tr><th>Attachment</th><th>Line (m)</th><th>Arm (m)</th><th>Tension (kN)</th><th>Fitting (kN)</th></tr></thead><tbody>" +
+        g.rows
+          .map(
+            (v, i) =>
+              '<tr class="' +
+              (i === d.point ? "sel" : "") +
+              '"><td><button onclick="pick(' +
+              i +
+              ')">' +
+              names[i] +
+              "</button></td><td>" +
+              fmt(v.length) +
+              "</td><td>" +
+              fmt(v.arm) +
+              "</td><td>" +
+              fmt(v.T) +
+              "</td><td>" +
+              fmt(v.fitting) +
+              "</td></tr>",
+          )
+          .join("") +
+        '</tbody></table><div id="numbers"><small>Boom out <b>' +
+        fmt((g.angle * 180) / PI, 1) +
+        "°</b></small><small>Sheet span <b>" +
+        fmt(g.sheet) +
+        " m</b></small><small>Yaw moment <b>" +
+        fmt(g.M) +
+        " kN·m</b></small><small>Down at eye <b>" +
+        fmt(r.down) +
+        " kN</b></small>" +
+        (d.shock
+          ? "<small>Travel <b>" +
+            fmt((r.rotation * 180) / PI, 1) +
+            "°</b></small><small>Static <b>" +
+            fmt(r.steady) +
+            " kN</b></small>"
+          : "") +
+        "</div></article>";
+    }
+    by("form").oninput = (e) => {
+      if (e.target.id === "mode") {
+        try {
+          let d = read(),
+            g = solve({ ...d, mode: 1 - d.mode });
+          if (d.mode) {
+            by("span").value = fmt(g.sheet, 8);
+            by("branch").value = Number(g.angle < atan2(g.car[1], g.car[0]));
+          } else by("offset").value = fmt(g.boom(d.L)[1], 8);
+        } catch {}
+      }
+      update();
+    };
+    let opened = [];
+    window.onbeforeprint = () => {
+      opened = [...document.querySelectorAll("details:not([open])")];
+      opened.forEach((el) => (el.open = true));
+    };
+    window.onafterprint = () => opened.forEach((el) => (el.open = false));
+    apply(defaults);
+  </script>
+  <footer style="text-align: center; padding: 0 0 22px">
+    <small
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.1
+      &nbsp; · &nbsp;
+      <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
+        >Source &amp; MIT licence</a
+      ></small
+    >
+  </footer>
+</html>
+

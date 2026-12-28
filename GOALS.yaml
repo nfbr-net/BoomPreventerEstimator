@@ -1,0 +1,8 @@
+project: BoomPreventerEstimator
+status: Alpha
+updated: '2026-12-28'
+scores:
+  features: computed
+goals:
+  - {id: G1, what: Estimate preventer loads from measured distances and assumed sail loads, type: feature, state: done}
+  - {id: G2, what: Compare routes and validate geometry in three views, type: feature, state: done}
