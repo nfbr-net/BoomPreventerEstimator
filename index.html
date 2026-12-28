@@ -92,6 +92,127 @@ SOFTWARE.
         color: inherit;
       }
     }
+
+    #windGraph {
+      margin-top: 16px;
+      break-inside: avoid;
+    }
+    .chartBody {
+      padding: 0 18px 16px;
+    }
+    #windGraph h3,
+    .windAxis {
+      font-size: 12px;
+      color: #284862;
+      margin: 12px 0 0;
+      font-weight: 650;
+    }
+    .windAxis {
+      text-align: center;
+      margin: 0;
+    }
+    #windPlots svg {
+      display: block;
+      width: 100%;
+      font: 11px system-ui;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+    .windLegend,
+    .windKeys,
+    .windTools,
+    .windSlide {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+    .windSlide {
+      background: #eef5f8;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .windSlide strong {
+      min-width: 44px;
+      font-size: 15px;
+    }
+    #windSlider {
+      flex: 1;
+      min-width: 100px;
+      accent-color: #007a78;
+      padding: 0;
+      appearance: auto;
+      cursor: pointer;
+    }
+    #windValues {
+      overflow-x: auto;
+    }
+    #windGraph td,
+    #windGraph th {
+      padding: 7px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .windKeys {
+      color: #6b3941;
+    }
+    .windKeys b {
+      color: #a22737;
+    }
+    .windTools label {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .windTools input,
+    .windTools select {
+      width: auto;
+      appearance: auto;
+      accent-color: #007a78;
+      padding: 5px;
+    }
+    @media (max-width: 520px) {
+      .chartBody {
+        padding: 0 10px 10px;
+      }
+      #windGraph th,
+      #windGraph td {
+        font-size: 11px;
+        padding: 6px 3px;
+      }
+    }
+    @media print {
+      #windGraph .windTools,
+      #windGraph .graphAction,
+      #windSlider {
+        display: none;
+      }
+      #windPlots svg {
+        max-height: 190px;
+      }
+      #windGraph {
+        break-inside: avoid;
+      }
+    }
+    #windGraph .windTools label {
+      flex-direction: row;
+    }
+    #windGraph .slowResult {
+      border-top: 1px solid var(--line);
+      margin-top: 14px;
+    }
+    #windGraph .slowResult p {
+      margin: 8px 0;
+    }
+    #awsGuide {
+      border-left: 3px solid #00847c;
+      padding-left: 9px;
+    }
+    #form .fittingInputs {
+      padding: 0;
+      min-width: 0;
+    }
     .wideTable {
       overflow: auto;
     }
@@ -911,6 +1032,7 @@ SOFTWARE.
       ></article>
       <article id="ruler" class="pad"></article>
       <div id="message" role="alert"></div>
+      <article id="windGraph" hidden></article>
       <div id="reefs"></div>
       <div id="results" aria-live="polite"></div>
       <p style="margin: 14px 3px">
@@ -1112,6 +1234,27 @@ SOFTWARE.
       wear and knots. Product data are illustrative and cannot predict failure
       or establish safe shock loads. A snubber beyond its travel limit
       invalidates the result.
+    </p>
+    <p>
+      <b>Wind graph.</b> Each point uses the selected route and sail geometry.
+      Only the apparent wind speed changes. Lines between samples are visual
+      guides. A gap signals an unresolved case. With a winch return, the turning
+      block and its attachment see the combined pull of both rope legs. Their
+      ratings appear on a separate plot. The cursor compares each sampled load
+      with displayed references. A dash in the Reached column only means that no
+      displayed reference was reached. The chart continues mathematically after
+      a limit and cannot describe failure.
+    </p>
+    <p>
+      <b>True and apparent wind.</b> The
+      <a href="https://sailtrain.org.uk/apparent-wind-explained/"
+        >RYA explanation of apparent wind</a
+      >
+      describes how boat velocity changes the wind felt aboard. The slowdown
+      example only subtracts speeds on a direct run. It carries the two
+      resulting speeds into separate load scenarios with the selected wind
+      direction. It cannot predict the actual transient load as the boat turns
+      or stops.
     </p>
     <p>
       <b>Equivalent apparent wind.</b> Each reef is solved against the full-main
@@ -1516,16 +1659,25 @@ SOFTWARE.
     function componentChecks(d, r) {
       const line = ropeData(d),
         rows = [];
-      const add = (name, load, limit, key) =>
+      const add = (name, load, limit, key, deck = false, breaking = false) =>
         rows.push({
           name,
           load,
           limit,
           key,
+          plot: deck && d.returning ? "deck" : "line",
+          breaking,
           hit: limit > 0 && Number.isFinite(load) && load >= limit,
         });
       add("Line · working limit", r.lineLoad, d.lineWLL, "rope");
-      add("Line · installed break force", r.lineLoad, d.installedBreak, "rope");
+      add(
+        "Line · installed break force",
+        r.lineLoad,
+        d.installedBreak,
+        "rope",
+        false,
+        true,
+      );
       if (line.product)
         add(
           line.minimum
@@ -1534,6 +1686,8 @@ SOFTWARE.
           r.lineLoad,
           line.minimum || line.avg,
           "rope",
+          false,
+          true,
         );
       add("Boom attachment", r.lineLoad, d.boomWLL, "attachment");
       add("Inline hardware", r.lineLoad, d.inlineWLL, "hardware");
@@ -1544,9 +1698,11 @@ SOFTWARE.
           r.lineLoad,
           snubberData(d).minimum,
           "rope",
+          false,
+          true,
         );
       if (d.returning) {
-        add("Turning block", r.peakDeck, d.blockWLL, "hardware");
+        add("Turning block", r.peakDeck, d.blockWLL, "hardware", true);
         add("Winch · line pull", r.lineLoad, d.winchWLL, "hardware");
       }
       add(
@@ -1554,6 +1710,7 @@ SOFTWARE.
         r.peakDeck,
         d["deckWLL" + d.point],
         "attachment",
+        true,
       );
       return rows;
     }
@@ -1606,6 +1763,23 @@ SOFTWARE.
     }
 
     const terminology = [
+      [
+        "Measurements",
+        "A, B and C",
+        "A is the front of the mast at deck level. B is the gooseneck pin centre. C is your forward centreline mark, such as the genoa tack pin. Positive heights are above the level of A.",
+      ],
+
+      [
+        "Wind",
+        "TWS · true wind speed",
+        "Wind speed relative to the water or ground. Check the reference used by the instruments and match the boat speed to it.",
+      ],
+      [
+        "Wind",
+        "AWS · apparent wind speed",
+        "Wind relative to the moving boat. The wind graph uses AWS. Directly downwind, a slowdown brings AWS closer to TWS. On other headings the wind and boat velocities must be combined as vectors.",
+      ],
+
       [
         "Loads",
         "Pretension",
@@ -2085,6 +2259,9 @@ SOFTWARE.
     }
 
     html = '<div id="panel1" class="fields pad">';
+    hint(
+      '<a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/CAPTAIN-INPUTS.md" target="_blank" rel="noopener">Captain’s input guide ↗</a> · Values shown are examples until you check them against your boat.',
+    );
     hint("<b>What are you sailing?</b>");
     html +=
       '<div class="tabs">' +
@@ -2106,9 +2283,9 @@ SOFTWARE.
         .join("") +
       "</div>";
 
-    menu("rig", "Catamaran mast support", [
-      "Three points · show in plan",
-      "Other · hide supports",
+    menu("rig", "Can you locate the shroud from the rig plan?", [
+      "Yes · three-point rig",
+      "Other or unknown · skip shroud check",
     ]);
     hint("<b>What is happening?</b>");
     html +=
@@ -2123,7 +2300,7 @@ SOFTWARE.
     );
 
     menu("rope", "Line construction", [
-      "Custom · measured stretch",
+      "Custom · supplier stretch data needed",
       "Polyester / Dacron double braid · XLS3",
       "Performance HMPE blend · MLX3",
       "Nylon, three-strand · Pro-Set-3",
@@ -2140,7 +2317,7 @@ SOFTWARE.
     field("customDia", "Line diameter", 12, "mm", 0.1, 200);
     html += '<p id="ropeInfo"></p>';
     hint(
-      "Choose the exact product or use your supplier’s stretch data. Different braids, cores and finishes behave differently. The examples are for comparison only.",
+      "Choose construction and diameter from the rope label or invoice. Named products are examples. Use custom only with matching stretch data. Never infer a working limit from diameter.",
     );
     html +=
       '<p><button type="button" onclick="glossary(\'rope\')">Rope terminology</button></p>';
@@ -2158,7 +2335,7 @@ SOFTWARE.
       "Overhead arch",
       "Other",
     ]);
-    menu("leg", "Sheet used to locate boom", ["Port", "Starboard"], 1);
+    menu("leg", "Which sheet is carrying load?", ["Port", "Starboard"], 1);
     html += '<p id="sheetHelp"></p>';
     menu(
       "car",
@@ -2181,11 +2358,11 @@ SOFTWARE.
     menu("reef", "Sail shown in diagrams", refs);
     menu("snub", "Snubber arrangement", [
       "None",
-      "Device with measured extension",
+      "Device · supplier travel data needed",
       "Nylon rope section in series",
     ]);
     html +=
-      '<details class="advanced" id="sourceModes"><summary>Advanced · comparison models</summary><div class="fields">';
+      '<details class="advanced" id="sourceModes"><summary>Specialist models · optional</summary><div class="fields">';
     menu("drive", "Load source", [
       "Apparent wind estimate",
       "Known turning moment",
@@ -2223,21 +2400,25 @@ SOFTWARE.
       "Slatting · lines tensioned",
     ]);
     html += "</div></details>";
-    menu("vang", "Is a pulling vang fitted?", [
+    menu("vang", "Is there a vang pulling the boom down?", [
       "No vang",
-      "Yes · include in vertical check",
+      "Yes · check geometry",
     ]);
     defaults.bag = 0;
     options.bag = ["No", "Yes"];
     html +=
       '<label class="wide" style="display:block;font-size:14px"><input style="width:auto;appearance:auto;margin-right:8px" id="bag" type="checkbox">Estimate lazybag weight and windage</label>';
+    hint(
+      "Check the spar and sail specifications. Construction is an estimate for comparison. Weight details can be overridden in step 3.",
+    );
     menu("spar", "Boom material", ["Aluminium", "Carbon", "Wood"]);
     menu("build", "Construction", ["Racing", "Cruising", "Offshore"], 1);
     html += '<p id="preset"></p>';
     menu("cloth", "Mainsail material", [
       "Woven polyester (Dacron)",
       "Cruising laminate",
-      "Other / known fabric weight",
+      "Other · supplier weight required",
+      "Unsure · use polyester estimate",
     ]);
     html += '</div><div id="panel2">';
     start("Set the reference points", true);
@@ -2248,7 +2429,7 @@ SOFTWARE.
       "Offsets or two tapes plus height",
       "Three distances per fitting",
     ]);
-    field("setback", "Pin setback", 0.35);
+    field("setback", "Mast front to pin", 0.35);
     menu("refType", "Forward centreline reference", [
       "Genoa tack pin",
       "Bow mark",
@@ -2271,20 +2452,20 @@ SOFTWARE.
     html += '<p id="surveyInfo"></p>';
     html +=
       '<p id="oldDeck">Use the deck at the mast front as zero. At each location enter the deck rise (+) or drop (−) relative to that mark, then the height above the local surface. For example, a fitting 0.10 m above a deck 0.30 m lower sits at −0.20 m. Use a water level to transfer the reference.</p>';
-    field("z", "Gooseneck above zero", 2.1);
+    field("z", "Pin above mast deck", 2.1);
     field("loa", "Overall length", 12);
     field("beam", "Beam", 6.6);
-    field("stern", "Front to stern", 7.35);
+    field("stern", "Mast front to stern", 7.35);
     menu("tipMethod", "Locate the boom tip vertically", [
       "Height above local deck",
       "Rise or drop from underside at pin",
     ]);
     field("tipDeck", "Deck at tip ±", 0, "m", -100);
-    field("tip", "Base above deck", 2.2);
+    field("tip", "Tip above deck", 2.2);
     field("tipDiff", "Underside rise ±", 0.1, "m", -100);
     html += '<p id="tipInfo"></p>';
     hint(
-      "Front to stern is horizontal, for the hull outline. For a tip over open water use the change in underside height from the pin station.",
+      "Mast front to stern is horizontal, for the hull outline. For a tip over open water use the change in underside height from the pin station.",
     );
     start("Measure along the underside", true);
     hint(
@@ -2298,6 +2479,9 @@ SOFTWARE.
       "¹ Measure from the gooseneck pin to the full sail clew along the underside.",
     );
     field("area0", "Full main area", 52, "m²");
+    hint(
+      "Use the sailmaker’s area for the mainsail alone, including the roach. Check the sail plan or invoice.",
+    );
     menu("knownAreas", "Reefed areas", [
       "Estimate from reef measurements",
       "Use sailmaker areas",
@@ -2311,15 +2495,15 @@ SOFTWARE.
       html += '<p id="reefPreview' + i + '"></p>';
     }
     start("Locate the boom and sheets", true);
-    field("offset", "Tip offset", 4.5);
+    field("offset", "Tip to centreline", 4.5);
     field("span", "Block span", 3.3);
-    menu("branch", "Boom relative to pin-to-block ray", [
-      "Further outboard",
-      "Closer to centreline",
+    menu("branch", "Looking aft from the pin, where is the boom?", [
+      "Farther out than the lower block",
+      "Closer to centreline than the block",
     ]);
 
     html += '<p id="mountGuide"></p>';
-    field("fixedY", "Across (+ stbd)", 0, "m", -100);
+    field("fixedY", "From centre (+ stbd)", 0, "m", -100);
     for (let j = 0; j < 2; j++) {
       html +=
         '<p id="lower' +
@@ -2341,14 +2525,17 @@ SOFTWARE.
       "Measure each span straight from the boom underside at the mainsheet station to the centre of the lower block or bridle apex. Never measure the total purchase length. Track ends are measured from the centreline.",
     );
     start("Locate the deck fittings", true);
+    hint(
+      "Check the route you will use first. Other routes contain example positions until you measure them. Never rely on an unmeasured comparison.",
+    );
     html +=
-      '<p id="shroudHelp"><b>Check the outboard limit</b><br>Use the straight shroud section that passes the boom. Enter its upper end at the mast or first spreader. Across is from centreline towards the boom. Use the actual shroud pin at the chainplate as the lower end. The load model assumes a common attachment point.</p>';
-    field("stayZ", "Upper end height", 16);
+      '<p id="shroudHelp"><b>Check the outboard limit</b><br>Use the straight shroud section that passes the boom. Use the rig plan for its upper end at the mast or first spreader. Choose Other or unknown in step 1 if unavailable. Do not climb to measure it. Across is from centreline towards the boom. Use the actual shroud pin at the chainplate as the lower end. The load model assumes a common attachment point.</p>';
+    field("stayZ", "Height above A", 16);
     field("stayX", "Aft of mast front", 0.17, "m", -100);
-    field("stayY", "Across", 0.1);
-    field("maxOut", "Max tip offset", 5);
+    field("stayY", "From centreline", 0.1);
+    field("maxOut", "Known limit or 0", 5);
     html +=
-      '<p id="stayHint">Max tip offset is the boat-specific horizontal distance from centreline allowing for sail shape, chafe and spar width. Use a known operating limit for the selected reef. Zero leaves this unchecked. Do not test by bringing the sail into contact.</p>';
+      '<p id="stayHint">Use the maximum known horizontal distance of the boom tip from centreline allowing for sail shape, chafe and spar width. Use a known operating limit for the selected reef. Zero leaves this unchecked. Do not test by bringing the sail into contact.</p>';
 
     field("mastZ", "Front mark height", 0, "m", -100);
     field("refZ", "Pin height", 0, "m", -100);
@@ -2375,6 +2562,7 @@ SOFTWARE.
       [-2, 2, 0.2],
       [4.4, 2.35, 0.85],
     ].forEach((a, i) => {
+      html += '<div class="fields wide fittingInputs" id="fitting' + i + '">';
       hint("<b>" + [...names, "Cockpit winch"][i] + "</b>");
       if (i === 0) {
         hint(
@@ -2425,14 +2613,14 @@ SOFTWARE.
         "From upper mark",
         Number(Math.hypot(a[0], a[1], a[2] - 1.5).toFixed(5)),
       );
-      html += '<p id="location' + i + '"></p>';
+      html += '<p id="location' + i + '"></p></div>';
     });
 
     start("Measure the loaded line", true);
     html += '<p id="activeRope"></p>';
     field("extra", "Extra loaded length", 0);
     hint(
-      "Include extra tensioned length for stretch only. Use supplier elongation and snubber data.",
+      "The straight line to the fitting and any return to the winch are already counted. Add only extra rope under tension, for example around additional leads. Exclude the loose tail.",
     );
     field("strain", "Line elongation", 3, "%", 0, 100);
     field("ref", "Rope test load", 5, "kN");
@@ -2460,10 +2648,10 @@ SOFTWARE.
     field("cap", "Maximum travel", 250, "mm");
     start("Component ratings · optional", false);
     hint(
-      "Enter verified limits for this installation and load direction. Zero means unknown. Use the supplier’s working limit for each component. A break force is a separate reference, never a working limit.",
+      "Leave at zero unless you have a verified rating for this exact installation and load direction. Use a documented break test only for the installed line with its actual terminations. Use the supplier’s working limit for each component. A break force is a separate reference, never a working limit.",
     );
     field("lineWLL", "Rope working limit", 0, "kN", 0, 1e6);
-    field("installedBreak", "Installed break force", 0, "kN", 0, 1e6);
+    field("installedBreak", "Tested break load", 0, "kN", 0, 1e6);
     field("boomWLL", "Boom attachment", 0, "kN", 0, 1e6);
     field("inlineWLL", "Weakest inline fitting", 0, "kN", 0, 1e6);
     field("snubWLL", "Snubber", 0, "kN", 0, 1e6);
@@ -2481,9 +2669,14 @@ SOFTWARE.
     html += '</div></details></div><div id="panel3" class="fields pad">';
     html +=
       '<p id="reviewLine"></p><div class="row wide"><button onclick="jumpTo(\'rope\')">Change rope</button><button onclick="jumpTo(\'lineWLL\')">Enter ratings</button></div>';
+    html +=
+      '<button id="jumpWind" class="wide" onclick="by(\'windGraph\').scrollIntoView({block:\'start\'})">View wind graph ↓</button>';
     html += '<p id="scenarioHeading"></p>';
     const rollKeys = [
       "rollRise",
+      "rollMethod",
+      "horizonWidth",
+      "horizonRise",
       "rollPeriod",
       "freeboard",
       "preload",
@@ -2493,14 +2686,20 @@ SOFTWARE.
     ];
     html +=
       '<p id="rollGuide">Estimate how much higher one side deck is than the other at the largest roll, relative to the horizon across the full beam. Time one full cycle from high on one side back to high on that same side. Use observations or existing footage, with the boat upright on average.</p>';
+    menu("rollMethod", "How can you check the roll?", [
+      "Height difference across the beam",
+      "Horizon in a fixed camera image",
+    ]);
+    field("horizonWidth", "Image width (px)", 1920, "px", 0, 1e6);
+    field("horizonRise", "Horizon rise (px)", 145, "px", 0, 1e6);
     field("rollRise", "Height across beam", 0.5);
     field("rollPeriod", "Full roll cycle", 6, "s", 0, 120);
     field("freeboard", "Mast-front zero above water", 1.3);
     html +=
-      '<p id="preHelp">Optional · if you know the initial preventer tension from a load display, enter it below. Zero means unknown. Count the parallel rope parts pulling the boom block. The sheet model assumes polyester double braid.</p>';
-    field("preload", "Initial tension", 0, "kN");
+      '<p id="preHelp">Optional · if you know the initial preventer tension from a load display, enter it below. Zero means unknown. Count the parallel rope parts pulling the boom block. Measure only the tensioned run beyond the blocks to the clutch or winch. The sheet model assumes polyester double braid.</p>';
+    field("preload", "Tension if known", 0, "kN");
     field("purchase", "Mainsheet parts", 4, "", 1, 32);
-    field("sheetExtra", "Extra loaded sheet", 4);
+    field("sheetExtra", "Sheet beyond blocks", 4);
     menu(
       "sheetSize",
       "Sheet diameter · XLS3",
@@ -2511,7 +2710,15 @@ SOFTWARE.
     field("slatTime", "Elapsed time", 0.25, "s", 0, 120);
     html +=
       '<p id="slatHelp">Use existing footage of a slack line going taut. Measure the straight distance the tip moved relative to the boat just before the catch. Time that same short interval. Example values only. Never provoke a catch.</p>';
+    html +=
+      '<p id="awsGuide"><b>Use apparent wind speed (AWS).</b> True wind speed (TWS) is higher when running directly downwind slower than the wind. If the bow digs into a wave and the boat slows, AWS can rise towards TWS just as the main backs.</p>';
     field("wind", "Apparent wind", 22, "kn", 0, 300);
+    html +=
+      '<details id="slowdown" class="advanced"><summary>What if a wave slows the boat?</summary><div class="fields"><p>Directly downwind, AWS equals TWS minus boat speed. Use speeds relative to the same reference, for example true wind over water and speed through water. Once you turn, use the instrument AWS. Subtraction no longer applies.</p>';
+    field("tws", "True wind", 0, "kn", 0, 300);
+    field("beforeKn", "Boat before", 0, "kn", 0, 300);
+    field("afterKn", "Boat after", 0, "kn", 0, 300);
+    html += '<p id="slowText"></p></div></details>';
     for (let i = 1; i <= 3; i++)
       field(
         "reefWind" + i,
@@ -2523,18 +2730,18 @@ SOFTWARE.
       );
     html +=
       '<p id="windNote">Set full-main apparent wind to find equivalent speeds for all reefs. Reef wind entries stay available for your own comparisons.</p>';
-    field("chord", "Free tip travel", 0.3);
+    field("chord", "Travel before taut", 0.3);
     html +=
-      '<p id="motionHelp">How far can the tip move before the line tightens? Use a straight distance. Use zero if already taut. Never induce a gybe to measure this.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Optional · load and mass assumptions</summary><div class="fields">';
+      '<p id="motionHelp">Already taut? Enter zero. For slack, compare plausible straight distances between tip positions. This is a scenario estimate. Never induce a gybe to measure it.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Specialist overrides · optional</summary><div class="fields">';
     field("moment", "Turning moment", 4, "kN·m");
     html +=
-      '<p id="heightHint">Vertical sensitivity · choose a tip rise and drop to test at first arrest. Topping lift assumed slack. Vang base is on the centreline.</p>';
+      '<p id="heightHint">Vertical sensitivity · choose a tip rise and drop to test at first arrest. Topping lift assumed slack. Vang base is on the centreline. Leave pull at zero unless measured.</p>';
     field("heightTest", "Tip change ±", 0.25);
     field("vangEye", "Vang eye from pin", 1.5);
     field("vangBase", "Base aft of front", 0.25, "m", -100);
     field("vangZ", "Base above deck", 0.25);
     field("vangDeck", "Deck at base ±", 0, "m", -100);
-    field("vangForce", "Vang pull", 1, "kN");
+    field("vangForce", "Known vang pull", 0, "kN");
     field("coef", "Sail force coefficient", 1, "", 0, 10);
 
     refs.forEach((s, i) => {
@@ -2609,6 +2816,7 @@ SOFTWARE.
         d.energyMode ||
         d.massMode !== 2
       );
+      by("slowdown").open = !!d.tws;
       boat = d.boat;
       us = d.us;
       for (let k in defaults) if (k != "boat") writeValue(k, d[k]);
@@ -2776,6 +2984,15 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      for (const k of [
+        "tws",
+        "beforeKn",
+        "afterKn",
+        "rollMethod",
+        "horizonRise",
+        "horizonWidth",
+      ])
+        if (!Object.hasOwn(d, k)) d[k] = defaults[k];
       if (!Object.hasOwn(d, "reefCount")) {
         d.reefCount = d.reef || 0;
         d.knownAreas = d.reef ? 1 : 0;
@@ -3174,7 +3391,14 @@ SOFTWARE.
       const gsm =
         d.gsm ||
         Math.round(
-          min(520, max(150, (d.cloth === 0 ? 350 : 320) * (full / 45) ** 0.32)),
+          min(
+            520,
+            max(
+              150,
+              (d.cloth === 0 || d.cloth === 3 ? 350 : 320) *
+                (full / 45) ** 0.32,
+            ),
+          ),
         );
       const flying = (active * gsm) / 1000,
         bundled = ((full - active) * gsm) / 1000;
@@ -3573,6 +3797,465 @@ SOFTWARE.
       }
       return null;
     }
+    // Sample only the selected route. Full route physics including snubber travel
+    // and the turning-block resultant stay identical to the detailed report.
+    const sailColors = ["#184a86", "#00847c", "#b2500b", "#833d99"];
+    function slowdown(d) {
+      if (!d.tws) return null;
+      if (d.beforeKn >= d.tws || d.afterKn > d.beforeKn)
+        return {
+          error:
+            "For this downwind comparison the initial boat speed must be below true wind speed, and the boat must slow or stop.",
+        };
+      return { before: d.tws - d.beforeKn, after: d.tws - d.afterKn };
+    }
+    function slowText(d) {
+      const z = slowdown(d);
+      if (!z)
+        return "Optional. Enter TWS to compare. For example, 30 kn true with the boat slowing from 8 to 2 kn gives 22 to 28 kn apparent.";
+      if (z.error) return z.error;
+      return (
+        "AWS before " +
+        fmt(z.before, 1) +
+        " kn · after " +
+        fmt(z.after, 1) +
+        " kn. See the load comparison below the wind graph."
+      );
+    }
+    function slowPanel(raw) {
+      const z = slowdown(raw);
+      if (!z || z.error) return "";
+      const load = (i, w) => {
+        const p = windPoint(raw, i, w);
+        return p ? amount(p.line, "kN") : "Unresolved";
+      };
+      const rows = refs
+        .slice(0, raw.reefCount + 1)
+        .map(
+          (ref, i) =>
+            "<tr><td>" +
+            ref +
+            "</td><td>" +
+            load(i, z.before) +
+            "</td><td>" +
+            load(i, z.after) +
+            "</td></tr>",
+        )
+        .join("");
+      return (
+        '<div class="slowResult"><h3>Sudden slowdown · preventer tension</h3><p>Running directly downwind at ' +
+        fmt(raw.tws, 1) +
+        " kn true. Boat speed drops from " +
+        fmt(raw.beforeKn, 1) +
+        " to " +
+        fmt(raw.afterKn, 1) +
+        " kn.</p><table><thead><tr><th>Sail</th><th>Before · " +
+        fmt(z.before, 1) +
+        " kn AWS</th><th>After · " +
+        fmt(z.after, 1) +
+        " kn AWS</th></tr></thead><tbody>" +
+        rows +
+        "</tbody></table><p>These two apparent speeds are tested separately at the selected wind direction. During a gybe both speed and direction change. This comparison excludes the turn, deceleration forces and direct wave impact.</p></div>"
+      );
+    }
+
+    function windPoint(raw, i, w) {
+      try {
+        const r = solve(
+          { ...raw, reef: i, [i ? "reefWind" + i : "wind"]: w },
+          false,
+          true,
+        );
+        if (!Number.isFinite(r?.lineLoad) || !Number.isFinite(r.peakDeck))
+          return null;
+        return { line: r.lineLoad, deck: r.peakDeck };
+      } catch {
+        return null;
+      }
+    }
+    function windLimits(d, breaking) {
+      const all = componentChecks(d, {});
+      return all
+        .filter((v) => v.limit > 0 && (breaking || !v.breaking))
+        .map((v, i) => ({ ...v, letter: String.fromCharCode(65 + i) }));
+    }
+    function windPlot(data, kind, limits, end, cursor, width) {
+      const W = max(286, width),
+        left = 48,
+        right = W - 38,
+        H = kind === "deck" ? 155 : 207,
+        top = 14,
+        bottom = H + top;
+      const f = factor("kN");
+      const bars = limits
+        .filter((v) => v.plot === kind)
+        .sort((a, b) => b.limit - a.limit);
+      const maxValue = max(
+        0.01,
+        ...bars.map((v) => v.limit * f),
+        ...data.flatMap((row) => row.map((p) => (p ? p[kind] * f : 0))),
+      );
+      const power = 10 ** Math.floor(Math.log10(maxValue / 4));
+      const step =
+        [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(
+          (n) => n * power >= maxValue / 4,
+        ) * power;
+      const x = (w) => left + ((right - left) * w) / end,
+        y = (v) => bottom - (H * v * f) / (4 * step);
+      let svg =
+        '<svg viewBox="0 0 ' +
+        W +
+        " " +
+        (bottom + 32) +
+        '" role="img" aria-label="' +
+        (kind === "line"
+          ? "Preventer tension"
+          : "Turning block and deck attachment load") +
+        " in " +
+        symbol("kN") +
+        ' against apparent wind in knots" data-left="' +
+        left +
+        '" data-right="' +
+        right +
+        '">';
+      const rule = (x1, y1, x2, y2, color, dash = "") =>
+        '<line x1="' +
+        x1 +
+        '" y1="' +
+        y1 +
+        '" x2="' +
+        x2 +
+        '" y2="' +
+        y2 +
+        '" stroke="' +
+        color +
+        '" stroke-dasharray="' +
+        dash +
+        '"/>';
+      const label = (a, b, t, anchor = "middle", color = "#486277") =>
+        '<text x="' +
+        a +
+        '" y="' +
+        b +
+        '" text-anchor="' +
+        anchor +
+        '" fill="' +
+        color +
+        '">' +
+        t +
+        "</text>";
+      for (let i = 0; i <= 4; i++) {
+        const py = bottom - (H * i) / 4;
+        svg +=
+          rule(left, py, right, py, "#d5e1e8") +
+          label(left - 8, py + 4, Number((step * i).toPrecision(5)), "end");
+      }
+      for (let i = 0; i <= 5; i++) {
+        const w = (i * end) / 5;
+        svg +=
+          rule(x(w), top, x(w), bottom, "#e6eef3") +
+          label(x(w), bottom + 17, w);
+      }
+      let last = top - 18;
+      bars.forEach((v, i) => {
+        const py = y(v.limit),
+          ty = min(bottom - (bars.length - 1 - i) * 17, max(py, last + 17));
+        last = ty;
+        const color = v.breaking ? "#63354b" : "#b03339";
+        svg +=
+          rule(left, py, right, py, color, v.breaking ? "2 4" : "7 4") +
+          rule(right, py, right + 11, ty, color) +
+          label(right + 15, ty + 4, v.letter, "start", color);
+      });
+      data.forEach((row, i) => {
+        let path = "",
+          start = true;
+        row.forEach((p, w) => {
+          if (!p) {
+            start = true;
+            return;
+          }
+          path +=
+            (start ? "M" : "L") + x(w).toFixed(2) + " " + y(p[kind]).toFixed(2);
+          start = false;
+        });
+        if (path)
+          svg +=
+            '<path fill="none" stroke="' +
+            sailColors[i] +
+            '" stroke-width="2.6" stroke-linejoin="round" d="' +
+            path +
+            '"/>';
+      });
+      svg += rule(x(cursor), top, x(cursor), bottom, "#294655", "3 3");
+      data.forEach((row, i) => {
+        const p = row[cursor];
+        if (p)
+          svg +=
+            '<circle cx="' +
+            x(cursor) +
+            '" cy="' +
+            y(p[kind]) +
+            '" r="4.5" fill="' +
+            sailColors[i] +
+            '" stroke="white" stroke-width="1.5"/>';
+      });
+      return svg + "</svg>";
+    }
+    let windJob = null,
+      windRange = 50,
+      showBreaks = false;
+    function resetWind() {
+      windJob = null;
+      by("windGraph").hidden = true;
+      by("windGraph").innerHTML = "";
+    }
+    function showWind(raw, printing = false) {
+      if (stage !== 3 && !printing) return;
+      const el = by("windGraph");
+      el.hidden = false;
+      if (held(raw) || slatting(raw) || raw.drive) {
+        el.innerHTML =
+          '<p class="pad">The wind graph is available for wind-driven cases. ' +
+          (raw.drive
+            ? "The turning moment is fixed."
+            : "This case uses boat or boom motion to estimate loads.") +
+          "</p>";
+        return;
+      }
+      const selected = raw.reef ? raw["reefWind" + raw.reef] : raw.wind;
+      const end = min(
+        300,
+        max(
+          windRange,
+          Math.ceil(
+            max(
+              raw.wind,
+              ...refs
+                .slice(1, 1 + raw.reefCount)
+                .map((_, i) => raw["reefWind" + (i + 1)]),
+            ) / 10,
+          ) * 10,
+        ),
+      );
+      const data = refs.slice(0, raw.reefCount + 1).map(() => []);
+      const job = {
+        raw,
+        data,
+        end,
+        cursor: Math.round(selected),
+        i: 0,
+        finished: false,
+      };
+      windJob = job;
+      el.innerHTML =
+        '<div class="row pad"><h2>Load by apparent wind</h2><small>' +
+        names[raw.point] +
+        '</small></div><p class="limitText">Calculating the selected route…</p>';
+      if (window.setTimeout) window.setTimeout(() => fillWind(job), 40);
+    }
+    function fillWind(job, now = false) {
+      if (windJob !== job || job.finished) return;
+      const { raw, data, end } = job;
+      const start = Date.now();
+      while (job.i < data.length * (end + 1)) {
+        const i = Math.floor(job.i / (end + 1)),
+          w = job.i % (end + 1);
+        data[i].push(windPoint(raw, i, w));
+        job.i++;
+        if (!now && Date.now() - start >= 12) {
+          window.setTimeout(() => fillWind(job), 0);
+          return;
+        }
+      }
+      job.finished = true;
+      windControls(job);
+    }
+    function windControls(job) {
+      const { raw, data, end, cursor } = job;
+      const all = componentChecks(raw, {});
+      const unknown = all
+        .filter((v) => !v.breaking && !v.limit)
+        .map((v) => v.name);
+      const limits = windLimits(raw, showBreaks);
+      const desc =
+        (raw.shock
+          ? "First catch"
+          : "Higher of initial and stretched holding loads") +
+        (gybeCase(raw)
+          ? " · " + backAngles[raw.direction - 5] + "° past alignment"
+          : "");
+      const range = [30, 50, 80, 100, 150, 200, 300, end]
+        .filter(
+          (v, i, a) =>
+            a.indexOf(v) === i &&
+            v >=
+              max(
+                raw.wind,
+                ...data.map((_, j) => (j ? raw["reefWind" + j] : 0)),
+              ),
+        )
+        .sort((a, b) => a - b);
+      const legend = data
+        .map(
+          (_, i) =>
+            '<b style="color:' + sailColors[i] + '">━ ' + refs[i] + "</b>",
+        )
+        .join("");
+      const keys = limits
+        .map(
+          (v) =>
+            "<span><b>" +
+            v.letter +
+            "</b> " +
+            v.name +
+            " · " +
+            amount(v.limit, "kN") +
+            "</span>",
+        )
+        .join("");
+      const missing = data
+        .map((row, i) => (row.some((p, w) => w > 0 && !p) ? refs[i] : null))
+        .filter(Boolean);
+      const deck = raw.returning;
+      by("windGraph").innerHTML =
+        '<div class="row pad"><h2>Load by apparent wind</h2><button class="graphAction" onclick="jumpTo(\'lineWLL\')">Enter limits</button></div><div class="chartBody"><p>' +
+        names[raw.point] +
+        " · " +
+        desc +
+        " · " +
+        (deck ? "Winch return" : "Tied off at fitting") +
+        '</p><div class="windLegend">' +
+        legend +
+        '</div><div id="windPlots"></div><div class="windAxis">Apparent wind speed (kn)</div><div class="windSlide"><strong id="windAt"></strong><input id="windSlider" aria-label="Inspect apparent wind in knots" type="range" min="0" step="1" max="' +
+        end +
+        '" value="' +
+        cursor +
+        '"></div><div id="windValues" aria-live="polite"></div><div class="windKeys">' +
+        keys +
+        "</div>" +
+        (unknown.length
+          ? "<p><b>Unknown limits</b> · " +
+            unknown.join(", ") +
+            ". Only verified entries should be used.</p>"
+          : "") +
+        '<div class="windTools"><label>Wind range <select id="windMax">' +
+        range
+          .map(
+            (v) =>
+              "<option " +
+              (v === end ? "selected" : "") +
+              ' value="' +
+              v +
+              '">0–' +
+              v +
+              " kn</option>",
+          )
+          .join("") +
+        "</select></label>" +
+        (all.some((v) => v.breaking && v.limit)
+          ? '<label><input id="breakToggle" type="checkbox" ' +
+            (showBreaks ? "checked" : "") +
+            "> Show breaking forces</label>"
+          : "") +
+        "</div>" +
+        "<p>Dashed lines show entered limits. Dotted lines show optional breaking references, which are not working limits. " +
+        (deck
+          ? "The lower plot combines both rope legs at the turn. Scales can differ. "
+          : "") +
+        "One sample per knot. " +
+        (missing.length
+          ? "Gaps mean unresolved loads for " + missing.join(", ") + ". "
+          : "") +
+        "Curves assume intact gear even beyond a rating. No safe wind speed is established.</p>" +
+        slowPanel(raw) +
+        "</div>";
+      const draw = () => {
+        const k = job.cursor;
+        by("windAt").textContent = k + " kn";
+        const rows = data
+          .map((row, i) => {
+            const p = row[k];
+            const hit = limits
+              .filter((v) => p && p[v.plot] >= v.limit)
+              .map((v) => v.letter);
+            return (
+              '<tr><td style="color:' +
+              sailColors[i] +
+              '"><b>' +
+              refs[i] +
+              "</b></td><td>" +
+              (p ? amount(p.line, "kN") : "—") +
+              "</td>" +
+              (deck
+                ? "<td>" + (p ? amount(p.deck, "kN") : "—") + "</td>"
+                : "") +
+              '<td class="' +
+              (hit.length ? "excess" : "") +
+              '">' +
+              (p ? hit.join(", ") || "—" : "Unresolved") +
+              "</td></tr>"
+            );
+          })
+          .join("");
+        by("windValues").innerHTML =
+          "<table><thead><tr><th>Sail</th><th>Line</th>" +
+          (deck ? "<th>Deck</th>" : "") +
+          "<th>Reached</th></tr></thead><tbody>" +
+          rows +
+          "</tbody></table>";
+        const plots = by("windPlots");
+        const width = plots.clientWidth || 640;
+        plots.innerHTML = (deck ? ["line", "deck"] : ["line"])
+          .map(
+            (kind) =>
+              "<h3>" +
+              (kind === "line"
+                ? "Preventer tension"
+                : "Turning block and deck attachment") +
+              " (" +
+              symbol("kN") +
+              ")</h3>" +
+              windPlot(data, kind, limits, end, k, width),
+          )
+          .join("");
+      };
+      const slider = by("windSlider");
+      slider.oninput = () => {
+        job.cursor = Number(slider.value);
+        draw();
+      };
+      by("windPlots").onpointerdown = (e) => {
+        const svg = e.target.closest("svg");
+        if (!svg) return;
+        const rect = svg.getBoundingClientRect();
+        const px =
+          ((e.clientX - rect.left) * svg.viewBox.baseVal.width) / rect.width;
+        slider.value = Math.round(
+          max(
+            0,
+            min(
+              1,
+              (px - Number(svg.dataset.left)) /
+                (svg.dataset.right - svg.dataset.left),
+            ),
+          ) * end,
+        );
+        slider.oninput();
+      };
+      by("windMax").onchange = (e) => {
+        windRange = Number(e.target.value);
+        showWind(raw);
+      };
+      if (by("breakToggle"))
+        by("breakToggle").onchange = (e) => {
+          showBreaks = e.target.checked;
+          windControls(job);
+        };
+      job.draw = draw;
+      draw();
+    }
+
     function reefReport(raw, g) {
       if (!raw.reefCount) return "";
       const roll = held(raw),
@@ -3732,6 +4415,12 @@ SOFTWARE.
       for (const k of rollKeys) by(k).closest("label").hidden = !roll;
       for (const k of ["rollGuide", "preHelp"]) by(k).hidden = !roll;
       if (!roll) return;
+      by("rollRise").closest("label").hidden = !!d.rollMethod;
+      for (const k of ["horizonWidth", "horizonRise"])
+        by(k).closest("label").hidden = !d.rollMethod;
+      by("rollGuide").textContent = d.rollMethod
+        ? "Use existing forward-facing footage with the camera fixed level to the boat and stabilisation off. At maximum roll, measure the vertical difference between the horizon at the left and right image edges in pixels. Time one complete roll back to the same side."
+        : "From existing observations, estimate the height difference between matching points across the full beam at maximum roll. Time a full cycle back to the same side. Assume an upright average position.";
       if (by("sheetSize").options)
         lines[1].sizes.forEach(
           (r, i) => (by("sheetSize").options[i].textContent = sizeText(r)),
@@ -3758,10 +4447,13 @@ SOFTWARE.
     }
     function rollMoment(d, R, angle, k, bag) {
       check(
-        d.rollPeriod > 0 && d.rollRise < d.beam,
-        "Enter the full roll period and a deck height difference smaller than the beam.",
+        d.rollPeriod > 0 &&
+          (d.rollMethod ? d.horizonWidth > 0 : d.rollRise < d.beam),
+        "Check the full roll period, image width or height difference across the beam.",
       );
-      const phi = asin(d.rollRise / d.beam),
+      const phi = d.rollMethod
+          ? atan2(d.horizonRise, d.horizonWidth)
+          : asin(d.rollRise / d.beam),
         alpha = phi * ((2 * PI) / d.rollPeriod) ** 2;
       const [a, b, c] = sparSections(d),
         f = (d.foot * R) / d.L;
@@ -3947,7 +4639,7 @@ SOFTWARE.
       return body;
     }
 
-    function solve(d, tensionOnly = false) {
+    function solve(d, tensionOnly = false, selectedOnly = false) {
       check(
         valid(d),
         "Check the highlighted fields and complete all measurements.",
@@ -4010,6 +4702,7 @@ SOFTWARE.
       let angle = asin(d.offset / R),
         b = (R * d.block) / d.L,
         rise = d.z + (dz * d.block) / d.L - car[2];
+      let twoPositions = false;
       if (d.mode) {
         let h = hypot(...car.slice(0, 2)),
           c = (h * h + b * b + rise * rise - d.span * d.span) / (2 * h * b);
@@ -4017,14 +4710,18 @@ SOFTWARE.
           h > 0 && abs(c) <= 1 + 1e-10,
           "Block span cannot reach this lower block. Check the sheet and boom measurements.",
         );
-        angle =
-          atan2(car[1], car[0]) +
-          (d.branch ? -1 : 1) * acos(max(-1, min(1, c)));
+        const middle = atan2(car[1], car[0]),
+          delta = acos(max(-1, min(1, c)));
+        const possible = [middle + delta, middle - delta].filter(
+          (x) => x >= -1e-9 && x <= PI / 2 + 1e-9,
+        );
+        twoPositions = possible.length === 2 && delta > 1e-8;
+        angle = possible[twoPositions ? d.branch : 0] ?? NaN;
       }
       check(
         angle >= -1e-9 && angle <= PI / 2 + 1e-9,
         d.mode
-          ? "No aft boom position on this side. Check the ray selection or span."
+          ? "No aft boom position on this side. Check the straight distance to the lower block."
           : "Tip offset exceeds the horizontal boom reach.",
       );
       const boom = (l, a = angle) => [
@@ -4033,13 +4730,24 @@ SOFTWARE.
         d.z + (dz * l) / d.L,
       ];
       let points = indices.map((i) => {
+          if (i === 4 && !d.returning) return [0, 0, 0];
           const [x, y, z] = locate(d, i);
           return [x - d.setback, y, z];
         }),
         win = points[4];
       const sweep = sweepLimit(d, points[0], R, angle);
       if (sweep?.reason)
-        return { s, car, lowers, boom, angle, points, sweep, rows: [] };
+        return {
+          s,
+          car,
+          lowers,
+          boom,
+          angle,
+          points,
+          sweep,
+          twoPositions,
+          rows: [],
+        };
       let M = d.drive
         ? d.moment
         : 0.0006125 *
@@ -4233,6 +4941,7 @@ SOFTWARE.
           down: -T * q.u[2],
         };
       }
+      if (selectedOnly) return route(points[d.point]);
       if (tensionOnly) return route(points[d.point]).T;
       return {
         s,
@@ -4247,6 +4956,7 @@ SOFTWARE.
         kinetic,
         sweep,
         bearing: gybeCase(d) ? (windBearing(d, angle, R) * 180) / PI : null,
+        twoPositions,
         rows: points.slice(0, 4).map(route),
         lowers,
         spans: lowers.map((p) => len(diff(boom(d.block), p))),
@@ -4861,7 +5571,9 @@ SOFTWARE.
         (mid.down >= 0 ? " down" : " up") +
         " at the eye. " +
         (d.vang
-          ? "Vang contributes " + amount(mid.vang.down, "kN") + " downward. "
+          ? d.vangForce
+            ? "Vang contributes " + amount(mid.vang.down, "kN") + " downward. "
+            : "Vang force unknown and omitted. "
           : "No vang. ") +
         "Topping lift assumed slack.</p>" +
         "<p>Equivalent upward force at the clew to balance these moments alone is " +
@@ -5108,7 +5820,7 @@ SOFTWARE.
         custom: !d.sheetType && d.car === 3,
         port: !d.sheetType,
         star: !d.sheetType,
-        leg: d.sheetType === 1 && d.mode,
+        leg: d.sheetType === 1 && (d.mode || held(d)),
         fixedY: d.sheetType >= 2,
         tx: d.sheetType !== 1,
         tz: d.sheetType !== 1,
@@ -5197,7 +5909,7 @@ SOFTWARE.
       }
 
       by("modelHint").textContent = slat
-        ? "Light air and swell · The sail repeatedly empties and fills. Estimate one inward catch using the motion of the boom just before the preventer tightens."
+        ? "Slack line · Estimate one inward catch using the motion of the boom just before the preventer tightens."
         : gybeCase(d)
           ? "Accidental gybe · Sailing downwind, the wind crosses the stern and backs the main. The preventer catches the boom as it swings in. Step 3 compares three amounts of backing." +
             (d.shock === 1
@@ -5286,6 +5998,11 @@ SOFTWARE.
         by("assumptions").textContent =
           "The average speed over this interval represents speed at the catch. Wind and continued wave forcing are excluded. " +
           preset;
+      by("jumpWind").hidden =
+        by("awsGuide").hidden =
+        by("slowdown").hidden =
+          !!(slat || d.drive);
+      by("slowText").textContent = slowText(raw);
       reefControls(raw, d, slat);
       by("windNote").hidden = !d.reefCount || slat || !!d.drive;
       rollControls(d, roll);
@@ -5340,7 +6057,7 @@ SOFTWARE.
         "span",
         d.sheetType === 1 ? options.leg[d.leg] + " span" : "Sheet span",
       );
-      caption("branch", "Boom relative to pin-to-block ray");
+      caption("branch", "Looking aft from the pin, where is the boom?");
       caption(
         "baseline",
         d.survey ? "A to C · " + ref : "Mast front to " + ref,
@@ -5391,6 +6108,7 @@ SOFTWARE.
             (!["baseline", "refType"].includes(id) ||
               (id === "baseline" && d.cal === 2)));
       for (let i of indices) {
+        by("fitting" + i).hidden = i === 4 && !d.returning;
         caption("f" + i, (d.survey ? "C · " : "From ") + ref);
         caption("m" + i, d.survey ? "A · Mast front" : "From mast front");
         by("tape" + i).closest("label").hidden = !!d.survey;
@@ -5448,6 +6166,7 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      resetWind();
       by("reefs").innerHTML = "";
       by("gybe").hidden = true;
       by("gybe").innerHTML = "";
@@ -5458,6 +6177,7 @@ SOFTWARE.
       let g;
       try {
         g = solve(raw);
+        by("branch").closest("label").hidden = !g.twoPositions;
       } catch (e) {
         by("message").innerHTML = warn(e.message);
         by("views").innerHTML = by("results").innerHTML = "";
@@ -5548,6 +6268,7 @@ SOFTWARE.
             ? "Accidental gybe"
             : options.shock[d.shock],
       ].join(" · ");
+      showWind(raw);
       by("reefs").innerHTML = stage === 3 ? reefReport(raw, g) : "";
       let r = g.rows[d.point],
         msg = [];
@@ -5558,6 +6279,10 @@ SOFTWARE.
       )
         msg.push(
           "No separate margin inside the shroud limit. Enter a smaller operating offset for sail shape and chafe.",
+        );
+      if (!d.boat && d.rig)
+        msg.push(
+          "Shroud clearance and sail chafe limits have not been checked.",
         );
       if (!d.boat && !d.rig && chain[0] <= 0)
         msg.push(
@@ -5963,16 +6688,28 @@ SOFTWARE.
       update();
     };
     let opened = [];
+    window.addEventListener?.("resize", () => windJob?.draw?.());
     window.onbeforeprint = () => {
+      if (
+        !windJob &&
+        valid(read()) &&
+        !by("views").innerHTML.includes("NaN") &&
+        by("results").innerHTML
+      )
+        showWind(read(), true);
+      if (windJob) fillWind(windJob, true);
       opened = [...document.querySelectorAll("details:not([open])")];
       opened.forEach((el) => (el.open = true));
     };
-    window.onafterprint = () => opened.forEach((el) => (el.open = false));
+    window.onafterprint = () => {
+      opened.forEach((el) => (el.open = false));
+      if (stage !== 3) resetWind();
+    };
     restore();
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.23 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.24 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

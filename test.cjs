@@ -32,6 +32,13 @@ const mockWindow = {
   },
 };
 const {
+  windPoint,
+  windLimits,
+  windPlot,
+  slowdown,
+  slowPanel,
+  fillWind,
+  currentWind,
   amount,
   factor,
   equivalentWind,
@@ -66,7 +73,7 @@ const {
   "document",
   "window",
   source +
-    ";return {amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -272,7 +279,7 @@ for (const delta of [-0.25, 0, 0.25]) {
   if (!delta) near(c.T, q.T);
   console.log(delta, c.T, c.down, c.span - current.sheet, c.clewLift);
 }
-const withVang = { ...cat, vang: 1 };
+const withVang = { ...cat, vang: 1, vangForce: 1 };
 assert.ok(
   verticalCase(withVang, current, q, 0).clewLift >
     verticalCase(cat, current, q, 0).clewLift,
@@ -765,4 +772,80 @@ near(decode(encode(read(), 3))[1].deckWLL2, 1.96133);
 assert.doesNotMatch(page.split("<script>")[0], /\bkN\b|\blbf\b|[Nn]ewton/);
 console.log(
   "Load labels, input conversions, saved ratings and unchanged solver results passed.",
+);
+
+const chartCase = {
+  ...reefs,
+  lineWLL: 1.3,
+  blockWLL: 2.5,
+  boomWLL: 2,
+  deckWLL2: 2.4,
+  inlineWLL: 1.6,
+  tws: 30,
+  beforeKn: 8,
+  afterKn: 2,
+};
+assert.deepEqual(slowdown(chartCase), { before: 22, after: 28 });
+assert.equal(slowdown({ ...chartCase, afterKn: 0 }).after, 30);
+assert.ok(slowdown({ ...chartCase, beforeKn: 32 }).error);
+assert.ok(slowdown({ ...chartCase, afterKn: 9 }).error);
+assert.equal(slowdown({ ...chartCase, tws: 0 }), null);
+assert.match(slowPanel(chartCase), /28.0 kn AWS/);
+for (const i of [0, 1, 2, 3])
+  for (const w of [11, 22, 35]) {
+    const p = windPoint(chartCase, i, w),
+      r = result({ ...chartCase, reef: i, [i ? "reefWind" + i : "wind"]: w });
+    near(p.line, r.lineLoad);
+    near(p.deck, r.peakDeck);
+    assert.ok(p.deck > p.line);
+  }
+const directChart = { ...chartCase, returning: 0 };
+const directPoint = windPoint(directChart, 0, 22);
+near(directPoint.deck, directPoint.line);
+assert.equal(
+  windLimits(chartCase, false).filter((v) => v.plot === "deck").length,
+  2,
+);
+assert.ok(windLimits(chartCase, true).some((v) => v.breaking));
+assert.ok(!windLimits(chartCase, false).some((v) => v.breaking));
+assert.ok(!windLimits(directChart, true).some((v) => v.plot === "deck"));
+assert.equal(
+  windPoint({ ...chartCase, snub: 1, cap: 1, travel: 1, sref: 0.001 }, 0, 20),
+  null,
+);
+const brokenPlot = windPlot(
+  [[{ line: 1 }, null, { line: 2 }]],
+  "line",
+  [],
+  2,
+  1,
+  480,
+);
+assert.match(brokenPlot, /d="M[0-9. ]+M/);
+assert.doesNotMatch(brokenPlot, /NaN|undefined|Infinity/);
+apply(chartCase);
+go(3);
+fillWind(currentWind(), true);
+assert.equal(currentWind().data.length, 4);
+assert.match(elements.windGraph.innerHTML, /Turning block/);
+assert.match(elements.windPlots.innerHTML, /Preventer tension in kg/);
+assert.match(elements.windValues.innerHTML, /excess/);
+elements.windSlider.value = "30";
+elements.windSlider.oninput();
+assert.equal(elements.windAt.textContent, "30 kn");
+apply({ ...directChart, us: 1 });
+fillWind(currentWind(), true);
+assert.match(elements.windPlots.innerHTML, /Preventer tension in lb/);
+assert.doesNotMatch(elements.windPlots.innerHTML, /Turning block/);
+apply(tight);
+assert.equal(currentWind(), null);
+const cameraRoll = result({
+  ...tight,
+  rollMethod: 1,
+  horizonRise: tight.rollRise,
+  horizonWidth: Math.sqrt(tight.beam ** 2 - tight.rollRise ** 2),
+});
+near(cameraRoll.roll.moment, opposed.roll.moment);
+console.log(
+  "Wind curves, component ratings, unit switch, slowdown, gaps and camera roll passed.",
 );

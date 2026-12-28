@@ -10,6 +10,8 @@ Actual loads may exceed the displayed estimates. The rating comparisons provide 
 
 The model excludes heel, wave impacts, component failure and further impacts after slack. Aerodynamic forces, mass distribution and line stiffness are approximations. The vertical sensitivity calculation cannot predict boom height. Check all saved and example inputs. The software is provided as is, without warranty, under the [MIT licence](LICENSE).
 
+[Captain’s input guide](CAPTAIN-INPUTS.md) covers the full form, including optional records and specialist overrides.
+
 ## Measuring a boat
 
 1. **Ask questions.** Select hull, boom side, attachment, termination, car position, boom location method, reef, snubber and load scenario.
@@ -63,11 +65,23 @@ Choose **Accidental gybe** or **Slatting in swell** in step 1. Older saved compa
 
 ## Reversing load from roll
 
-This is a quasi-static sensitivity calculation for a boat upright on average. The roll axis lies at the waterline on the centreline. The roll amplitude is asin(deck height difference / beam). For sinusoidal roll with amplitude φ radians and period T, the magnitude of angular acceleration at each extreme is φ(2π/T)². At those instants angular velocity is zero. Gravity across the deck and tangential acceleration reverse together. For a mass m at horizontal radius r along the boom and height z above the axis, its contribution to the moment at an extreme is m r cos(boom angle) [g sin φ + z φ(2π/T)²]. Divide by 9.80665 for kg·m. The model integrates the three spar sections and uses a triangular equivalent flying sail with height twice area divided by foot, uniform reefed cloth and cover along the boom, and discrete extra hardware. See the [CR Classification Society discussion of motion and acceleration](https://www.crclass.org/wp-content/uploads/2022/12/CSS-Guideline-V1_R.pdf#page=37) for general background. The axis and sail assumptions here are illustrative and have no vessel-specific validation.
+This is a quasi-static sensitivity calculation for a boat upright on average. The roll axis lies at the waterline on the centreline. The roll amplitude is asin(deck height difference / beam). For a forward-facing camera fixed level to the boat, use atan2(horizon rise, image width) with both distances in pixels. Stabilisation, camera tilt and lens distortion can bias the result. For sinusoidal roll with amplitude φ radians and period T, the magnitude of angular acceleration at each extreme is φ(2π/T)². At those instants angular velocity is zero. Gravity across the deck and tangential acceleration reverse together. For a mass m at horizontal radius r along the boom and height z above the axis, its contribution to the moment at an extreme is m r cos(boom angle) [g sin φ + z φ(2π/T)²]. Divide by 9.80665 for kg·m. The model integrates the three spar sections and uses a triangular equivalent flying sail with height twice area divided by foot, uniform reefed cloth and cover along the boom, and discrete extra hardware. See the [CR Classification Society discussion of motion and acceleration](https://www.crclass.org/wp-content/uploads/2022/12/CSS-Guideline-V1_R.pdf#page=37) for general background. The axis and sail assumptions here are illustrative and have no vessel-specific validation.
 
 At the reference position the two opposing moments balance. For a small inward rotation x, the preventer extends by a x and the mainsheet block span shortens by b x, with a and b the respective horizontal lever arms. The selected sheet is an ideal tackle with n parallel parts, loaded length n times the span plus any loaded return, and effective block stiffness n² EA / loaded length using the selected XLS3 diameter. For twin sheets only the selected leg is loaded. At each extreme solve a times preventer tension minus b times sheet block force equal to the signed external moment. Stop if either line unloads, snubber travel runs out or the small-motion approximation fails. The 0.05 radian cutoff is a numerical modelling choice.
 
 With unknown pretension, the single-restraint equivalents are the external moment divided by each arm independently. Linear springs also allow an incremental split using angular stiffness a² k1 + b² k2, conditional on both lines remaining taut and within travel. No absolute peak or rating comparison is available without a starting tension. The two-extreme model excludes pressure reversals from sail flogging, dynamic amplification, multi-axis hull motion, direct wave impacts, repeated shock and fatigue.
+
+## Load by apparent wind
+
+In step 3, **View wind graph** compares the full sail and each enabled reef in one-knot increments. Drag the cursor or click the graph to inspect a speed. Each sample reruns the selected route with all other setup values held constant. Unresolved values leave gaps. The running window is adjustable and includes the entered winds. The graph uses the first catch for a gybe and the larger of the initial and stretched holding tensions in steady mode. There is no wind sweep in motion-only or prescribed-moment modes.
+
+The upper graph checks line tension against the rope, inline hardware, boom, snubber and applicable winch limits. For a direct stop the deck load equals line tension. A return to the winch adds a second plot using the peak resultant of the two legs for the turning block and deck attachment. Enter verified ratings in step 2. Working limits are dashed. The optional dotted breaking references include new-rope test data, which do not establish working limits. The cursor table flags displayed references reached. The mathematical curves continue assuming intact components. Neither the graph nor its crossings establishes a safe operating envelope.
+
+### TWS, AWS and a sudden slowdown
+
+Use apparent wind speed (AWS) at the boat. True wind speed (TWS) and boat speed must share a reference frame. On a direct run with the boat slower than the wind, AWS equals TWS minus boat speed. If TWS is 30 kn and the boat slows from 8 to 2 kn, AWS goes from 22 to 28 kn. A complete stop would bring AWS to 30 kn. See the [RYA explanation of apparent wind](https://sailtrain.org.uk/apparent-wind-explained/).
+
+In step 3 open **What if a wave slows the boat?** for an optional comparison. The estimator applies the two scalar AWS values to separate catches at the same selected wind direction, preserving the original inputs. This is a sensitivity test. During a real turn the wind vectors change, and deceleration also acts on the boom. This model excludes that transient, wave impact and additional hull motion.
 
 ## Optional reef comparison
 
