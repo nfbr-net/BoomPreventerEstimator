@@ -11,7 +11,7 @@ Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=030) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 

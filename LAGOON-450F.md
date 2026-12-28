@@ -1,6 +1,6 @@
 # Lagoon 450F reference boat
 
-[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf)
+[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=030)
 
 **No dimensions were measured aboard a boat for this preset.** It illustrates how lead geometry affects tension. Verify your own rig, including the exact fitting, backing and approved load directions. No fitting shown here is endorsed for use as a preventer.
 
