@@ -136,6 +136,14 @@ Under Clear tape paths choose a fallback independently for each fitting. Two cle
 
 ## Mainsheet arrangements
 
+For a straight, level traveller, measure usable travel between the car pivot positions at both stops. A centred track uses half the width on each side. Enter unequal reaches separately and measure intermediate positions from the port stop. Record the pivot's fore-and-aft position from the mast front.
+
+Use the centre of the attachment pin for a swivelling block, or approximate the centre of the loaded leads on a rigid block. [Harken's attachment drawings](https://gallery.harken.com/gallery/ff8bb7e7-eb75-4582-a98b-b7471d1ace3f.pdf#page=3) illustrate typical hardware. Keep the rig secured and unloaded during measurement.
+
+1. Measure vertically to the boom underside at the mainsheet station from the pivot, or from the track top and subtract the track-to-pivot rise once. Transfer the height with a level if the points cannot line up. Keep the boom pitch unchanged. Existing setups use pivot height above the local base.
+2. With the boom prevented out, measure the straight span from the pivot to that same station. The solver uses the gap, span and lower position to find the boom bearing. Where two positions fit, select the one observed aboard. Alternatively enter the horizontal tip offset.
+3. The lead angle below horizontal is asin(vertical gap / straight span). The three pull components follow the 3D line between the attachment points. The turning arm is the signed moment about the vertical gooseneck axis per unit of pull. The car stays fixed during each simulation. The slatting model uses this arm. The gybe display checks changes in span without enforcing a taut sheet or predicting traveller loads.
+
 Select the mounting surface separately from the arrangement. The user supplies actual elevations and positions. The estimator supports a straight traveller, a fixed block, the measured apex of a bridle or two independent lower blocks leading to the same boom station. The twin sheet span check assumes separate port and starboard leads. A double-ended sheet through a common block is a single lead. The simulation does not compute sheet tension or a moving bridle apex.
 
 Examples include [cockpit and aft-helm arrangements](https://www.cruisingworld.com/deck-designs/), [coachroof bridles](https://www.jeanneau.com/en-us/articles/2278-sailboat-review-jeanneau-sun-odyssey-380), [overhead arches](https://www.beneteau.com/page-innovation/mainsail-arch) and [bridgedeck, cabin-top and transom arrangements](https://sailboatrefit.com/how-to-update-mid-boom-sheeting/).

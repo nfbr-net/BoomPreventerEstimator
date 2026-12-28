@@ -32,6 +32,8 @@ const mockWindow = {
   },
 };
 const {
+  heights,
+  sheetLead,
   windPoint,
   windLimits,
   windPlot,
@@ -73,7 +75,7 @@ const {
   "document",
   "window",
   source +
-    ";return {windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -582,7 +584,7 @@ for (const direction of [5, 6, 7]) {
   assert.ok(wind((-(delta + 1) * Math.PI) / 180, 0) < 0);
   assert.ok(g.M > 0 && g.rows[2].T > previous);
   previous = g.rows[2].T;
-  near(g.rows[2].T, result({ ...d, side: 1 }).T);
+  near(g.rows[2].T, result({ ...d, side: 1, car: 0 }).T);
 }
 console.log(
   "Backed sail alignment, mirrored catches, slatting speed and energy passed.",
@@ -849,3 +851,61 @@ near(cameraRoll.roll.moment, opposed.roll.moment);
 console.log(
   "Wind curves, component ratings, unit switch, slowdown, gaps and camera roll passed.",
 );
+{
+  const old = { ...defaults, port: 2, star: 3 };
+  for (const k of [
+    "trackWidthMode",
+    "trackHeightMode",
+    "trackWidth",
+    "pivotRise",
+    "verticalGap",
+  ])
+    delete old[k];
+  const saved = decode(encode(old, 3))[1];
+  near(saved.trackWidth, 5);
+  near(solve(saved).sheet, solve({ ...defaults, port: 2, star: 3 }).sheet);
+  const d = example(),
+    g = solve(d),
+    lead = sheetLead(heights(d), g);
+  near(g.angle, solve({ ...d, mode: 0 }).angle);
+  near(g.car[2], 0.85);
+  near(g.sheet, d.span);
+  near(lead.drop, 1.325);
+  near(lead.down ** 2 + lead.cross ** 2 + lead.aft ** 2, 1);
+  near(lead.arm, result({ ...d, direction: 9 }).roll.b);
+  for (const change of [
+    { trackHeightMode: 2, verticalGap: 1.325, pivotRise: 0.45 },
+    { trackHeightMode: 0, tz: 0.85, carDeck: 0 },
+    { trackWidthMode: 0, port: 2.7, star: 2.7 },
+    { car: 3, custom: 5.4 },
+    { side: 1, car: 0 },
+  ]) {
+    const other = solve({ ...d, ...change });
+    near(other.car[2], g.car[2]);
+    near(other.angle, g.angle);
+    near(other.rows[2].T, g.rows[2].T);
+  }
+  const flat = {
+    ...defaults,
+    tipMethod: 1,
+    tipDiff: 0,
+    rig: 1,
+    offset: 0,
+    car: 1,
+    tx: defaults.setback + defaults.block,
+  };
+  near(sheetLead(heights(flat), solve(flat)).angle, 90);
+  assert.throws(() => solve({ ...d, span: 1 }), /shorter/);
+  assert.throws(() => solve({ ...d, pivotRise: 1.5 }), /below/);
+  assert.throws(() => solve({ ...d, car: 3, custom: 6 }), /beyond/);
+  solve({ ...d, mode: 0, sheetType: 2, pivotRise: 3, verticalGap: 0 });
+  apply(d);
+  go(3);
+  assert.match(elements.sheetLead.innerHTML, /Prevented span/);
+  elements.us.value = "1";
+  changeUnits();
+  near(read().span, d.span);
+  console.log(
+    "Traveller stops, vertical and prevented spans, lead components, pivot references and units passed.",
+  );
+}

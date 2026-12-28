@@ -213,6 +213,53 @@ SOFTWARE.
       padding: 0;
       min-width: 0;
     }
+
+    #sheetLead {
+      margin-top: 12px;
+    }
+    #sheetLead p {
+      margin-top: 9px;
+    }
+    .leadGrid {
+      display: grid;
+      grid-template-columns: minmax(155px, 32%) 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .leadGrid > div:first-child {
+      text-align: center;
+    }
+    .leadGrid svg {
+      display: block;
+      width: 100%;
+      max-height: 148px;
+    }
+    .leadGrid small {
+      font-size: 11px;
+      color: #486277;
+    }
+    .leadStats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .leadStats div {
+      padding: 6px 9px;
+      background: #f0f6f8;
+      border-radius: 6px;
+    }
+    .leadStats strong {
+      display: block;
+      color: #123951;
+      font-size: 14px;
+    }
+    @media (max-width: 580px) {
+      .leadGrid {
+        grid-template-columns: 1fr;
+        gap: 9px;
+      }
+    }
     .wideTable {
       overflow: auto;
     }
@@ -1031,6 +1078,7 @@ SOFTWARE.
         hidden
       ></article>
       <article id="ruler" class="pad"></article>
+      <article id="sheetLead" class="pad" hidden></article>
       <div id="message" role="alert"></div>
       <article id="windGraph" hidden></article>
       <div id="reefs"></div>
@@ -1244,6 +1292,31 @@ SOFTWARE.
       with displayed references. A dash in the Reached column only means that no
       displayed reference was reached. The chart continues mathematically after
       a limit and cannot describe failure.
+    </p>
+    <p>
+      <b>Traveller height and sheet lead.</b> The model uses one straight, level
+      track. Use the centre of the load-bearing attachment on the car. For a
+      swivelling block this is the pivot or toggle pin on the car. For a rigid
+      block use the effective centre of the loaded rope leads. See
+      <a
+        href="https://gallery.harken.com/gallery/ff8bb7e7-eb75-4582-a98b-b7471d1ace3f.pdf#page=3"
+        >Harken car and block attachments</a
+      >
+      for examples. Use the same lower reference throughout. The boom endpoint
+      is its underside at the mainsheet station. The vertical gap assumes the
+      same boom pitch and car elevation in both positions. Transfer the
+      underside level if it cannot be placed over the pivot. A sloping tape to
+      the centred boom is not a vertical height.
+    </p>
+    <p>
+      At each position, the gap divided by straight span gives the downward
+      fraction of the total sheet pull. The along-track and fore-and-aft
+      components use their respective horizontal offsets divided by span. The
+      signed turning arm is positive when the sheet opposes the preventer. The
+      gybe model checks span changes but does not solve mainsheet tension.
+      Slatting uses the opposing arms and line extensions. A non-parallel
+      purchase, offset tail, curved rail or changing block orientation can
+      change the actual load path.
     </p>
     <p>
       <b>True and apparent wind.</b> The
@@ -1846,7 +1919,7 @@ SOFTWARE.
       [
         "Rig",
         "Mainsheet and traveller",
-        "The mainsheet controls the boom. A traveller moves the lower mainsheet block across the boat. Sheet span is one straight lead from the boom underside.",
+        "The mainsheet controls the boom. Usable traveller width is the distance between car pivot positions at the stops. Sheet span is the straight distance from that pivot to the boom underside at the mainsheet attachment.",
         "sheet",
       ],
       [
@@ -2344,11 +2417,6 @@ SOFTWARE.
       2,
     );
 
-    menu("mode", "Locate boom using", [
-      "Tip offset from centreline",
-      "Boom underside to lower block",
-    ]);
-
     menu("reefCount", "Reefs to compare", [
       "None · full main only",
       "One",
@@ -2495,13 +2563,6 @@ SOFTWARE.
       html += '<p id="reefPreview' + i + '"></p>';
     }
     start("Locate the boom and sheets", true);
-    field("offset", "Tip to centreline", 4.5);
-    field("span", "Block span", 3.3);
-    menu("branch", "Looking aft from the pin, where is the boom?", [
-      "Farther out than the lower block",
-      "Closer to centreline than the block",
-    ]);
-
     html += '<p id="mountGuide"></p>';
     field("fixedY", "From centre (+ stbd)", 0, "m", -100);
     for (let j = 0; j < 2; j++) {
@@ -2515,15 +2576,40 @@ SOFTWARE.
       field("out" + j, "From centreline", 2.7);
       field("elev" + j, "Height vs A ±", 0.85, "m", -100);
     }
+
     field("tx", "Aft of mast front", 4.95);
-    field("tz", "Car above deck", 0.85);
+    menu("trackWidthMode", "How is the traveller laid out?", [
+      "Separate port and starboard reaches",
+      "Centred · one width",
+    ]);
+    html +=
+      '<p id="widthHelp">Measure between the positions of the car pivot at both stops. Exclude unused rail beyond the stops. For unequal reaches measure from the boat centreline to each pivot position.</p>';
+    field("trackWidth", "Usable width", 5.4);
+    field("port", "Port reach", 2.7);
+    field("star", "Starboard reach", 2.7);
+    field("custom", "From port stop", 4);
+    menu("trackHeightMode", "Which vertical height can you measure?", [
+      "Local surface to car pivot",
+      "Track top to boom underside",
+      "Car pivot to boom underside",
+    ]);
+    html += '<p id="pivotHelp"></p>';
+    field("pivotRise", "Track top to pivot", 0);
+    field("verticalGap", "Vertical gap", 1.325);
+    field("tz", "Car pivot above base", 0.85);
     field("carDeck", "Deck at car ±", 0, "m", -100);
-    field("port", "Port end", 2.7);
-    field("star", "Starboard end", 2.7);
-    field("custom", "From port end", 4);
-    hint(
-      "Measure each span straight from the boom underside at the mainsheet station to the centre of the lower block or bridle apex. Never measure the total purchase length. Track ends are measured from the centreline.",
-    );
+    html += '<p id="heightCheck"></p>';
+    menu("mode", "How will you locate the prevented boom?", [
+      "Tip to centreline",
+      "Straight span to boom",
+    ]);
+    field("offset", "Tip to centreline", 4.5);
+    field("span", "Prevented span", 3.3);
+    menu("branch", "Looking aft from the pin, where is the boom?", [
+      "Farther out than the lower block",
+      "Closer to centreline than the block",
+    ]);
+    html += '<p id="spanHelp"></p>';
     start("Locate the deck fittings", true);
     hint(
       "Check the route you will use first. Other routes contain example positions until you measure them. Never rely on an unmeasured comparison.",
@@ -2882,10 +2968,29 @@ SOFTWARE.
       }
     }
     function example() {
-      return convertSurvey(
-        { ...defaults, rope: 1, shock: 2, direction: 6, tipMethod: 1 },
+      const d = convertSurvey(
+        {
+          ...defaults,
+          rope: 1,
+          shock: 2,
+          direction: 6,
+          tipMethod: 1,
+          trackWidthMode: 1,
+          trackHeightMode: 1,
+          pivotRise: 0.15,
+          verticalGap: 1.475,
+        },
         1,
       );
+      const r = sqrt(d.L ** 2 - d.tipDiff ** 2),
+        k = d.block / d.L;
+      d.span = hypot(
+        k * sqrt(r * r - d.offset ** 2) - (d.tx - d.setback),
+        k * d.offset - d.trackWidth / 2,
+        d.verticalGap - d.pivotRise,
+      );
+      d.mode = 1;
+      return d;
     }
     function restore() {
       ready = false;
@@ -2984,6 +3089,14 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      if (!Object.hasOwn(d, "trackWidthMode")) {
+        d.trackWidthMode = 0;
+        d.trackHeightMode = 0;
+        d.trackWidth = (d.port ?? defaults.port) + (d.star ?? defaults.star);
+        d.pivotRise = 0;
+        d.verticalGap = defaults.verticalGap;
+      }
+
       for (const k of [
         "tws",
         "beforeKn",
@@ -3265,6 +3378,110 @@ SOFTWARE.
         writeValue(key + i, value);
     }
     let lastInputs = {};
+    function sheetLead(d, g, x = 0) {
+      const point = g.boom(d.block, g.angle - x);
+      const [aft, across, drop] = diff(point, g.car);
+      const horizontal = hypot(aft, across),
+        span = hypot(horizontal, drop);
+      if (!(span > 0)) return null;
+      const angle = (atan2(drop, horizontal) * 180) / PI;
+      const arm = (point[1] * g.car[0] - point[0] * g.car[1]) / span;
+      return {
+        span,
+        drop,
+        horizontal,
+        angle,
+        arm,
+        down: drop / span,
+        cross: abs(across) / span,
+        aft: abs(aft) / span,
+      };
+    }
+    function showSheet(d, g, x = 0) {
+      const el = by("sheetLead");
+      el.hidden = !!d.sheetType;
+      if (d.sheetType) return;
+      const a = sheetLead(d, g),
+        b = sheetLead(d, g, x);
+      if (!a || !b) {
+        el.hidden = true;
+        return;
+      }
+      const distance = (v) => amount(v, "m", 3);
+      const pct = (v) => fmt(v * 100, 1) + "%";
+      const stat = (label, value) =>
+        "<div><small>" + label + "</small><strong>" + value + "</strong></div>";
+      const heading =
+        abs(x) > 1e-9 ? "Highlighted position" : "Prevented position";
+      const svg =
+        '<svg viewBox="0 0 228 142" role="img" aria-label="Vertical gap from car pivot to boom underside and straight sheet span. Schematic.">' +
+        '<path d="M12 125H216" stroke="#7b92a5" stroke-width="5"/><rect x="19" y="113" width="32" height="11" rx="3" fill="#375c76"/><path d="M35 114V96" stroke="#375c76" stroke-width="6"/>' +
+        '<path d="M35 96V23H190" stroke="#64829b" fill="none" stroke-dasharray="4 3" stroke-width="1.5"/><path d="M35 96H190" stroke="#9baeba" stroke-dasharray="4 3"/>' +
+        '<path d="M35 96L190 23" stroke="#00847c" stroke-width="3"/><circle cx="35" cy="96" r="5" fill="#00847c"/><rect x="165" y="12" width="49" height="11" rx="2" fill="#173c5b"/>' +
+        '<g font-size="11" fill="#284862"><text x="42" y="17">Boom underside</text><text x="42" y="53">Pivot gap</text><text x="96" y="61" fill="#006d68" transform="rotate(-25 96 61)">Span</text><text x="53" y="109">Car pivot</text><text x="126" y="139">Track top</text></g></svg>';
+      el.innerHTML =
+        '<div class="row"><h2>Traveller and mainsheet</h2><small>' +
+        heading +
+        '</small></div><div class="leadGrid"><div>' +
+        svg +
+        '<small>Measurement points · schematic only</small></div><div class="leadStats">' +
+        stat("Usable width", distance(d.port + d.star)) +
+        stat("Vertical gap", distance(a.drop)) +
+        stat("Prevented span", distance(a.span)) +
+        (abs(x) > 1e-9
+          ? stat("Shown span", distance(b.span))
+          : stat("Horizontal separation", distance(b.horizontal))) +
+        stat("Below horizontal", fmt(b.angle, 1) + "°") +
+        stat("Turning arm", distance(b.arm)) +
+        "</div></div>" +
+        "<p>For the highlighted lead, " +
+        pct(b.down) +
+        " of the pull acts down on the boom. The car sees " +
+        pct(b.cross) +
+        " along the track and " +
+        pct(b.aft) +
+        " fore and aft. These percentages describe directions of pull. They do not predict sheet tension or hardware loads.</p>" +
+        (abs(x) > 1e-9
+          ? "<p>Span change from the prevented position · " +
+            amount((b.span - a.span) * 1000, "mm", 1) +
+            ". " +
+            (b.span > a.span + 0.0001
+              ? "A tight sheet may restrict this movement."
+              : b.span < a.span - 0.0001
+                ? "The sheet can unload as the span shortens."
+                : "") +
+            "</p>"
+          : "");
+    }
+    function travellerHeights(d) {
+      if (d.sheetType) return d;
+      if (d.trackWidthMode) d.port = d.star = d.trackWidth / 2;
+      const z = d.z + ((d.tip - d.z) * d.block) / d.L;
+      if (d.trackHeightMode)
+        d.tz = z - d.verticalGap + (d.trackHeightMode === 1 ? d.pivotRise : 0);
+      d.railZ = d.tz - d.pivotRise;
+      return d;
+    }
+    function switchTraveller(id) {
+      const raw = read();
+      const old = heights({ ...raw, [id]: lastInputs[id] });
+      if (id === "trackWidthMode") {
+        if (raw.trackWidthMode) writeValue("trackWidth", old.port + old.star);
+        else {
+          writeValue("port", old.port);
+          writeValue("star", old.star);
+        }
+      } else {
+        const gap = old.z + ((old.tip - old.z) * old.block) / old.L - old.tz;
+        if (raw.trackHeightMode)
+          writeValue(
+            "verticalGap",
+            gap + (raw.trackHeightMode === 1 ? raw.pivotRise : 0),
+          );
+        else writeValue("tz", old.tz - raw.carDeck);
+      }
+    }
+
     function heights(d) {
       const out = {
         ...d,
@@ -3287,7 +3504,7 @@ SOFTWARE.
           out["tape" + i] = 1;
           out["hm" + i] = 1;
         }
-        return out;
+        return travellerHeights(out);
       }
       for (const i of indices) {
         if (d["tape" + i] && d["hm" + i]) {
@@ -3298,7 +3515,7 @@ SOFTWARE.
             H > 0 ? d.mastZ + (a * a - b * b + H * H) / (2 * H) : NaN;
         } else out["z" + i] = d["deck" + i] + d["z" + i];
       }
-      return out;
+      return travellerHeights(out);
     }
     function run(d) {
       const h = Math.sqrt(d.baseline ** 2 - (d.refZ - d.mastZ) ** 2);
@@ -4702,6 +4919,20 @@ SOFTWARE.
       let angle = asin(d.offset / R),
         b = (R * d.block) / d.L,
         rise = d.z + (dz * d.block) / d.L - car[2];
+      if (!d.sheetType) {
+        check(
+          d.port + d.star > 0,
+          "Check usable traveller width between the car pivot positions at the stops.",
+        );
+        check(
+          rise > 0,
+          "The pivot must be below the mainsheet attachment. Check track height, pivot rise and the vertical gap.",
+        );
+        check(
+          !d.mode || d.span >= rise - 1e-9,
+          "The prevented span cannot be shorter than the vertical pivot-to-boom gap.",
+        );
+      }
       let twoPositions = false;
       if (d.mode) {
         let h = hypot(...car.slice(0, 2)),
@@ -4721,7 +4952,7 @@ SOFTWARE.
       check(
         angle >= -1e-9 && angle <= PI / 2 + 1e-9,
         d.mode
-          ? "No aft boom position on this side. Check the straight distance to the lower block."
+          ? "The span cannot reach the selected side. Check the car position, boom side and straight span."
           : "Tip offset exceeds the horizontal boom reach.",
       );
       const boom = (l, a = angle) => [
@@ -5023,6 +5254,7 @@ SOFTWARE.
       by("views").innerHTML = [0, 1, 2]
         .map((i) => draw(d, g, i, current.x, layers))
         .join("");
+      showSheet(d, g, current.x);
       const box = by("poses");
       box.hidden = false;
       const notes = !d.shock
@@ -5086,8 +5318,8 @@ SOFTWARE.
         track = d.sheetType
           ? g.lowers
           : [
-              [d.tx - d.setback, -s * d.port, d.tz],
-              [d.tx - d.setback, s * d.star, d.tz],
+              [d.tx - d.setback, -s * d.port, d.railZ],
+              [d.tx - d.setback, s * d.star, d.railZ],
             ];
       const three = !d.boat && !d.rig;
       const refPoint =
@@ -5127,6 +5359,7 @@ SOFTWARE.
             ]
           : []),
         ...track,
+        ...g.lowers,
         ...points.slice(0, d.returning ? 5 : 4),
       ].map(project);
       let xs = bounds.map((p) => p[0]),
@@ -5323,7 +5556,8 @@ SOFTWARE.
         };
         for (const i of [d.point, ...(d.returning ? [4] : [])])
           if (!(d["hm" + i] && d["tape" + i])) tick(points[i], d["deck" + i]);
-        if (d.sheetType !== 1) tick(car, d.carDeck);
+        if (d.sheetType !== 1 && (d.sheetType || !d.trackHeightMode))
+          tick(car, d.carDeck);
         if (d.shock === 2 && d.vang)
           tick([d.vangBase - d.setback, 0, d.vangZ], d.vangDeck);
         if (!d.tipMethod && d.tipDeck) tick(g.boom(d.L), d.tipDeck);
@@ -5377,7 +5611,12 @@ SOFTWARE.
             if (path !== j + 1) line(origin, target, "#53798c", 1.5, "3 4");
           });
       }
-      if (!d.sheetType) line(...track, grey, 4);
+      if (!d.sheetType) {
+        line(...track, grey, 4);
+        const base = [car[0], car[1], d.railZ];
+        line(base, car, navy, 3);
+        if (!top) dot(base, grey, 3, "Track top");
+      }
       track.forEach((p) => dot(p, grey, 3));
       points.slice(0, 4).forEach((p, i) => {
         if ((top || i === d.point) && !(three && top && i === 0))
@@ -5406,7 +5645,9 @@ SOFTWARE.
           5,
           d.sheetType === 1
             ? ["Port sheet", "Starboard sheet"][j]
-            : ["Traveller car", "", "Fixed block", "Bridle apex"][d.sheetType],
+            : ["Traveller car pivot", "", "Fixed block", "Bridle apex"][
+                d.sheetType
+              ],
         ),
       );
       dot(boom(0), navy, 6, "Gooseneck");
@@ -5818,13 +6059,18 @@ SOFTWARE.
         branch: d.mode,
         car: !d.sheetType,
         custom: !d.sheetType && d.car === 3,
-        port: !d.sheetType,
-        star: !d.sheetType,
+        trackWidthMode: !d.sheetType,
+        trackWidth: !d.sheetType && d.trackWidthMode,
+        port: !d.sheetType && !d.trackWidthMode,
+        star: !d.sheetType && !d.trackWidthMode,
+        trackHeightMode: !d.sheetType,
+        verticalGap: !d.sheetType && d.trackHeightMode,
+        pivotRise: !d.sheetType,
         leg: d.sheetType === 1 && (d.mode || held(d)),
         fixedY: d.sheetType >= 2,
         tx: d.sheetType !== 1,
-        tz: d.sheetType !== 1,
-        carDeck: d.sheetType !== 1,
+        tz: d.sheetType !== 1 && (d.sheetType || !d.trackHeightMode),
+        carDeck: d.sheetType !== 1 && (d.sheetType || !d.trackHeightMode),
         ...Object.fromEntries(
           ["aft0", "aft1", "elev0", "elev1", "out0", "out1"].map((k) => [
             k,
@@ -6022,7 +6268,7 @@ SOFTWARE.
       }
       for (let i = 0; i < 2; i++) by("lower" + i).hidden = d.sheetType !== 1;
       const help = [
-        "Enter actual track endpoints and car height.",
+        "Use the pin where the lower block pivots on the car. For a rigid block use the centre of the loaded leads.",
         "Enter both lower blocks separately. Both lead to the same station on the boom.",
         "Enter the fixed block centre. No traveller is assumed.",
         "Enter the measured bridle apex under load. Motion of the apex is excluded.",
@@ -6052,10 +6298,48 @@ SOFTWARE.
           "Surface ±",
         ][d.mount],
       );
-      caption("tz", d.sheetType === 3 ? "Apex above base" : "Block above base");
+      caption(
+        "tz",
+        d.sheetType === 3
+          ? "Apex above base"
+          : d.sheetType
+            ? "Block above base"
+            : "Pivot above base",
+      );
+      for (const id of ["widthHelp", "heightCheck", "pivotHelp"])
+        by(id).hidden = !!d.sheetType;
+      caption(
+        "verticalGap",
+        d.trackHeightMode === 1 ? "Track to boom" : "Pivot to boom",
+      );
+      by("pivotHelp").textContent =
+        "For a swivelling block use the centre of the pin where it pivots on the car. " +
+        [
+          "Measure to the pivot from the local mounting surface. The rail-to-pivot distance only locates the rail in the diagram.",
+          "Measure vertically from the rail top to the underside at the mainsheet attachment directly above. The rail-to-pivot height is subtracted once.",
+          "Measure vertically from the pivot to the underside at the mainsheet attachment directly above. The rail-to-pivot height only locates the rail.",
+        ][d.trackHeightMode] +
+        (d.trackHeightMode
+          ? " Keep boom pitch unchanged. If they cannot line up, transfer the height with a level."
+          : "");
+      by("spanHelp").textContent = d.mode
+        ? "With the boom prevented out, measure one straight distance from the " +
+          (!d.sheetType
+            ? "same car pivot"
+            : d.sheetType === 3
+              ? "bridle apex"
+              : "lower block centre") +
+          " to the boom underside at the mainsheet attachment. Exclude turns and extra rope. Measure only with the rig safely secured."
+        : "Measure horizontally from the centreline to the tip of the prevented boom. The straight sheet span is calculated.";
+      by("heightCheck").textContent =
+        "Usable width " +
+        amount(d.port + d.star, "m", 3) +
+        " · Vertical pivot-to-boom gap " +
+        amount(d.z + ((d.tip - d.z) * d.block) / d.L - d.tz, "m", 3);
+
       caption(
         "span",
-        d.sheetType === 1 ? options.leg[d.leg] + " span" : "Sheet span",
+        d.sheetType === 1 ? options.leg[d.leg] + " span" : "Prevented span",
       );
       caption("branch", "Looking aft from the pin, where is the boom?");
       caption(
@@ -6166,6 +6450,7 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      by("sheetLead").hidden = true;
       resetWind();
       by("reefs").innerHTML = "";
       by("gybe").hidden = true;
@@ -6205,6 +6490,7 @@ SOFTWARE.
           return;
         }
       }
+      showSheet(d, g);
       const [chain, centre, forward] = g.points;
       const cm = chain[0] + d.setback;
       by("inset").textContent =
@@ -6675,6 +6961,8 @@ SOFTWARE.
           keys.forEach((k, j) => writeValue(k + i, pair[j]));
         } catch {}
       }
+      if (["trackWidthMode", "trackHeightMode"].includes(e.target.id))
+        switchTraveller(e.target.id);
       if (e.target.id === "mode") {
         try {
           let d = read(),
@@ -6709,7 +6997,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.24 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.25 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
