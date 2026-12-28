@@ -13,7 +13,7 @@ Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=031) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=032) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -108,9 +108,13 @@ The upper graph checks line tension against the rope, inline hardware, boom, snu
 
 ### TWS, AWS and a sudden slowdown
 
+The [full main example](https://nfbr.net/boom-preventer/#broach) starts directly downwind at 25 kn apparent wind and 12 kn boat speed. The estimated true wind is 37 kn. At 5 kn boat speed the apparent wind would be 32 kn on the original heading. With the apparent wind 15° past alignment with the boom, the Lagoon 450F example gives about 34.1 kn at the catch. Each column compares a separate catch at the same backed sail angle. The model assumes steady true wind and excludes bow impact, deceleration forces and rotation during the catch.
+
+For true wind speed T, boat speed V at the catch and apparent wind bearing B from the bow, AWS = V cos(B) + √(T² − V² sin²(B)). Boat speed is through the water along the heading.
+
 Use apparent wind speed (AWS) at the boat. True wind speed (TWS) and boat speed must share a reference frame. On a direct run with the boat slower than the wind, AWS equals TWS minus boat speed. If TWS is 30 kn and the boat slows from 8 to 2 kn, AWS goes from 22 to 28 kn. A complete stop would bring AWS to 30 kn. See the [RYA explanation of apparent wind](https://sailtrain.org.uk/apparent-wind-explained/).
 
-In step 3 open **What if a wave slows the boat?** for an optional comparison. The estimator applies the two scalar AWS values to separate catches at the same selected wind direction, preserving the original inputs. This is a sensitivity test. During a real turn the wind vectors change, and deceleration also acts on the boom. This model excludes that transient, wave impact and additional hull motion.
+In step 3 open **Downwind speed reduction** for an optional comparison. The estimator applies the two scalar AWS values to separate catches at the same selected wind direction, preserving the original inputs. This is a sensitivity test. During a real turn the wind vectors change, and deceleration also acts on the boom. This model excludes that transient, wave impact and additional hull motion.
 
 ## Optional reef comparison
 
@@ -185,7 +189,9 @@ After committing and running the tests, run `node build.cjs` to emit the committ
 
 New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with an example new 12 mm polyester preventer and two bowlines. Check the actual line and both ends. Existing saved setups keep their settings.
 
-Choose **Check knots, eyes and age** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from knots, eyes and age** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
+Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
+
+The **25% warning** appears when estimated line tension reaches one quarter of the original breaking strength. The estimator uses the documented unspliced minimum in percentage mode. Otherwise it uses the published minimum, the published average where no minimum is available, or a supplied original rating for a custom line. An unknown rating leaves the warning unavailable. Failure can occur below 25%. Check the working load limit and the remaining strength separately. The warning applies to line tension. A turning block carries the combined pull of both legs.
 
 A spliced reference already includes the eye. The weaker end governs. The lower estimate appears in checks and under **Show breaking forces**. It cannot establish a working limit. Stop using suspect rope and seek qualified advice. Enter verified working limits last. Changing the rope strength assumptions clears the rope working limit.
 

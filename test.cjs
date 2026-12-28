@@ -33,6 +33,9 @@ const mockWindow = {
   },
 };
 const {
+  waveInputs,
+  linePanel,
+  reachedQuarter,
   lagoonSetup,
   sourceFor,
   toggleMeasured,
@@ -82,7 +85,7 @@ const {
   "document",
   "window",
   source +
-    ";return {lagoonSetup,sourceFor,toggleMeasured,lagoon450,newSetup,pick,heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {waveInputs,linePanel,reachedQuarter,lagoonSetup,sourceFor,toggleMeasured,lagoon450,newSetup,pick,heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve({ ...defaults, compare0: 1, compare1: 1 });
@@ -1234,7 +1237,7 @@ console.log(
     nodes.tip.value = 6.7;
     nodes.x.value = 2;
     draw();
-    assert.match(nodes.insight.textContent, /Neither/);
+    assert.match(nodes.insight.textContent, /neither preventer/i);
     for (const id of ["plan", "deck", "spar", "angle", "numbers"])
       assert.doesNotMatch(nodes[id].innerHTML, /NaN|undefined|Infinity/);
   }
@@ -1444,5 +1447,46 @@ console.log(
   assert.equal(read().reference, "450F");
   console.log(
     "Lagoon defaults, knot types, eye splice basis, UV scenario, unknowns and legacy ratings passed.",
+  );
+}
+
+{
+  const d = lagoonSetup(),
+    q = ropeData(d).avg / 4;
+  near(q, 0.00980665 * 975);
+  assert(!reachedQuarter(d, q * 0.999));
+  assert(reachedQuarter(d, q));
+  assert(!reachedQuarter({ ...d, rope: 0 }, q));
+  assert.match(
+    linePanel({ ...d, lineWLL: q * 0.5 }, q * 0.6),
+    /working load limit reached/,
+  );
+  assert(windLimits(d, false).some((v) => v.advisory));
+  assert(
+    !windLimits({ ...d, returning: 1 }, true).some(
+      (v) => v.advisory && v.plot === "deck",
+    ),
+  );
+  const v = waveInputs({ ...d, waveMode: 1 });
+  near(v.waveInfo.trueWind, 37);
+  near(v.waveInfo.straight, 32);
+  near(
+    Math.hypot(
+      v.wind * Math.cos(v.waveInfo.bearing) - 5,
+      v.wind * Math.sin(v.waveInfo.bearing),
+    ),
+    37,
+  );
+  near(waveInputs({ ...d, waveMode: 1, catchSpeed: 0 }).wind, 37);
+  assert.throws(() => waveInputs({ ...d, waveMode: 1, catchSpeed: 13 }));
+  mockWindow.location.hash = "#broach";
+  restore();
+  fillWind(currentWind(), true);
+  assert.equal(read().reef, 0);
+  near(currentWind().raw.wind, v.wind);
+  assert.match(elements.windPlots.innerHTML, /25% warning/);
+  console.log(
+    "Rope advisory, separate working limits and downwind broach passed.",
+    v.wind,
   );
 }

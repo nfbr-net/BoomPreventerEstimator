@@ -1,6 +1,6 @@
 # Captain’s guide to the Boom Preventer Estimator
 
-Use this tool to compare setups. **It cannot tell you a safe wind speed or which hardware to buy.** The numbers you see at first are examples. Check them against your boat, even if you opened a saved setup.
+Use this tool to compare setups. **Safe wind limits and hardware selection require independent assessment.** Initial values are examples. Check them against your boat, even if you opened a saved setup.
 
 **Preventer failure can cause serious injury or death.** This experimental catamaran estimator is for comparison only. Never rely on it for engineering, equipment selection, installation, operation or safe wind limits. Actual loads can be much higher. Have a qualified marine rigger review the entire load path.
 
@@ -11,7 +11,7 @@ Tap a measurement or **Show tape**. Put zero at the circle marked **1** and read
 
 On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
 
-For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=031) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=032) using Fit to page on A4 or US Letter. Use pages 1–4 for the main survey. Page 5 is optional triangulation and page 6 covers other supports, winch and shroud readings. Finish pages 7–8 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -19,15 +19,15 @@ For paper, [print the illustrated worksheet](https://nfbr.net/boom-preventer/wor
 
 - Choose Metric or US. For US lengths, type feet and inches such as 6′ 2 1/2″. For rope diameter, type inches such as 1/2. Wind speed always uses knots.
 - Select the side of the catamaran the boom is on. The centreline runs halfway between the hulls. Port is left when facing the bow. Starboard is right.
-- Pick **Accidental gybe** if the wind pushes on the other side of the mainsail and the boom tries to swing in. Pick **Slatting in swell** if the mainsheet and preventer are both tight and the boat rolls.
+- Select **Accidental gybe** if the wind pushes on the other side of the mainsail and the boom tries to swing in. Select **Slatting in swell** if the mainsheet and preventer are both tight and the boat rolls.
 - Follow the preventer from the boom. Choose the first deck fitting where the rope ends or turns. If it turns and runs back to a winch, select the winch option. Tick only the extra fittings you want to compare.
 - Check the rope label or invoice for material, braid and diameter. The cover may hide a different core. If you choose a custom rope, you will need the maker’s stretch figures.
 - Choose how the mainsheet attaches to the boat. A traveller is a car that slides along a track. A bridle has two legs that meet above the deck. With two independent sheets, choose the block you measure to. For roll, the estimator assumes only one sheet takes the load.
 - Select a shroud check only if you have the rig measurements. You may need the chainplate position for this check even if the preventer goes elsewhere.
 - Choose up to three reefs. Choose the sail setting to show in the pictures. Tick the lazybag option if fitted. Its weight and windage are estimates.
-- Check the boom and sail materials against your records. Pick the snubber type if you use one. Select the vang only if it pulls the boom down. The estimator assumes the topping lift is slack.
+- Check the boom and sail materials against your records. Select the snubber type if you use one. Select the vang only if it pulls the boom down. The estimator assumes the topping lift is slack.
 
-Leave the specialist settings closed for a normal comparison. You do not need to measure an angle.
+Leave the specialist settings closed for a normal comparison. The estimator derives angles from distances.
 
 ## 2. Make key measurements
 
@@ -57,7 +57,7 @@ Start under the boom where the mainsheet attaches. Measure in a straight line to
 | Fixed block | Centre of the lower block |
 | Bridle | Where the legs meet. Use a recorded position under load. |
 
-Sometimes two boom positions fit. Pick the tip distance that matches your boat in the top view. If unsure, choose **Boom tip to boat centreline**. Measure sideways and level from the tip to the centreline. On a catamaran the centreline is halfway between the hulls.
+Sometimes two boom positions fit. Select the tip distance that matches your boat in the top view. If unsure, choose **Boom tip to boat centreline**. Measure sideways and level from the tip to the centreline. On a catamaran the centreline is halfway between the hulls.
 
 ### Measure the preventer
 
@@ -106,11 +106,13 @@ For a winch return, include the winch position. If using the shroud check, find 
 
 ### Wind and reefs
 
-Use apparent wind speed (AWS), the wind felt aboard. True wind speed (TWS) can be higher when running downwind. For example, with 30 knots of true wind directly behind you, slowing from 8 to 2 knots takes AWS from 22 to 28 knots. Use the same speed reference for both readings. Once the boat turns, use the instruments.
+The [full main example](https://nfbr.net/boom-preventer/#broach) starts directly downwind at 25 kn apparent wind and 12 kn boat speed. The estimated true wind is 37 kn. At 5 kn boat speed the apparent wind would be 32 kn on the original heading. With the apparent wind 15° past alignment with the boom, the Lagoon 450F example gives about 34.1 kn at the catch. Each column compares a separate catch at the same backed sail angle. The model assumes steady true wind and excludes bow impact, deceleration forces and rotation during the catch.
 
-Enter 0 for tip travel if the preventer is tight. If loose, estimate how far the tip moves before the rope goes tight. Try different estimates if unsure.
+Use apparent wind speed (AWS), the wind felt aboard. True wind speed (TWS) can be higher when running downwind. For example, with 30 knots of true wind directly astern, slowing from 8 to 2 knots takes AWS from 22 to 28 knots. Use the same speed reference for both readings. Once the boat turns, use the instruments.
 
-Set the full-main wind speed first. **Same load at** gives the wind speed for each reef that produces the same estimated preventer pull. It cannot tell you when to reef. Move the graph slider to compare loads at the same wind speed. Dashed lines are entered limits. Dotted lines are breaking loads. Gaps mean the estimator could not find a result.
+Enter 0 for tip travel if the preventer is tight. If loose, estimate how far the tip moves before the rope goes tight. Where travel is uncertain, compare a range of distances.
+
+Set the full-main wind speed first. **Same load at** gives the wind speed for each reef that produces the same estimated preventer pull. Follow the vessel’s reefing guidance. Move the graph slider to compare loads at the same wind speed. Dashed lines are entered limits. Dotted lines are breaking loads. Gaps mean the estimator could not find a result.
 
 ### Slatting in swell
 
@@ -130,7 +132,9 @@ The specialist force, speed and energy settings are assumptions unless you have 
 
 New setups and Reset use the [Lagoon 450F](https://nfbr.net/boom-preventer/#lagoon450f) with an example new 12 mm polyester preventer and two bowlines. Check the actual line and both ends. Existing saved setups keep their settings.
 
-Choose **Check knots, eyes and age** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from knots, eyes and age** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
+Choose **Review rope strength** in Setup or open **Rope strength and working limits** in step 2. Choose **Estimate from connections and condition** for a comparison without percentages. If unsure, select unknown. The example for two to four years in sun applies only to polyester double braid. Never assume age alone determines remaining strength.
+
+The **25% warning** appears when estimated line tension reaches one quarter of the original breaking strength. The estimator uses the documented unspliced minimum in percentage mode. Otherwise it uses the published minimum, the published average where no minimum is available, or a supplied original rating for a custom line. An unknown rating leaves the warning unavailable. Failure can occur below 25%. Check the working load limit and the remaining strength separately. The warning applies to line tension. A turning block carries the combined pull of both legs.
 
 A spliced reference already includes the eye. The weaker end governs. The lower estimate appears in checks and under **Show breaking forces**. It cannot establish a working limit. Stop using suspect rope and seek qualified advice. Enter verified working limits last. Changing the rope strength assumptions clears the rope working limit.
 

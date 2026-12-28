@@ -308,17 +308,18 @@
         </div>
         <h1>Platino and amidships preventers</h1>
         <p>
-          A rope can be very tight and still do little to stop the boom swinging
-          in. What changes when the deck fitting is farther out on a catamaran?
+          The position of the deck fitting affects how much tension the
+          preventer needs to hold the boom out. This study compares the Lagoon
+          450F with an illustrative monohull.
         </p>
-        <a href="#compare">Try the catamaran comparison ↓</a>
+        <a href="#compare">Compare deck fitting positions</a>
       </div>
     </header>
     <main>
       <section class="split">
         <div>
           <div class="over">01 &nbsp; The investigation</div>
-          <h2>What happened on Platino?</h2>
+          <h2>The Platino accident</h2>
           <p>
             On passage from New Zealand to Fiji, <em>Platino</em> turned sharply
             to starboard in heavy weather. The wind pushed on the other side of
@@ -345,18 +346,19 @@
         </div>
         <figure>
           <div class="over">Figure 7 &nbsp; / &nbsp; Plan view only</div>
-          <h2>Why a small angle matters</h2>
+          <h2>Preventer angle and line tension</h2>
           <p>
-            Imagine looking straight down. As the rope lines up with the boom,
-            less of its pull acts sideways.
+            Viewed from above, a preventer that runs nearly parallel to the boom
+            has little leverage against an inward swing.
           </p>
           <div id="angle"></div>
           <div id="contrast" class="readout"></div>
           <figcaption>
             Maritime NZ estimated about 6° for the actual route and 27° for a
-            possible bow route. This curve uses those approximate angles. It
-            leaves out nearly two metres of height difference, rope stretch and
-            the moving boom. These are ratios, not measured accident loads.
+            possible bow route. The graph shows the ratio of line tension to
+            sideways force at each angle. It excludes the vertical separation of
+            nearly two metres, line stretch and boom movement. Actual tension
+            during the accident is unknown.
           </figcaption>
         </figure>
       </section>
@@ -372,11 +374,11 @@
           <div class="over">02 &nbsp; Controlled comparison</div>
           <button id="reset">Reset Lagoon 450F</button>
         </div>
-        <h2>Lagoon 450F · Does a wider deck help?</h2>
+        <h2>Lagoon 450F and monohull comparison</h2>
         <p>
-          Here <b>amidships</b> means a fitting near the middle of the boat’s
-          length. <b>Mid-boom</b> means the rope attaches halfway along the
-          boom. Change one at a time to see the difference.
+          An <b>amidships</b> fitting sits near the middle of the boat’s length.
+          <b>Mid-boom</b> means the rope attaches halfway along the boom. Adjust
+          each position separately.
         </p>
         <div class="readout">
           <b>Published</b> · Lagoon 450F, <span id="publishedSize"></span>.
@@ -407,27 +409,27 @@
             <figcaption>
               Schematic top view · Bow to the left. The dots set the fitting
               positions. Hull outlines are illustrative. The blue line is the
-              boom. The downward drop is included in the calculations below.
+              boom. The estimates include the vertical drop to the fitting.
             </figcaption>
           </figure>
         </div>
         <div class="legend">
-          <b class="cat">450F-based catamaran</b
-          ><b class="mono">Narrower monohull</b>
+          <b class="cat">Lagoon 450F reference</b
+          ><b class="mono">Illustrative monohull</b>
         </div>
         <div id="insight" class="readout" aria-live="polite"></div>
         <div class="table" id="numbers"></div>
         <p class="small">
           The top-view angle is the smaller angle between the rope and boom
           lines. Downward pull is the vertical part of the rope tension on the
-          boom. The rope can pull down hard even when it barely resists the
-          swing.
+          boom. A steep lead can place a substantial downward load on the boom
+          while providing little resistance to an inward swing.
         </p>
       </section>
       <div class="plots">
         <article>
           <div class="over">03 &nbsp; Move the deck fitting</div>
-          <h2>Forward or amidships?</h2>
+          <h2>Deck fitting position</h2>
           <p>
             Move the fitting aft on a narrow boat and the rope can line up with
             the boom.
@@ -438,46 +440,48 @@
         </article>
         <article>
           <div class="over">04 &nbsp; Move the boom attachment</div>
-          <h2>Mid-boom or farther out?</h2>
+          <h2>Boom attachment position</h2>
           <p>
-            Keep the same turning force. Moving the attachment changes both the
+            At a constant turning moment, moving the attachment changes both the
             leverage and the direction of the rope.
           </p>
           <div id="spar"></div>
           <div id="slideR"></div>
           <p class="small">
-            This sweep holds the vertical drop fixed to isolate leverage and
-            ignores boom bending. Your spar and its fittings may not be designed
-            for the position shown.
+            The graph assumes a constant vertical drop and excludes boom
+            bending. Check the approved attachment positions with the spar
+            manufacturer.
           </p>
         </article>
       </div>
       <section>
-        <h2>Read the curves</h2>
+        <h2>Interpreting the load graphs</h2>
         <p id="cap"></p>
         <p>
-          Extra width can help when it puts the deck fitting farther from the
-          line of the boom. It can also make a smaller difference, or work
-          against you, as the boom swings out. The hull type alone tells you
-          very little. Check the actual deck point and vertical drop.
+          Moving the fitting outboard changes the angle between the preventer
+          and the boom. As the line approaches parallel with the boom, tension
+          rises for the same turning moment. A greater vertical drop also
+          increases tension.
         </p>
         <p>
-          With a return to the cockpit, both sides of the rope pull on the
-          turning block. The graphs show rope tension. Use the main estimator to
-          compare the pull on the fitting and the effects of stretch.
+          The graphs show preventer tension. Where the line returns to a cockpit
+          winch, both sections of line load the turning block. The main
+          estimator includes the combined load on the fitting and the effect of
+          line stretch.
         </p>
       </section>
       <section id="own" hidden></section>
       <section>
-        <h2>What the examples leave out</h2>
+        <h2>Assumptions and limitations</h2>
         <p>
-          The same sideways push acts on both boats. Both examples use the same
-          small boom rise and an upright hull. They do not simulate heel, roll,
-          gusts, slack, initial tension, chafe, shock or failure. The comparison
-          monohull is fictional. Neither hull represents <em>Platino</em>.
+          Both examples assume an upright hull, a slight rise in the boom and
+          the same steady lateral force. The model excludes heel, roll, gusts,
+          slack, initial tension, chafe, shock and component failure. The
+          monohull is illustrative. The dimensions of <em>Platino</em> are
+          excluded from this comparison.
         </p>
         <details>
-          <summary>How the numbers are calculated</summary>
+          <summary>Estimation method</summary>
           <p>
             The first graph uses 1 ÷ sin(angle) in a flat plan. For the other
             graphs, take the straight 3D rope from the boom attachment to the
@@ -493,7 +497,7 @@
             tension times vertical drop divided by rope length.
           </p>
         </details>
-        <h3>Read the sources</h3>
+        <h3>Sources</h3>
         <p>
           <a
             href="https://safety4sea.com/wp-content/uploads/2018/07/Maritime-NZ-Platino-Accident-Final-Report-2018_07.pdf#page=29"
@@ -795,12 +799,12 @@
             ];
           });
           box.innerHTML =
-            '<div class="over">05 &nbsp; From the estimator</div><h2>Your selected deck positions</h2><p>' +
+            '<div class="over">05 &nbsp; From the estimator</div><h2>Selected deck positions</h2><p>' +
             (params.get("boat") === "450F"
               ? "Lagoon 450F reference or edits · "
               : "Custom setup · ") +
             Math.max(0, Math.min(247, Math.trunc(+params.get("checks") || 0))) +
-            " fields marked measured across the setup. This table uses the starting positions when you opened this page. Check for example values. The sliders above do not change this imported geometry.</p><p>For comparison, the same sideways push of " +
+            " fields marked measured across the setup. The table retains the positions imported from the estimator. Check which values are still estimates.</p><p>For comparison, the same lateral force of " +
             load(100) +
             " at " +
             dist(4) +
@@ -849,7 +853,7 @@
         el("fixed").textContent =
           "Both examples have a " +
           dist(ref.L) +
-          " boom. Imagine a steady sideways push of " +
+          " boom. Each model applies a steady lateral force of " +
           load(100) +
           " at " +
           dist(4) +
@@ -882,9 +886,9 @@
           el(key + "Plot").value = value(key);
           el(key + "Value").textContent = el("out" + key).textContent;
           el(key + "Reading").innerHTML =
-            '<b class="cat">Cat · ' +
+            '<b class="cat">Catamaran · ' +
             (wide.t === null ? "No resistance" : load(wide.t)) +
-            '</b> &nbsp; <b class="mono">Mono · ' +
+            '</b> &nbsp; <b class="mono">Monohull · ' +
             (narrow.t === null ? "No resistance" : load(narrow.t)) +
             "</b>";
         }
@@ -895,17 +899,17 @@
         ]);
         el("insight").textContent =
           wide.t === null
-            ? "Neither rope pulls the boom away from the centreline here."
+            ? "At this position neither preventer resists inward boom movement."
             : narrow.t === null
-              ? "Only the wider lead resists inward swing here. The narrower lead has reached or crossed the boom line."
-              : "For this position the catamaran line carries " +
+              ? "The catamaran preventer resists inward movement. The monohull preventer has reached or crossed the line of the boom."
+              : "Estimated tension on the catamaran is " +
                 load(wide.t) +
-                " and the monohull line carries " +
+                " and on the monohull it is " +
                 load(narrow.t) +
                 ". " +
                 (abs(wide.t / narrow.t - 1) < 0.005
                   ? "The tensions are nearly equal."
-                  : "The wider lead needs " +
+                  : "The catamaran requires " +
                     round(abs(wide.t / narrow.t - 1) * 100) +
                     "% " +
                     (wide.t < narrow.t ? "less" : "more") +
@@ -940,15 +944,15 @@
           axis,
         );
         el("deckText").textContent =
-          "With the same boom angle, the mono loses its resisting pull at " +
+          "At this boom angle the preventer ceases to resist inward movement on the monohull at " +
           position(n / Math.tan(a)) +
-          " and the cat at " +
+          " and on the catamaran at " +
           position(w / Math.tan(a)) +
           ". These points can lie beyond the chart.";
         el("cap").textContent =
-          "Solid teal is the catamaran. Dashed orange is the monohull. The vertical marker follows your selection. Curves stop above " +
+          "The vertical marker shows the selected position. Each curve ends where tension exceeds " +
           load(1200) +
-          " or when the rope can no longer resist the swing. A missing curve does not mean zero load.";
+          " or the preventer can no longer resist the boom moving inboard.";
         own();
       }
       el("angle").innerHTML = graph(
@@ -959,14 +963,14 @@
         [90, 75, 60, 45, 30, 15, 5].map((v) => [v, v + "°"]),
         [[mult, navy, ""]],
         null,
-        "Times the sideways push",
+        "Tension / lateral force",
       );
       el("contrast").innerHTML =
         "<b>6° → " +
         mult(6).toFixed(2) +
         "× &nbsp; · &nbsp; 27° → " +
         mult(27).toFixed(2) +
-        "×</b><br>For the same sideways push at the same point, the 6° lead needs about " +
+        "×</b><br>For the same lateral force at the same point, the 6° lead needs about " +
         (mult(6) / mult(27)).toFixed(1) +
         " times the tension of the 27° lead.";
       el("settings").innerHTML = controls

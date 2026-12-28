@@ -1,6 +1,6 @@
 # Lagoon 450F reference boat
 
-[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=031)
+[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf?v=032)
 
 **No dimensions were measured aboard a boat for this preset.** It illustrates how lead geometry affects tension. Verify your own rig, including the exact fitting, backing and approved load directions. No fitting shown here is endorsed for use as a preventer.
 
@@ -8,7 +8,7 @@
 
 The [Lagoon 450F owner's manual, PDF page 13](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=13) gives overall length 13.96 m and beam 7.87 m. The [sail plan, PDF page 34](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=34) gives 82.5 m² for the standard main and 85 m² for the optional square top. Select the sail that is actually fitted.
 
-Rig dimensions in metres are I 17.746, J 4.698, P 17.653 and E 6.630. [E starts at the aft face of the mast](https://www.uksailmakers.com/encyclopedia/rig-dimensions/). Our boom readings start at the gooseneck pin. We use J only as a horizontal approximation for the forward reference mark. Check the actual tack pin and its height before using tape triangulation.
+Rig dimensions in metres are I 17.746, J 4.698, P 17.653 and E 6.630. [E starts at the aft face of the mast](https://www.uksailmakers.com/encyclopedia/rig-dimensions/). Boom readings start at the gooseneck pin. J approximates the horizontal distance to the forward reference mark. Check the actual tack pin and its height before using tape triangulation.
 
 ## Estimates from the drawings
 
@@ -33,7 +33,7 @@ Fitting identities are tentative. The model mirrors side distances. The visible 
 
 Crop (145,370,413,502) at 4 pixels per point. Hull ends x 45 and 965 give 65.9 pixels/m. Bow is right. The mast front at deck level is near (645,249). Heights are positive upwards.
 
-| Feature | Approximate pick | Estimate (m) |
+| Feature | Drawing reference | Estimate (m) |
 |---|---|---|
 | Gooseneck vicinity | 604,134 | 0.6 aft of mast front, 1.75 above zero |
 | Boom end | 149,119 | 6.9 from the gooseneck pivot, rising 0.2 |
