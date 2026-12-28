@@ -2,7 +2,15 @@
 
 [Open the estimator](https://nfbr.net/boom-preventer/) or download index.html and open it locally. No server, build step or dependencies are required. The app saves complete inputs and the current step in local browser storage. Save file downloads a JSON backup. Copy setup link embeds all values in a URL fragment. Anyone with the link can read them. Shared setups update their own URL as you edit and leave the ordinary local setup untouched. Copy the revised link before closing the tab.
 
-**Experimental engineering model.** The defaults are fictional. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
+**Experimental engineering model.** New sessions use an illustrative Lagoon 450F with published dimensions, scaled drawing estimates and assumptions. No full-scale load validation has been performed. Do not select equipment or assess a safe wind limit from these estimates. Consult a qualified marine rigger.
+
+## Taking readings aboard
+
+On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
+
+For paper, [print the four-page worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Bring pages 1-3 on deck and finish page 4 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+
+[Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
 ## Platino and amidships preventers
 
@@ -36,7 +44,7 @@ The boom underside at the pin station is modelled at the pin height. Let R be ho
 
 Two reflected positions normally fit. The model assumes the lead resisting inward swing. Confirm the plotted side and fore-and-aft position. Use an independent deck survey if the lead is uncertain or almost aligned. A change of boom position requires fresh spans. A deck survey keeps the fitting fixed across different boom positions.
 
-Older setups keep their original survey and stored measurements. Select any extra routes again to include them in comparisons. New examples use the forward cleat alone with the shroud check off. Enable that check when rig measurements are available.
+Older setups keep their original survey and stored measurements. Select any extra routes again to include them in comparisons. The Lagoon example compares the forward and centre cleats with the shroud check off. Enable that check when rig measurements are available.
 
 ## Model
 

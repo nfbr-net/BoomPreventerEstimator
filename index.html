@@ -981,6 +981,312 @@ SOFTWARE.
         display: block !important;
       }
     }
+    #sourceBox summary {
+      gap: 6px;
+      padding: 6px 0;
+    }
+    #sourceCount {
+      white-space: nowrap;
+    }
+    #sourceBox p {
+      margin: 7px 0;
+    }
+    #sailOptions button {
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .sourceCell {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      gap: 4px;
+    }
+    .sourceCell:has(> label[hidden]) {
+      display: none;
+    }
+    .sourceCell button {
+      font-size: 11px;
+      padding: 3px 5px;
+      color: #355872;
+      align-self: start;
+    }
+    .origin {
+      font-size: 11px;
+      font-weight: 700;
+      color: #6c5229;
+      align-self: start;
+      background: #fff0d2;
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+    .Published {
+      color: #126332;
+      background: #def5e6;
+    }
+    .Estimated {
+      background: #ffedc1;
+      color: #734608;
+    }
+    .Measured {
+      background: #deecff;
+      color: #184e91;
+    }
+    .Calculated,
+    .Changed,
+    .Edited,
+    .Unverified {
+      background: #e8eef4;
+      color: #405976;
+    }
+    #sourceBox {
+      margin: 0 16px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 9px;
+      background: #edf5f6;
+      border-radius: 8px;
+    }
+    #sourceBox summary {
+      color: #075955;
+      font-weight: 700;
+    }
+    #sourceBox a {
+      color: #006761;
+    }
+    #sourceReport {
+      font-size: 12px;
+      color: #4a6579;
+      padding: 10px 16px;
+    }
+    @media print {
+      .sourceCell button {
+        display: none;
+      }
+    }
+
+    .phone {
+      display: none;
+    }
+    .paperBar {
+      padding: 2px 18px 12px;
+      font-size: 13px;
+    }
+    .paperBar a {
+      color: #006e69;
+      font-weight: 650;
+    }
+    @media print {
+      .paperBar,
+      .phone {
+        display: none !important;
+      }
+    }
+    @media screen and (max-width: 780px) {
+      .phone {
+        display: block;
+      }
+      #deckJump {
+        margin: 12px;
+        color: #006861;
+        max-width: calc(100% - 24px);
+      }
+      header {
+        padding: 9px 12px;
+        gap: 6px;
+      }
+      header > svg {
+        width: 26px;
+      }
+      h1 {
+        font-size: clamp(14px, 4.4vw, 19px);
+        flex: 1;
+      }
+      #tools {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      #tools:not(.opened) > :not(#unitSwitch):not(#study) {
+        display: none;
+      }
+      #tools button,
+      #moreTools,
+      #tools a,
+      .paperBar button,
+      #reset,
+      aside button,
+      .steps button {
+        min-height: 44px;
+      }
+      #tools a {
+        display: flex;
+        align-items: center;
+      }
+      #tools button {
+        font-size: 14px;
+      }
+      .caution {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+      .steps {
+        width: 96%;
+        margin: 8px auto;
+        gap: 1px;
+        padding: 3px;
+      }
+      .steps button {
+        font-size: 14px;
+        padding: 7px 0;
+      }
+      main {
+        width: 96%;
+        margin: 8px auto;
+      }
+      #form {
+        max-height: none;
+        overflow: visible;
+      }
+      aside {
+        overflow: visible;
+      }
+      .paperBar {
+        padding: 0 12px 10px;
+        gap: 5px;
+      }
+      .paperBar button,
+      #groupNext {
+        background: #007a78;
+        color: #fff;
+      }
+      .fields,
+      #form .fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 12px;
+      }
+      #form .fittingInputs {
+        padding: 0;
+      }
+      #form label,
+      #groupNav label {
+        font-size: 15px;
+        line-height: 1.35;
+      }
+      #form input:not([type="checkbox"]),
+      #form select,
+      #groupPick {
+        font-size: 16px;
+        min-height: 48px;
+        max-width: 100%;
+        padding-left: 12px;
+      }
+      #form input[type="checkbox"] {
+        width: 24px !important;
+        height: 24px;
+        vertical-align: middle;
+      }
+      #form i {
+        top: 13px;
+      }
+      #form p,
+      #form .fields p,
+      .tabs button {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      #form .sectionHead {
+        font-size: 18px !important;
+        font-weight: bold;
+        color: #163d53;
+        border-top: 1px solid #c7d8e0;
+        padding-top: 16px;
+      }
+      .sourceCell {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 4px 8px;
+      }
+      .sourceCell > label {
+        grid-column: 1/-1;
+      }
+      .origin {
+        align-self: center;
+        justify-self: start;
+        font-size: 13px;
+        padding: 4px 9px;
+      }
+      .sourceCell button {
+        font-size: 14px;
+        min-height: 44px;
+        padding: 6px 12px;
+        color: #006861;
+        border-color: #91c6c2;
+      }
+      #sourceBox {
+        margin: 0 12px 12px;
+        font-size: 14px;
+      }
+      #groupNav {
+        background: #f0f8f7;
+        padding: 10px 12px;
+        scroll-margin-top: 5px;
+      }
+      #groupPick {
+        margin: 5px 0;
+      }
+      #groupProgress {
+        font-size: 13px;
+      }
+      #groupNav button {
+        background: none;
+        border: 0;
+        color: #006760;
+      }
+      .measuring #panel2 > details:not(.currentGroup),
+      .measuring .actions,
+      .measuring #panel2 > details > summary {
+        display: none;
+      }
+      #panel2 > details {
+        border-top: 0;
+      }
+      #phoneMove {
+        display: flex;
+        gap: 10px;
+        position: sticky;
+        bottom: 0;
+        z-index: 4;
+        background: white;
+        border-top: 1px solid var(--line);
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        border-radius: 0 0 12px 12px;
+      }
+      #phoneMove button {
+        flex: 1;
+        min-height: 48px;
+        font-size: 15px;
+      }
+      #backField {
+        margin: 0 14px 12px;
+        color: #006760;
+      }
+      input,
+      select {
+        scroll-margin: 76px 0;
+      }
+      .views {
+        grid-template-columns: 1fr;
+      }
+      figure:first-child {
+        grid-column: 1;
+      }
+      figure:nth-child(n + 2) {
+        height: 49vw;
+      }
+    }
   </style>
   <header>
     <svg width="37" height="37" viewBox="0 0 40 40">
@@ -994,7 +1300,15 @@ SOFTWARE.
       />
     </svg>
     <h1>Boom Preventer Estimator</h1>
-    <nav>
+    <button
+      class="phone"
+      id="moreTools"
+      aria-expanded="false"
+      aria-controls="tools"
+    >
+      Tools
+    </button>
+    <nav id="tools">
       <input type="hidden" id="us" />
       <button
         id="unitSwitch"
@@ -1053,7 +1367,28 @@ SOFTWARE.
         Use feet and inches (6′ 2 1/2″) or decimal feet. For rope diameters and
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
+      <div class="row paperBar">
+        <a href="worksheet.pdf" target="_blank" rel="noopener"
+          >Printable measurement sheet ↗</a
+        ><button type="button" class="phone" onclick="go(2);scrollGroup()">
+          Measure →
+        </button>
+      </div>
+      <div class="phone" id="groupNav" hidden>
+        <label for="groupPick">Choose a measurement</label
+        ><select id="groupPick"></select>
+        <div class="row">
+          <small id="groupProgress"></small
+          ><button onclick="by('sourceReport').scrollIntoView({block:'start'})">
+            Check drawing ↓
+          </button>
+        </div>
+      </div>
       <div id="form"></div>
+      <div class="phone row" id="phoneMove" hidden>
+        <button id="groupBack">← Back</button
+        ><button id="groupNext">Next →</button>
+      </div>
       <div class="row pad actions">
         <button id="previous" onclick="go(stage-1)">Back</button
         ><button id="next" onclick="stage===3?print():go(stage+1)"></button>
@@ -1061,6 +1396,10 @@ SOFTWARE.
     </aside>
     <section>
       <article>
+        <p id="sourceReport"></p>
+        <button class="phone" id="backField" onclick="scrollGroup()" hidden>
+          ↑ Back to measurements
+        </button>
         <div class="row pad">
           <div>
             <h2>Rig geometry</h2>
@@ -2300,6 +2639,8 @@ SOFTWARE.
         u = units[k],
         f = factor(u);
       const fractional = us && ["m", "mm"].includes(u);
+      if (u !== undefined)
+        el.inputMode = fractional || limits[k][0] < 0 ? "text" : "decimal";
       if (["m", "mm"].includes(u)) el.type = fractional ? "text" : "number";
       if (u !== undefined) {
         el.min = limits[k][0] * f;
@@ -2418,6 +2759,7 @@ SOFTWARE.
         "</label>";
     });
     html += "</div></details>";
+    html += '<p class="phone sectionHead">Preventer rope</p>';
     menu("rope", "Preventer rope construction", [
       "Custom with known stretch",
       "Polyester / Dacron double braid · XLS3",
@@ -2440,6 +2782,7 @@ SOFTWARE.
     );
     html +=
       '<p><button type="button" onclick="glossary(\'rope\')">Rope terminology</button></p>';
+    html += '<p class="phone sectionHead">Mainsheet and traveller</p>';
     menu("sheetType", "Mainsheet arrangement", [
       "Traveller",
       "Twin independent sheets · no track",
@@ -2463,6 +2806,7 @@ SOFTWARE.
       2,
     );
 
+    html += '<p class="phone sectionHead">Sail and gear</p>';
     menu("reefCount", "Reefs to compare", [
       "None · full main only",
       "One",
@@ -2783,6 +3127,8 @@ SOFTWARE.
     });
 
     start("Check sail and reef sizes", true);
+    html +=
+      '<div id="sailOptions" class="wide"><p>Published 450F mainsail options</p><button type="button" onclick="setLagoonSail(82.5)" id="full450"></button> <button type="button" onclick="setLagoonSail(85)" id="square450"></button></div>';
     field("area0", "Full main area", 52, "m²");
     hint(
       "Use the full mainsail area on the sail plan or invoice. Include the curved part of the back edge. Leave out the headsail.",
@@ -2953,18 +3299,184 @@ SOFTWARE.
       "Results update as you type. Select an attachment in the table to compare it in the diagrams.",
     );
     html += '<p id="summary"></p></div>';
-    by("form").innerHTML = html;
+    by("form").innerHTML =
+      '<details id="sourceBox"><summary><span id="sourceName"></span><span id="sourceCount"></span></summary><p><b>Published</b> comes from the manual. <b>Estimated</b> comes from scaling drawings. <b>Calculated</b> combines other readings. <b>Assumed</b> is an example, including the preventer attachment. Check all unmarked settings. The 450F uses deck offsets to keep the fittings fixed as the boom moves. Calculated readings are for the original setup. Recheck them when anything moves.</p><p>Only press <b>Mark measured</b> after checking a reading aboard. Editing a number alone leaves it unverified. The count includes hidden fields.</p><p><a target="_blank" rel="noopener" href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/LAGOON-450F.md">Drawing scales and sources ↗</a> · <a href="#lagoon450f" target="_blank" rel="noopener">Open fresh Lagoon 450F ↗</a></p></details>' +
+      html;
     if (by("rope").options)
       for (const i of [1, 2, 4, 5, 3, 0])
         by("rope").append(
           by("rope").querySelector('option[value="' + i + '"]'),
         );
     let stage = 1;
+
+    let groupIndex = 0;
+    const phone = () => !!window.matchMedia?.("(max-width:780px)").matches;
+    function scrollGroup() {
+      by("groupNav").scrollIntoView?.({ block: "start" });
+    }
+    function groups() {
+      return [...by("panel2").children].filter((d) => d.tagName === "DETAILS");
+    }
+    const groupNames = [
+      "Boom points",
+      "Mainsheet distance",
+      "Preventer distances",
+      "Traveller or lower blocks",
+      "Mast, hull and heights",
+      "Deck fittings and winch",
+      "Sail and reefs",
+      "Rope and snubber",
+      "Working limits (optional)",
+    ];
+    function phoneLayout() {
+      if (!document.createElement) return;
+      const active = phone() && stage === 2;
+      document.body.classList.toggle("measuring", active);
+      by("groupNav").hidden =
+        by("phoneMove").hidden =
+        by("backField").hidden =
+          !active;
+
+      for (const [id, short, long] of [
+        ["step1", "1 · Setup", "1   Ask questions"],
+        ["step2", "2 · Measure", "2   Make key measurements"],
+        ["step3", "3 · Results", "3   Calculate / Display"],
+      ])
+        by(id).textContent = phone() ? short : long;
+      by("stageName").textContent = phone()
+        ? ["Boat and setup", "Measurements", "Wind and results"][stage - 1]
+        : ["Ask questions", "Make key measurements", "Calculate / Display"][
+            stage - 1
+          ];
+      by("groupNav").previousElementSibling.querySelector("button").hidden =
+        stage !== 1;
+      if (!active) return;
+      const sections = groups(),
+        available = sections
+          .map((el, i) => (el.hidden ? -1 : i))
+          .filter((i) => i >= 0);
+      if (!available.includes(groupIndex))
+        groupIndex = available.find((i) => i > groupIndex) ?? available[0];
+      const select = by("groupPick"),
+        code = available.join("-");
+      if (select.dataset.list !== code) {
+        select.innerHTML = available
+          .map(
+            (i, n) =>
+              '<option value="' +
+              i +
+              '">' +
+              (n + 1) +
+              " / " +
+              available.length +
+              " · " +
+              groupNames[i] +
+              "</option>",
+          )
+          .join("");
+        select.dataset.list = code;
+      }
+      select.value = groupIndex;
+      const current = sections[groupIndex];
+      sections.forEach((e) =>
+        e.classList.toggle("currentGroup", e === current),
+      );
+      current.open = true;
+      const visible = [...current.querySelectorAll(".sourceCell")].filter(
+        (c) => !c.querySelector("label").closest("[hidden]"),
+      );
+      const count = visible.filter((c) => c.querySelector(".Measured")).length;
+      by("groupProgress").textContent = visible.length
+        ? count + " of " + visible.length + " marked measured"
+        : "Check setup below";
+      const deckJump = by("deckJump");
+      deckJump.hidden =
+        groupIndex !== 2 ||
+        !available.includes(5) ||
+        ![0, 1, 2, 3].some(
+          (i) =>
+            !by("directGroup" + i).hidden && by("direct" + i).value === "0",
+        );
+      const index = available.indexOf(groupIndex);
+      by("groupBack").textContent = index === 0 ? "← Setup" : "← Previous";
+      by("groupNext").textContent =
+        index === available.length - 1 ? "See results →" : "Next group →";
+      by("groupBack").onclick = () =>
+        index ? chooseGroup(available[index - 1]) : go(1);
+      by("groupNext").onclick = () =>
+        index === available.length - 1
+          ? go(3)
+          : chooseGroup(available[index + 1]);
+    }
+    function chooseGroup(i) {
+      groupIndex = i;
+      phoneLayout();
+      scrollGroup();
+      try {
+        window.sessionStorage.setItem("nfbr.450.group", String(i));
+      } catch {}
+    }
+    function setupMobile() {
+      if (!document.createElement) return;
+      try {
+        groupIndex =
+          Number(window.sessionStorage.getItem("nfbr.450.group")) || 0;
+      } catch {}
+      const jump = document.createElement("button");
+      jump.id = "deckJump";
+      jump.type = "button";
+      jump.textContent = "Using deck marks? Enter deck distances →";
+      jump.hidden = true;
+      jump.onclick = () => chooseGroup(5);
+      groups()[2].append(jump);
+      const picker = document.createElement("select");
+      picker.className = "phone";
+      picker.setAttribute("aria-label", "Jump to setup questions");
+      const targets = [...by("panel1").querySelectorAll(".sectionHead")];
+      picker.innerHTML =
+        '<option value="">Jump to setup questions…</option>' +
+        targets
+          .map(
+            (e, i) =>
+              '<option value="' + i + '">' + e.textContent + "</option>",
+          )
+          .join("");
+      picker.onchange = () => {
+        targets[picker.value]?.scrollIntoView({ block: "start" });
+        picker.value = "";
+      };
+      by("panel1").prepend(picker);
+      by("groupPick").onchange = (e) => chooseGroup(+e.target.value);
+      by("moreTools").onclick = () =>
+        by("moreTools").setAttribute(
+          "aria-expanded",
+          String(by("tools").classList.toggle("opened")),
+        );
+      window
+        .matchMedia?.("(max-width:780px)")
+        .addEventListener?.("change", phoneLayout);
+      by("form").addEventListener("focusin", (e) => {
+        const input = e.target;
+        if (
+          phone() &&
+          input.tagName === "INPUT" &&
+          ["number", "text"].includes(input.type)
+        ) {
+          requestAnimationFrame(() => {
+            if (input === document.activeElement) input.select();
+          });
+        }
+      });
+    }
     function jumpTo(id) {
       go(id === "rope" ? 1 : 2);
       const field = by(id);
       const container = field.closest("details");
-      if (container) container.open = true;
+      if (container) {
+        container.open = true;
+        if (phone() && stage === 2 && groups().includes(container))
+          chooseGroup(groups().indexOf(container));
+      }
       field.scrollIntoView({ block: "center" });
       field.focus({ preventScroll: true });
     }
@@ -2988,10 +3500,19 @@ SOFTWARE.
       by("results").hidden = n !== 3;
       by("form").scrollTop = 0;
       update();
-      window.scrollTo?.(0, 0);
+      if (phone() && n === 2) scrollGroup();
+      else window.scrollTo?.(0, 0);
     }
     let boat = 0;
     function apply(d) {
+      isLagoon = d.reference === "450F" && !d.boat;
+      measured = {};
+      edited = {};
+      for (const k of sourceFields) {
+        if (d.measured?.[k] === d[k] && Number.isFinite(d[k]))
+          measured[k] = d[k];
+        if (d.edited?.[k] === true) edited[k] = true;
+      }
       by("sourceModes").open = by("physics").open = !!(
         d.drive ||
         d.energyMode ||
@@ -3004,7 +3525,11 @@ SOFTWARE.
       update();
     }
     function changeBoat(i) {
-      if (boat !== i) switchRef(i);
+      if (boat !== i) {
+        isLagoon = false;
+        measured = {};
+        switchRef(i);
+      }
       if (i !== boat && Number(by("shock").value) !== 0)
         by("shock").value = i ? 1 : 2;
       boat = i;
@@ -3047,9 +3572,14 @@ SOFTWARE.
           if (!(d[id] >= min && d[id] <= max)) d[id] = defaults[id];
         }
       }
+
+      if (isLagoon && !d.boat) d.reference = "450F";
+      for (const key of Object.keys(measured))
+        if (d[key] !== measured[key]) delete measured[key];
+      if (Object.keys(measured).length) d.measured = { ...measured };
+      if (Object.keys(edited).length) d.edited = { ...edited };
       return d;
     }
-
     const storageKey = "nfbr.boom.v3";
     let ready = false,
       shared = false;
@@ -3120,15 +3650,16 @@ SOFTWARE.
     function restore() {
       ready = false;
       let n = 1,
-        d = newSetup(),
+        d = lagoonSetup(),
         notice = "",
         loaded = false;
-      shared = !!window.location?.hash.startsWith("#setup=");
+      const referenceLink = window.location?.hash === "#lagoon450f";
+      shared = referenceLink || !!window.location?.hash.startsWith("#setup=");
       try {
         const hash = shared
           ? window.location.hash
           : window.localStorage?.getItem(storageKey);
-        if (hash) {
+        if (hash && !referenceLink) {
           [n, d] = decode(hash);
           loaded = true;
         }
@@ -3139,9 +3670,11 @@ SOFTWARE.
       go(n);
       ready = true;
       if (notice) statusText(notice);
+      else if (referenceLink)
+        statusText("Lagoon 450F · edits stay in this link");
       else if (shared) statusText("Shared setup · edits saved in this URL");
       else if (loaded) statusText("✓ Restored from this browser");
-      else statusText("Example setup · edits save in this browser");
+      else statusText("Lagoon 450F · edits save in this browser");
     }
     async function share() {
       const d = read();
@@ -3157,8 +3690,12 @@ SOFTWARE.
     }
     window.onhashchange = restore;
     function resetBoat() {
-      if (confirm("Replace all measurements with the example setup?")) {
-        apply(newSetup());
+      if (
+        confirm(
+          "Replace this setup with the Lagoon 450F reference? Save a file first to keep your changes.",
+        )
+      ) {
+        apply({ ...lagoonSetup(), us });
         go(1);
       }
     }
@@ -6184,6 +6721,8 @@ SOFTWARE.
     // Send only the starting geometry of enabled leads to the separate study.
     function studyLink(d, g) {
       const args = ["us=" + Number(us)];
+      if (d.reference === "450F") args.push("boat=450F");
+      args.push("checks=" + Object.keys(d.measured || {}).length);
       if (g) {
         const eye = g.boom(d.attach),
           reach = hypot(eye[0], eye[1]);
@@ -6197,7 +6736,15 @@ SOFTWARE.
       return "platino.html#" + args.join("&");
     }
     function update() {
+      try {
+        renderSetup();
+      } finally {
+        phoneLayout();
+      }
+    }
+    function renderSetup() {
       let d = read();
+      updateSources(d);
       by("study").href = studyLink(d);
       by("unitSwitch").setAttribute?.("aria-checked", String(!!us));
       by("usNote").hidden = !us;
@@ -7298,6 +7845,38 @@ SOFTWARE.
       }
     }
     by("form").oninput = (e) => {
+      const key = e.target.id;
+      // A different endpoint or vertical datum invalidates that reading, even at the same number.
+      const invalidate = (pattern) => {
+        for (const k of Object.keys(measured))
+          if (pattern.test(k)) delete measured[k];
+      };
+      if (
+        [
+          "side",
+          "car",
+          "leg",
+          "sheetType",
+          "mount",
+          "setback",
+          "block",
+          "tipMethod",
+          "survey",
+          "refType",
+          "trackHeightMode",
+          "trackWidthMode",
+        ].includes(key)
+      )
+        invalidate(
+          /^(span|offset|verticalGap|tz|tx|carDeck|tip|tipDiff|trackWidth|port|star|legSpan|drop|pinSpan|m[0-4]|f[0-4]|baseline|refZ|refDeck|b[0-4]|level)/,
+        );
+      if (["attach", "returning"].includes(key))
+        invalidate(/^(legSpan|drop|pinSpan)/);
+      if (sourceFields.includes(key)) {
+        delete measured[key];
+        edited[key] = true;
+      }
+
       if (e.target.id === "point")
         by("compare" + e.target.value).checked = false;
       if (["reefCount", "knownAreas"].includes(e.target.id)) {
@@ -7458,11 +8037,211 @@ SOFTWARE.
       opened.forEach((el) => (el.open = false));
       if (stage !== 3) resetWind();
     };
+
+    // Standalone pages share one benchmark, checked for equality in test.cjs.
+    const lagoon450 = {
+      loa: 13.96,
+      beam: 7.87,
+      area0: 82.5,
+      L: 6.9,
+      foot: 6.5,
+      block: 6.3,
+      attach: 6,
+      tipDiff: 0.2,
+      offset: 4.5,
+      setback: 0.6,
+      stern: 9,
+      z: 1.75,
+      tx: 7.25,
+      trackWidth: 3.3,
+      carDeck: 0.35,
+      pivotRise: 0.15,
+      x0: 3,
+      y0: 3.7,
+      x1: 1.95,
+      y1: 3.8,
+      x2: -3.95,
+      y2: 3.1,
+      deck0: -1,
+      deck1: -1,
+      deck2: -1,
+      z0: 0.05,
+      z1: 0.05,
+      z2: 0.05,
+      x4: 3.9,
+      y4: 1.9,
+      deck4: 0.35,
+      z4: 0.15,
+    };
+    function lagoonSetup() {
+      const d = {
+        ...newSetup(),
+        ...lagoon450,
+        reference: "450F",
+        mount: 1,
+        rig: 1,
+        trackHeightMode: 1,
+        trackWidthMode: 1,
+        port: 1.65,
+        star: 1.65,
+        tipDeck: -1,
+        refDeck: -1,
+        refZ: 0.1,
+        baseline: Math.hypot(4.698, 0.9),
+        tz: 0.2,
+        compare1: 1,
+        returning: 0,
+        point: 2,
+      };
+      d.tip = d.z + d.tipDiff - d.tipDeck;
+      d.verticalGap = d.z + (d.tipDiff * d.block) / d.L - d.carDeck - 0.05;
+      const aft = Math.sqrt(d.L ** 2 - d.tipDiff ** 2 - d.offset ** 2),
+        k = d.block / d.L;
+      d.span = Math.hypot(
+        k * aft - d.tx + d.setback,
+        k * d.offset - d.star,
+        d.verticalGap - d.pivotRise,
+      );
+      for (let i = 0; i < 4; i++) {
+        // Keep the drawing positions fixed when users change the boom angle.
+        d["direct" + i] = 0;
+        const x = d["x" + i] - d.setback,
+          y = d["y" + i],
+          dz = d.z - d["deck" + i] - d["z" + i],
+          u = d.attach / d.L;
+        d["drop" + i] = dz + u * d.tipDiff;
+        d["pinSpan" + i] = Math.hypot(x, y, dz);
+        d["legSpan" + i] = Math.hypot(
+          x - u * aft,
+          y - u * d.offset,
+          d["drop" + i],
+        );
+      }
+      return d;
+    }
+    const referenceBoat = lagoonSetup();
+    let isLagoon = false,
+      measured = {},
+      edited = {};
+    const sourceFields = Object.keys(units).filter(
+      (k) =>
+        ["m", "m²", "mm"].includes(units[k]) &&
+        !/^(gearAt|slat|chord|roll|heightTest|arm|freeboard|travel|cap|device|snub)/.test(
+          k,
+        ),
+    );
+    const published = ["loa", "beam", "area0"];
+    const scaled = [
+      "trackWidth",
+      "port",
+      "star",
+      "L",
+      "setback",
+      "stern",
+      "z",
+      "tipDiff",
+      "foot",
+      "block",
+      "tx",
+      "carDeck",
+      "x0",
+      "x1",
+      "x2",
+      "y0",
+      "y1",
+      "y2",
+      "deck0",
+      "deck1",
+      "deck2",
+      "x4",
+      "y4",
+      "refDeck",
+    ];
+    const derived =
+      /^(span|verticalGap|tip|baseline|pinSpan[012]|legSpan[012]|drop[012])$/;
+    function sourceFor(d, k) {
+      if (d.measured?.[k] === d[k] && Number.isFinite(d[k])) return "Measured";
+      if (d.edited?.[k]) return "Edited";
+      if (d.reference !== "450F" || d.boat) return "Unverified";
+      if (k === "area0" && d.area0 === 85) return "Published";
+      if (d[k] !== referenceBoat[k]) return "Changed";
+      if (published.includes(k)) return "Published";
+      if (scaled.includes(k)) return "Estimated";
+      if (derived.test(k)) return "Calculated";
+      return "Assumed";
+    }
+    function toggleMeasured(k) {
+      const d = read();
+      if (
+        !sourceFields.includes(k) ||
+        !Number.isFinite(d[k]) ||
+        d[k] < limits[k][0] ||
+        d[k] > limits[k][1]
+      )
+        return;
+      if (measured[k] === d[k]) delete measured[k];
+      else measured[k] = d[k];
+      update();
+    }
+    function setLagoonSail(area) {
+      delete measured.area0;
+      delete edited.area0;
+      writeValue("area0", area);
+      update();
+    }
+    function setupSources() {
+      if (!document.createElement) return;
+      for (const k of sourceFields) {
+        const input = by(k),
+          label = input.closest("label"),
+          wrap = document.createElement("div");
+        wrap.className = "sourceCell";
+        label.before(wrap);
+        wrap.append(label);
+        const flag = document.createElement("small");
+        flag.id = "origin" + k;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "mark" + k;
+        btn.onclick = () => toggleMeasured(k);
+        wrap.append(flag, btn);
+      }
+    }
+    function updateSources(d) {
+      const active = d.reference === "450F" && !d.boat;
+      by("sourceName").textContent = active ? "Lagoon 450F" : "Custom setup";
+      by("sourceCount").textContent =
+        Object.keys(d.measured || {}).length + " measured";
+      by("sailOptions").hidden = !active;
+      by("full450").textContent = "Standard · " + amount(82.5, "m²", 1);
+      by("square450").textContent = "Square top · " + amount(85, "m²", 1);
+      by("sourceReport").textContent =
+        (active ? "Lagoon 450F reference · " : "Custom setup · ") +
+        by("sourceCount").textContent +
+        ". Check all dimensions before relying on a comparison.";
+      for (const k of sourceFields) {
+        const flag = by("origin" + k),
+          button = by("mark" + k);
+        const s = sourceFor(d, k);
+        flag.textContent = s;
+        flag.className = "origin " + s;
+        button.textContent = s === "Measured" ? "Undo" : "Mark measured";
+        button.setAttribute?.(
+          "aria-label",
+          button.textContent +
+            " · " +
+            by(k).closest("label").firstChild?.nodeValue,
+        );
+      }
+    }
+    setupSources();
+    setupMobile();
+
     restore();
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.28 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.29 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

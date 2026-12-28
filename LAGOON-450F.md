@@ -1,0 +1,57 @@
+# Lagoon 450F reference boat
+
+[Open the example](https://nfbr.net/boom-preventer/#lagoon450f) · [Compare with Platino](https://nfbr.net/boom-preventer/platino.html) · [Print the blank worksheet](https://nfbr.net/boom-preventer/worksheet.pdf)
+
+**No dimensions were measured aboard a boat for this preset.** It illustrates how lead geometry affects tension. Verify your own rig, including the exact fitting, backing and approved load directions. No fitting shown here is endorsed for use as a preventer.
+
+## Published dimensions
+
+The [Lagoon 450F owner's manual, PDF page 13](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=13) gives overall length 13.96 m and beam 7.87 m. The [sail plan, PDF page 34](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=34) gives 82.5 m² for the standard main and 85 m² for the optional square top. Select the sail that is actually fitted.
+
+Rig dimensions in metres are I 17.746, J 4.698, P 17.653 and E 6.630. [E starts at the aft face of the mast](https://www.uksailmakers.com/encyclopedia/rig-dimensions/). Our boom readings start at the gooseneck pin. We use J only as a horizontal approximation for the forward reference mark. Check the actual tack pin and its height before using tape triangulation.
+
+## Estimates from the drawings
+
+For reproducibility the manual used has SHA-256 `D274776195B8538696CFF232304F2808F1C5C9FFE72D6CC1F7C4140C8FFA7FD4`. Page numbers count from the cover. Crop rectangles are PyMuPDF points from the top left. Pixel picks below are approximate positions within each rendered crop. A few pixels change the result by several centimetres. Uncertainty in identifying fittings or hidden pivots can be much larger. These are illustrative drawings with no stated survey tolerance.
+
+### [Deck plan, PDF page 22](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=22)
+
+Crop (144,96,340,420) at 3.5 pixels per point. Bow to stern runs from y 66 to 1091, giving 73.4 pixels/m. Beam runs from x 36 to 626, giving 75.0 pixels/m. Divide y minus 433 by 73.4 for distance aft of the mast front. Divide the distance from x 331 by 75 for distance off centre. Negative fore-and-aft numbers mean forward.
+
+| Candidate point | Pixel x, y | Aft (m) | Off centre (m) |
+|---|---|---:|---:|
+| Stern | centre, 1091 | 9.0 | 0 |
+| Traveller centre | centre, 965 | 7.25 | 0 |
+| Chainplate | 54, 655 | 3.0 | 3.7 |
+| Centre cleat | 43, 575 | 1.95 | 3.8 |
+| Forward cleat | 98, 143 | -3.95 | 3.1 |
+| Possible return winch | 473, 718 | 3.9 | 1.9 |
+
+Fitting identities are tentative. The model mirrors side distances. The visible track spans roughly x 192 to 473, about 3.75 m. Allowing an assumed 0.22 m at each end gives about 3.3 m usable travel, split evenly. Check where the pivot actually stops.
+
+### [Side view, PDF page 34](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=34)
+
+Crop (145,370,413,502) at 4 pixels per point. Hull ends x 45 and 965 give 65.9 pixels/m. Bow is right. The mast front at deck level is near (645,249). Heights are positive upwards.
+
+| Feature | Approximate pick | Estimate (m) |
+|---|---|---|
+| Gooseneck vicinity | 604,134 | 0.6 aft of mast front, 1.75 above zero |
+| Boom end | 149,119 | 6.9 from pin, rising 0.2 |
+| Full sail clew | x 170 | 6.5 from pin |
+| Effective sheet station | x 190, inferred near traveller | 6.3 from pin |
+| Side deck | y 315 | -1.0 relative to zero |
+| Roof | y 225 | +0.35 relative to zero |
+
+The pin itself is unresolved. The [mainsheet detail, PDF page 38](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=38) shows two strops. The single effective station is a low-confidence estimate. This model cannot resolve how the two strops share load.
+
+## Assumptions and calculated readings
+
+The example places the preventer 6 m from the pin and the tip 4.5 m off centre. The car is at the boom-side stop. Assumed heights include 0.05 m for the track and deck fittings, 0.15 m from track to pivot, and 0.15 m for the winch lead above its base. Check rope, rig, wind, reef and operating settings separately. The shroud check starts off. No clearance is implied.
+
+The straight spans are calculated from the original coordinates using three-dimensional distances. They are starting examples. Remeasure them after moving the boom, car or attachment. Deck offsets keep the fittings fixed when comparing boom positions.
+
+The Platino page subtracts the 0.6 m pin setback from mast-based coordinates. Its centre and forward leads use the same initial geometry as the estimator. The study compares the tension needed to resist a common turning moment. The historical plan-view angles, illustrative Lagoon leads and dynamic estimator answer different questions. These curves cannot reconstruct accident loads or establish a safe wind speed.
+
+## Measured aboard
+
+Only use **Mark measured** after checking a value aboard. A typed change alone remains unverified. Saved setups carry these confirmations, including shared links. Recheck any inherited readings against your own boat.

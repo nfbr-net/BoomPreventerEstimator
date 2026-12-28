@@ -33,6 +33,10 @@ const mockWindow = {
   },
 };
 const {
+  lagoonSetup,
+  sourceFor,
+  toggleMeasured,
+  lagoon450,
   newSetup,
   pick,
   heights,
@@ -78,7 +82,7 @@ const {
   "document",
   "window",
   source +
-    ";return {newSetup,pick,heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {lagoonSetup,sourceFor,toggleMeasured,lagoon450,newSetup,pick,heights,sheetLead,windPoint,windLimits,windPlot,slowdown,slowPanel,fillWind,currentWind:()=>windJob,amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve({ ...defaults, compare0: 1, compare1: 1 });
@@ -1176,7 +1180,7 @@ console.log(
       "document",
       "location",
       js.slice(0, js.lastIndexOf("draw()")) +
-        ";return {draw,lead,controls,mult}",
+        ";return {draw,lead,controls,mult,lagoon450,modelAt:()=>{const a=asin(value(`tip`)/reach);return lead(value(`x`),value(`wide`),baseDrop,value(`r`)*ratio,a)}}",
     )({ getElementById }, { hash });
     for (const [id, , , , , v] of scope.controls) getElementById(id).value = v;
     scope.draw();
@@ -1196,7 +1200,15 @@ console.log(
       elements.study.href,
       "https://nfbr.net/boom-preventer/",
     );
-    const { nodes, lead, mult, draw } = simulation(url.hash);
+    const {
+      nodes,
+      lead,
+      mult,
+      draw,
+      modelAt,
+      lagoon450: studyRef,
+    } = simulation(url.hash);
+    assert.deepEqual(studyRef, lagoon450);
     const g = solve(d),
       rig = JSON.parse(new URLSearchParams(url.hash.substring(1)).get("rig"));
     assert.equal(rig.length, 4);
@@ -1208,15 +1220,18 @@ console.log(
     near(lead(4, 2, 2, 4, 0).t, 100 * Math.SQRT2);
     assert.equal(lead(4, 0, 1, 4, 0).t, null);
     assert.equal(lead(4, -1, 0, 4, 0).t, null);
-    assert.match(nodes.insight.textContent, /198 kg.*841 kg/);
+    const ref = solve(lagoonSetup());
+    near(modelAt().arm, ref.rows[1].arm);
+    assert.match(nodes.insight.textContent, /kg.*kg/);
     nodes.units.onclick();
     assert.match(nodes.insight.textContent, /lb/);
     nodes.bow.onclick();
-    assert.equal(nodes.xPlot.value, -3.65);
+    assert.equal(nodes.xPlot.value, -4.55);
+    near(modelAt().arm, ref.rows[2].arm);
     nodes.rPlot.value = 3;
     nodes.rPlot.oninput();
     near(nodes.r.value, 3);
-    nodes.tip.value = 5.8;
+    nodes.tip.value = 6.7;
     nodes.x.value = 2;
     draw();
     assert.match(nodes.insight.textContent, /Neither/);
@@ -1226,5 +1241,32 @@ console.log(
   assert.ok(!simulation("#rig=oops").nodes.own.innerHTML);
   console.log(
     "Platino angle ratios, 3D moments, graph controls, non-resisting leads and estimator import passed.",
+  );
+}
+
+{
+  const d = lagoonSetup();
+  apply(d);
+  go(2);
+  for (const [k, label] of Object.entries({
+    L: "Estimated",
+    area0: "Published",
+    attach: "Assumed",
+    span: "Calculated",
+  }))
+    assert.equal(sourceFor(read(), k), label);
+  assert.equal(read().measured, undefined);
+  toggleMeasured("L");
+  assert.equal(sourceFor(decode(encode(read(), 2))[1], "L"), "Measured");
+  elements.us.value = "1";
+  changeUnits();
+  assert.equal(sourceFor(read(), "L"), "Measured");
+  elements.us.value = "0";
+  changeUnits();
+  elements.L.value = "6.95";
+  elements.form.oninput({ target: elements.L });
+  assert.equal(sourceFor(read(), "L"), "Edited");
+  console.log(
+    "Lagoon value sources, confirmation, links, unit switching and edits passed.",
   );
 }

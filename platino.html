@@ -369,21 +369,36 @@
       <section id="compare">
         <div class="row">
           <div class="over">02 &nbsp; Controlled comparison</div>
-          <button id="reset">Reset example</button>
+          <button id="reset">Reset Lagoon 450F</button>
         </div>
-        <h2>Does a wider deck help?</h2>
+        <h2>Lagoon 450F · Does a wider deck help?</h2>
         <p>
           Here <b>amidships</b> means a fitting near the middle of the boat’s
           length. <b>Mid-boom</b> means the rope attaches halfway along the
           boom. Change one at a time to see the difference.
         </p>
+        <div class="readout">
+          <b>Published</b> · Lagoon 450F, <span id="publishedSize"></span>.
+          <b>Estimated</b> · Boom and cleat positions scaled from the
+          <a
+            href="https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=22"
+            >owner’s manual</a
+          >. <b>Assumed</b> · Boom position, preventer attachment, cleat height
+          above the local deck and comparison monohull. <b>Measured aboard</b> ·
+          None in this reference.
+          <a
+            href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/LAGOON-450F.md"
+            >Read the scale notes</a
+          >.
+        </div>
         <p id="fixed"></p>
+        <p id="settingSource" class="small"></p>
         <div class="split">
           <div>
             <div class="settings" id="settings"></div>
             <div class="row">
-              <button id="mid">Amidships example</button
-              ><button id="bow">Forward example</button>
+              <button id="mid">450F centre cleat</button
+              ><button id="bow">450F forward cleat</button>
             </div>
           </div>
           <figure>
@@ -396,7 +411,7 @@
           </figure>
         </div>
         <div class="legend">
-          <b class="cat">Wider catamaran</b
+          <b class="cat">450F-based catamaran</b
           ><b class="mono">Narrower monohull</b>
         </div>
         <div id="insight" class="readout" aria-live="polite"></div>
@@ -430,8 +445,9 @@
           <div id="spar"></div>
           <div id="slideR"></div>
           <p class="small">
-            The example ignores bending of the boom. Your spar and its fittings
-            may not be designed for the position shown.
+            This sweep holds the vertical drop fixed to isolate leverage and
+            ignores boom bending. Your spar and its fittings may not be designed
+            for the position shown.
           </p>
         </article>
       </div>
@@ -454,10 +470,10 @@
       <section>
         <h2>What the examples leave out</h2>
         <p>
-          The same sideways push acts on both boats. The diagrams keep the boom
-          level and the hull upright. They do not simulate heel, roll, gusts,
-          slack, initial tension, chafe, shock or failure. The example
-          dimensions are fictional. Neither hull represents <em>Platino</em>.
+          The same sideways push acts on both boats. Both examples use the same
+          small boom rise and an upright hull. They do not simulate heel, roll,
+          gusts, slack, initial tension, chafe, shock or failure. The comparison
+          monohull is fictional. Neither hull represents <em>Platino</em>.
         </p>
         <details>
           <summary>How the numbers are calculated</summary>
@@ -546,12 +562,56 @@
               : null,
         };
       }
+
+      // Standalone pages share one benchmark, checked for equality in test.cjs.
+      const lagoon450 = {
+        loa: 13.96,
+        beam: 7.87,
+        area0: 82.5,
+        L: 6.9,
+        foot: 6.5,
+        block: 6.3,
+        attach: 6,
+        tipDiff: 0.2,
+        offset: 4.5,
+        setback: 0.6,
+        stern: 9,
+        z: 1.75,
+        tx: 7.25,
+        trackWidth: 3.3,
+        carDeck: 0.35,
+        pivotRise: 0.15,
+        x0: 3,
+        y0: 3.7,
+        x1: 1.95,
+        y1: 3.8,
+        x2: -3.95,
+        y2: 3.1,
+        deck0: -1,
+        deck1: -1,
+        deck2: -1,
+        z0: 0.05,
+        z1: 0.05,
+        z2: 0.05,
+        x4: 3.9,
+        y4: 1.9,
+        deck4: 0.35,
+        z4: 0.15,
+      };
+
+      const ref = lagoon450,
+        reach = Math.sqrt(ref.L ** 2 - ref.tipDiff ** 2),
+        ratio = reach / ref.L;
+      const centre = +(ref.x1 - ref.setback).toFixed(2),
+        forward = +(ref.x2 - ref.setback).toFixed(2);
+      const baseDrop =
+        ref.z - ref.deck1 - ref.z1 + (ref.tipDiff * ref.attach) / ref.L;
       const controls = [
-        ["x", "Deck fitting from pin", -4, 2, 0.05, 1.2],
-        ["tip", "Tip from centreline", 1, 5.8, 0.05, 4.5],
-        ["drop", "Vertical drop", 0, 3.5, 0.05, 2],
-        ["r", "Pin to boom attachment", 2, 6, 0.05, 4],
-        ["wide", "Cat fitting from centreline", 2.5, 4, 0.05, 3.25],
+        ["x", "Deck fitting from pin", -5, 2, 0.05, centre],
+        ["tip", "Tip from centreline", 1, 6.8, 0.05, ref.offset],
+        ["drop", "Vertical drop", 0, 4, 0.001, +baseDrop.toFixed(3)],
+        ["r", "Pin to boom attachment", 2, ref.L, 0.05, ref.attach],
+        ["wide", "Cat fitting from centreline", 2.5, 4, 0.05, ref.y1],
         ["narrow", "Mono fitting from centreline", 1, 2.4, 0.05, 1.85],
       ];
       const value = (k) => +el(k).value;
@@ -642,8 +702,8 @@
         return svg(label, 278, body);
       }
       function plan(x, a, r, wide, narrow) {
-        const X = (t) => 184 + 39 * t,
-          Y = (t) => 266 - 39 * t;
+        const X = (t) => 184 + 34 * t,
+          Y = (t) => 266 - 34 * t;
         let body = "";
         for (const y of [wide, -wide])
           body += `<path d="M12 ${Y(y)} Q55 ${Y(y) - 16} 432 ${Y(y) - 13}v26 Q60 ${Y(y) + 16} 12 ${Y(y)}Z" fill="#dfefed" stroke="#74b2af"/>`;
@@ -652,7 +712,7 @@
           line(13, 266, 440, 266, "#6f8190", 1, "4 5") +
           txt(34, 286, "Bow") +
           txt(184, 288, "Gooseneck") +
-          line(184, 266, X(6 * cos(a)), Y(6 * sin(a)), navy, 6) +
+          line(184, 266, X(reach * cos(a)), Y(reach * sin(a)), navy, 6) +
           dot(184, 266, navy);
         for (const [y, c, d] of [
           [wide, cat, ""],
@@ -664,7 +724,7 @@
         }
         body +=
           dot(X(r * cos(a)), Y(r * sin(a)), navy) +
-          txt(X(6 * cos(a)), Y(6 * sin(a)) - 13, "Tip");
+          txt(X(reach * cos(a)), Y(reach * sin(a)) - 13, "Tip");
         return svg("Two possible preventer leads seen from above", 448, body);
       }
       function table(rows) {
@@ -707,7 +767,12 @@
             ];
           });
           box.innerHTML =
-            '<div class="over">05 &nbsp; From the estimator</div><h2>Your selected deck positions</h2><p>These use the starting geometry from the estimator when you opened this page. Check for example values. The sliders above change only the fictional boats.</p><p>For comparison, the same sideways push of ' +
+            '<div class="over">05 &nbsp; From the estimator</div><h2>Your selected deck positions</h2><p>' +
+            (params.get("boat") === "450F"
+              ? "Lagoon 450F reference or edits · "
+              : "Custom setup · ") +
+            Math.max(0, Math.min(247, Math.trunc(+params.get("checks") || 0))) +
+            " fields marked measured across the setup. This table uses the starting positions when you opened this page. Check for example values. The sliders above do not change this imported geometry.</p><p>For comparison, the same sideways push of " +
             load(100) +
             " at " +
             dist(4) +
@@ -723,22 +788,66 @@
         el("units").textContent = us ? "Switch to metric" : "Switch to US";
         const x = value("x"),
           r = value("r"),
-          a = asin(value("tip") / 6),
+          a = asin(value("tip") / reach),
           h = value("drop"),
           w = value("wide"),
           n = value("narrow");
         for (const [id] of controls)
           el("out" + id).textContent =
-            id === "x" ? position(x) : dist(value(id));
+            (id === "x" ? position(x) : dist(value(id))) +
+            " · " +
+            (id === "x"
+              ? [centre, forward].includes(x)
+                ? "Estimated"
+                : "Edited"
+              : id === "wide"
+                ? [ref.y1, ref.y2].includes(w)
+                  ? "Estimated"
+                  : "Edited"
+                : id === "drop"
+                  ? h === +baseDrop.toFixed(3)
+                    ? "Calculated"
+                    : "Edited"
+                  : value(id) === controls.find((c) => c[0] === id)[5]
+                    ? "Assumed"
+                    : "Edited");
+        el("publishedSize").textContent =
+          dist(ref.loa) +
+          " long, " +
+          dist(ref.beam) +
+          " wide, " +
+          (us ? "888 ft²" : "82.5 m²") +
+          " standard main";
         el("fixed").textContent =
           "Both examples have a " +
-          dist(6) +
+          dist(ref.L) +
           " boom. Imagine a steady sideways push of " +
           load(100) +
           " at " +
           dist(4) +
           " from the gooseneck. Only the distance of the deck fitting from the centreline differs between the two boats.";
-        const model = (y, p = x, l = r) => lead(p, y, h, l, a);
+
+        const which =
+          x === centre && w === ref.y1
+            ? "Centre cleat"
+            : x === forward && w === ref.y2
+              ? "Forward cleat"
+              : "Custom deck point";
+        el("settingSource").textContent =
+          which +
+          " · " +
+          (which === "Custom deck point"
+            ? "Edited geometry"
+            : "Estimated position") +
+          " · " +
+          (value("tip") === ref.offset &&
+          r === ref.attach &&
+          h === +baseDrop.toFixed(3)
+            ? "Reference boom position and calculated drop"
+            : "Custom boom scenario") +
+          ". The monohull uses the same fore-and-aft position.";
+        const vertical = h === +baseDrop.toFixed(3) ? baseDrop : h;
+        const model = (y, p = x, l = r) => lead(p, y, vertical, l * ratio, a);
         const wide = model(w),
           narrow = model(n);
         for (const key of ["x", "r"]) {
@@ -751,7 +860,7 @@
             (narrow.t === null ? "No resistance" : load(narrow.t)) +
             "</b>";
         }
-        el("plan").innerHTML = plan(x, a, r, w, n);
+        el("plan").innerHTML = plan(x, a, r * ratio, w, n);
         el("numbers").innerHTML = table([
           ['<b class="cat">Catamaran</b>', wide],
           ['<b class="mono">Monohull</b>', narrow],
@@ -778,10 +887,10 @@
           vs.map((v) => [v, us ? (v * 3.28084).toFixed(1) : v]);
         el("deck").innerHTML = graph(
           "Forward  ←  From pin (" + (us ? "ft" : "m") + ")  →  Aft",
-          -4,
+          -5,
           2,
           1200,
-          ticks([-4, -3, -2, -1, 0, 1, 2]),
+          ticks([-5, -4, -3, -2, -1, 0, 1, 2]),
           [
             [(v) => model(w, v).t, cat, ""],
             [(v) => model(n, v).t, mono, "7 4"],
@@ -792,9 +901,9 @@
         el("spar").innerHTML = graph(
           "Pin to attachment (" + (us ? "ft" : "m") + ")",
           2,
-          6,
+          ref.L,
           1200,
-          ticks([2, 3, 4, 5, 6]),
+          ticks([2, 3, 4, 5, 6, ref.L]),
           [
             [(v) => model(w, x, v).t, cat, ""],
             [(v) => model(n, x, v).t, mono, "7 4"],
@@ -858,11 +967,13 @@
         draw();
       };
       el("mid").onclick = () => {
-        el("x").value = 1.2;
+        el("x").value = centre;
+        el("wide").value = ref.y1;
         draw();
       };
       el("bow").onclick = () => {
-        el("x").value = -3.65;
+        el("x").value = forward;
+        el("wide").value = ref.y2;
         draw();
       };
       el("reset").onclick = () => {

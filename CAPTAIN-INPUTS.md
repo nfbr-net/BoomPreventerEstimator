@@ -2,6 +2,14 @@
 
 Use this tool to compare setups. **It cannot tell you a safe wind speed or which hardware to buy.** The numbers you see at first are examples. Check them against your boat, even if you opened a saved setup.
 
+## Taking readings aboard
+
+On a phone, choose **Setup** to select the rig and routes. Tap **Measure** and work through one group at a time. Use the list to jump to another job. Tap **Check drawing** to compare the layout with your boat. Tap **Mark measured** only for readings you checked. Watch the save message before closing. Keep a copy of the setup link if you plan to switch devices.
+
+For paper, [print the four-page worksheet](https://nfbr.net/boom-preventer/worksheet.pdf) using Fit to page on A4 or US Letter. Bring pages 1-3 on deck and finish page 4 from records. Enter the readings later in the same order. Keep worksheet.pdf next to index.html for offline use.
+
+[Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
+
 ## 1. Ask questions
 
 - Choose Metric or US. For US lengths, type feet and inches such as 6′ 2 1/2″. For rope diameter, type inches such as 1/2. Wind speed always uses knots.
