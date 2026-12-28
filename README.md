@@ -6,7 +6,7 @@
 
 ## Safety and limitations
 
-Actual loads may exceed the displayed estimates. No safety factor, strength check or certificate is provided. A plotted chainplate, cleat or other attachment may be unsuitable. A qualified marine rigger should review all components and their supporting structure. Stay clear of loaded lines and the boom. Never induce a gybe to take measurements.
+Actual loads may exceed the displayed estimates. The rating comparisons provide no safety factor or certification. A plotted chainplate, cleat or other attachment may be unsuitable. A qualified marine rigger should review all components and their supporting structure. Stay clear of loaded lines and the boom. Never induce a gybe to take measurements.
 
 The model excludes heel, wave impacts, component failure and further impacts after slack. Aerodynamic forces, mass distribution and line stiffness are approximations. The vertical sensitivity calculation cannot predict boom height. Check all saved and example inputs. The software is provided as is, without warranty, under the [MIT licence](LICENSE).
 
@@ -52,6 +52,13 @@ The cloth model uses full sail area to estimate fabric weight. Active area drive
 
 The [rotational energy balance](https://openstax.org/books/university-physics-volume-1/pages/10-key-equations) adds initial kinetic energy and work over free travel, then driving work during stretch. Enter zero free travel if the tip speed is already specified at engagement. In the constant-moment case, with zero starting speed and fixed driving moment over fixed travel, mass changes speed at engagement but the driving work stays the same. Use scenario inputs only. Never induce a gybe to obtain measurements.
 
+## Sailing scenarios
+
+Choose **Accidental gybe** or **Slatting in swell** in step 1. Older saved comparison models retain their settings. Selecting a scenario keeps the boat measurements and switches to estimated energy and the appropriate hull model.
+
+- In an accidental gybe the wind passes around the stern onto the boom side. See the [MAIB Roaring Meg investigation](https://assets.publishing.service.gov.uk/media/547c7063e5274a428d000097/Roaring_Meg.pdf#page=23). The model assumes a flat main along the boom. It counts from the bow through 180° at the stern, then adds the starting boom angle, including free travel, to find alignment. Step 3 compares wind 5°, 15° and 30° past alignment. These are illustrative sensitivity cases, with 15° selected initially. Each holds apparent wind fixed in the boat frame after backing. Catamaran torque changes with rotation and speed. The monohull comparison holds the moment at engagement constant. Wave-induced yaw can change the direction during the catch. The estimator excludes the preceding turn, roll, pitch and wave impacts.
+- For slatting use existing observations of a slack line catching. Over a brief interval just before the catch, measure the tip displacement D relative to the boat and elapsed seconds t. With horizontal tip radius R, the speed estimate is 2 asin(D / (2R)) / t in radians per second. Rotational energy at that speed drives one inward catch. The model omits further wind and wave work and can miss a faster peak. It excludes preload, the opposite mainsheet catch, repeated shock, chafe and fatigue. Do not provoke a catch to measure it.
+
 ## Diagram positions
 
 Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the pin and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
@@ -60,7 +67,7 @@ Only a simulation that approaches equilibrium shows a settled estimate. If the l
 
 ## Catamaran stretch and rebound
 
-For an existing setup select Catamaran, then Catamaran · stretch and rebound under the load case. Under Calculate / Display, scrub the time trace to compare the line going taut, first arrest, rebound and possible static balance. First-arrest loads stay in the comparison table. New example setups use this mode. The monohull model excludes heel and has no time response.
+Select Catamaran and the sailing scenario in step 1. Under Calculate / Display, scrub the time trace to compare the line going taut, first arrest, rebound and possible static balance. First-arrest loads stay in the comparison table. New example setups use this mode. The monohull model excludes heel and has no time response.
 
 The level catamaran model integrates yaw, angular speed and work at fixed boom pitch. The assumed wind force depends on the signed normal component of apparent air velocity relative to the moving boom. A prescribed moment instead stays constant. The integration ends at loss of tension, near balance or the time limit. The line is an ideal spring and the changing air force can damp motion. A slack line could engage again. The model cannot predict that second impact.
 

@@ -877,6 +877,7 @@ SOFTWARE.
           ><span style="--c: #8063b6">Winch return</span>
         </div>
         <section id="poses" hidden></section>
+        <section class="pad" id="gybe" hidden></section>
       </article>
       <p id="supportNote" style="margin: 9px 4px">
         Blue dashes · three-point rig in plan. The opposite chainplate is
@@ -1092,14 +1093,36 @@ SOFTWARE.
       invalidates the result.
     </p>
     <p>
+      <b>Slatting in swell.</b> Estimate one inward catch from a short timed
+      interval ending when the slack is taken up. The tip moves on a horizontal
+      circle of radius R. A straight tip displacement D in time t gives mean
+      angular speed 2 asin(D / (2R)) / t. Use this as a proxy for speed at
+      engagement. The model converts rotational kinetic energy into rope and
+      snubber extension with no additional wind or wave work. It cannot predict
+      a series of reversed loads or fatigue. The moving mass and speed are
+      uncertain, particularly if the sail flogs independently.
+    </p>
+    <p>
       <b>Level catamaran time response.</b> The boom rotates about a vertical
       axis at a fixed pitch. At each time step the effective normal airflow at
       radius r equals the component of apparent air velocity normal to the boom
       minus r times inward angular speed. The signed pressure approximation uses
       that speed times its absolute value for the sail and bag separately. Its
       moment can grow or fall. A specified total moment instead stays constant.
-      Direction presets are scenarios with no measured angles. A bow quarter is
-      halfway between ahead and the beam on the boom side.
+      The
+      <a
+        href="https://assets.publishing.service.gov.uk/media/547c7063e5274a428d000097/Roaring_Meg.pdf#page=23"
+        >MAIB description of an accidental gybe</a
+      >
+      explains how wind crosses the stern. In this simplified model the main
+      lies along the boom. The apparent wind bearing counts from the bow through
+      180° astern onto the boom side on either tack. Alignment occurs at 180°
+      plus the initial boom angle, including free travel. The scenarios start
+      5°, 15° or 30° beyond alignment. At rest the inward airflow is wind speed
+      times the sine of this excess. The simulation begins with the main backed.
+      It does not simulate the preceding turn, sail twist, changing wave motion
+      or impact with water. The 15° example is illustrative. No bearing is
+      required from the skipper.
     </p>
     <p>
       Fourth-order Runge–Kutta integrates torque divided by rotational inertia.
@@ -1533,6 +1556,21 @@ SOFTWARE.
     }
 
     const terminology = [
+      [
+        "Sailing",
+        "Slatting",
+        "The main repeatedly empties and fills as the boat moves in light air. The preventer can go slack and snap taut again. This estimate covers one inward catch.",
+      ],
+      [
+        "Sailing",
+        "Accidental gybe",
+        "While running downwind the wind crosses the stern and can back the main. A preventer can stop the boom before it crosses the boat.",
+      ],
+      [
+        "Sailing",
+        "Yaw in waves",
+        "The boat turns about its vertical axis. This can shift the apparent wind past the boom and back again. The examples compare fixed wind directions without predicting the wave motion.",
+      ],
       [
         "Geometry",
         "Preventer pull angle",
@@ -1999,6 +2037,9 @@ SOFTWARE.
       "Three points · show in plan",
       "Other · hide supports",
     ]);
+    hint("<b>What is happening?</b>");
+    html +=
+      '<div class="tabs"><button id="gybeMode" onclick="useGybe(6)">Accidental gybe</button><button id="slatMode" onclick="useGybe(8)">Slatting in swell</button></div><p id="modelHint"></p>';
     menu("side", "Which side is the boom on?", ["Starboard", "Port"]);
     menu("point", "Preventer attachment on deck", names, 2);
     menu(
@@ -2065,8 +2106,8 @@ SOFTWARE.
       "Nylon rope section in series",
     ]);
     html +=
-      '<details class="advanced" id="sourceModes"><summary>Optional · override load estimates</summary><div class="fields">';
-    menu("drive", "How is the sail load estimated?", [
+      '<details class="advanced" id="sourceModes"><summary>Advanced · comparison models</summary><div class="fields">';
+    menu("drive", "Load source", [
       "Apparent wind estimate",
       "Known turning moment",
     ]);
@@ -2085,20 +2126,23 @@ SOFTWARE.
       ],
       2,
     );
-    html += "</div></details>";
-    menu("shock", "What do you want to compare?", [
+    menu("shock", "Calculation method", [
       "Steady hold",
       "Sudden catch · fixed driving load",
       "Catamaran · stretch and rebound",
     ]);
-    menu("direction", "Apparent wind from", [
+    menu("direction", "Wind scenario", [
       "Beam on boom side",
       "Bow quarter on boom side",
       "Stern quarter on boom side",
       "Directly ahead",
       "Normal to boom at engagement",
+      "Gybe · 5° past boom",
+      "Gybe · 15° past boom",
+      "Gybe · 30° past boom",
+      "Slatting · single catch",
     ]);
-    html += '<p id="modelHint"></p>';
+    html += "</div></details>";
     menu("vang", "Is a pulling vang fitted?", [
       "No vang",
       "Yes · include in vertical check",
@@ -2344,7 +2388,11 @@ SOFTWARE.
     html += '</div></details></div><div id="panel3" class="fields pad">';
     html +=
       '<p id="reviewLine"></p><div class="row wide"><button onclick="jumpTo(\'rope\')">Change rope</button><button onclick="jumpTo(\'lineWLL\')">Enter ratings</button></div>';
-    hint("<b>Check wind and sail area</b>");
+    html += '<p id="scenarioHeading"></p>';
+    field("slatDistance", "Tip movement", 0.3);
+    field("slatTime", "Elapsed time", 0.25, "s", 0, 120);
+    html +=
+      '<p id="slatHelp">Use existing footage of a slack line going taut. Measure the straight distance the tip moved relative to the boat just before the catch. Time that same short interval. Example values only. Never provoke a catch.</p>';
     field("wind", "Apparent wind", 22, "kn", 0, 300);
     refs.forEach((s, i) =>
       field("area" + i, s + " area", [52, 40, 30, 21][i], "m²"),
@@ -2500,7 +2548,10 @@ SOFTWARE.
       }
     }
     function example() {
-      return convertSurvey({ ...defaults, rope: 1, shock: 2, tipMethod: 1 }, 1);
+      return convertSurvey(
+        { ...defaults, rope: 1, shock: 2, direction: 6, tipMethod: 1 },
+        1,
+      );
     }
     function restore() {
       ready = false;
@@ -2599,6 +2650,8 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      for (const k of ["slatDistance", "slatTime"])
+        if (!Object.hasOwn(d, k)) d[k] = defaults[k];
       for (const key of [
         "snubBraid",
         "snubDia",
@@ -3002,7 +3055,7 @@ SOFTWARE.
         "Free travel starts beyond the 90° boom position. Reduce the tip travel or check the taut position.",
       );
       const swing = 2 * asin(min(1, d.chord / (2 * R)));
-      const omega = d.speed / R,
+      const omega = slatting(d) ? swing / d.slatTime : d.speed / R,
         wind = M * 1000 * swing;
       const boomKE = 0.5 * sparI * omega ** 2,
         sailKE = 0.5 * sailI * omega ** 2;
@@ -3023,9 +3076,36 @@ SOFTWARE.
       };
     }
     // Positive rotation is toward the centreline. Torque in kN m, inertia in kg m².
+
+    const backAngles = [5, 15, 30];
+    function useGybe(direction) {
+      for (const [k, v] of Object.entries({
+        shock: boat ? 1 : 2,
+        drive: 0,
+        energyMode: 0,
+        direction,
+      }))
+        writeValue(k, v);
+      by("sourceModes").open = false;
+      update();
+    }
+    function gybeCase(d) {
+      return !d.drive && d.shock && d.direction >= 5 && d.direction <= 7;
+    }
+    function slatting(d) {
+      return !!(d.shock && !d.drive && d.direction === 8);
+    }
+    function windBearing(d, angle, R) {
+      const pre = d.energyMode ? 0 : 2 * asin(min(1, d.chord / (2 * R)));
+      return PI + angle + pre + (backAngles[d.direction - 5] * PI) / 180;
+    }
     function catWind(d, angle, R, bagArea) {
+      if (slatting(d)) return () => 0;
       const V = (d.wind * 1852) / 3600;
-      const dir = [0, PI / 4, -PI / 4, PI / 2, angle][d.direction];
+      // Bearing is unwrapped from the bow via the stern onto the boom side.
+      const dir = gybeCase(d)
+        ? windBearing(d, angle, R) - (3 * PI) / 2
+        : [0, PI / 4, -PI / 4, PI / 2, angle][d.direction];
       const arm = d["arm" + d.reef],
         area = d["area" + d.reef] * d.coef;
       return (x, v, bagOnly = false) => {
@@ -3252,6 +3332,13 @@ SOFTWARE.
         valid(d),
         "Check the highlighted fields and complete all measurements.",
       );
+      if (slatting(d)) {
+        check(
+          !d.energyMode && d.slatDistance > 0 && d.slatTime > 0,
+          "Slatting needs a positive tip movement and elapsed time. Select Slatting in swell to use the timed movement.",
+        );
+        d = { ...d, chord: d.slatDistance, wind: 0, speed: 0 };
+      }
       if (d.survey) referenceFrame(d);
       d = heights(d);
       check(
@@ -3371,7 +3458,7 @@ SOFTWARE.
         "Time response is only available for a level catamaran.",
       );
       const wind = catWind(d, angle, R, bagArea);
-      if (dynamic) {
+      if (dynamic || gybeCase(d)) {
         M = wind(0, 0);
         bagMoment = wind(0, 0, true);
       }
@@ -3387,7 +3474,7 @@ SOFTWARE.
         angle,
         M,
       );
-      if (dynamic) kinetic = engagement(d, kinetic, R, wind);
+      if (dynamic && !slatting(d)) kinetic = engagement(d, kinetic, R, wind);
       function route(p) {
         const state = (a) => {
           let r = boom(d.attach, a),
@@ -3461,9 +3548,10 @@ SOFTWARE.
         if (d.snub === 1 && T * cs * 1000 > d.cap)
           return fail("Snubber travel limit exceeded.");
         let factor = d.returning ? len(diff(unit(tail), q.u)) : 1;
-        const eq = dynamic
-          ? null
-          : restingPosition(state, angle, M, curve, initialLength);
+        const eq =
+          dynamic || slatting(d)
+            ? null
+            : restingPosition(state, angle, M, curve, initialLength);
         const validEq = eq && (d.snub !== 1 || eq.T * cs * 1000 <= d.cap);
         const balance = validEq
           ? { ...eq, stretch: curve.extension(eq.T) }
@@ -3513,6 +3601,7 @@ SOFTWARE.
         bagMoment,
         kinetic,
         sweep,
+        bearing: gybeCase(d) ? (windBearing(d, angle, R) * 180) / PI : null,
         rows: points.slice(0, 4).map(route),
         lowers,
         spans: lowers.map((p) => len(diff(boom(d.block), p))),
@@ -4195,6 +4284,49 @@ SOFTWARE.
       show(peak);
     }
 
+    function gybePanel(raw, g) {
+      const panel = by("gybe");
+      panel.hidden = false;
+      const alignment = g.bearing - backAngles[raw.direction - 5];
+      const buttons = backAngles
+        .map((delta, i) => {
+          const active = i + 5 === raw.direction;
+          let load;
+          try {
+            const scenario = active ? g : solve({ ...raw, direction: i + 5 });
+            const r = scenario.rows[raw.point];
+            load = Number.isFinite(r?.T) ? amount(r.T, "kN") : "Unresolved";
+          } catch {
+            load = "Unresolved";
+          }
+          return (
+            '<button aria-pressed="' +
+            active +
+            "\" onclick=\"writeValue('direction'," +
+            (i + 5) +
+            ');update()" style="flex:1;min-width:82px;white-space:normal;' +
+            (active ? "background:#006865;color:white" : "") +
+            '">+' +
+            delta +
+            "°<br>" +
+            fmt(alignment + delta, 1) +
+            "°<br>" +
+            load +
+            "</button>"
+          );
+        })
+        .join("");
+      panel.innerHTML =
+        "<h2>Accidental gybe · first catch</h2><p>Dead astern is 180°. The boom starts " +
+        fmt(alignment - 180, 1) +
+        "° out, including any free swing. Wind aligns with it at " +
+        fmt(alignment, 1) +
+        "° on the way round to " +
+        (raw.side ? "port" : "starboard") +
+        '. Compare wind beyond alignment and the resulting line tension.</p><div class="row" style="margin:10px 0">' +
+        buttons +
+        "</div><p>Wave-induced yaw can move the wind across this threshold and back. Each example holds the wind direction fixed relative to the boat during the catch. These are illustrative cases. Wave timing, roll, pitch and direct wave strikes are excluded.</p>";
+    }
     function geometryPanel(d, g, r) {
       const eq = r.balance;
       const final = d.shock
@@ -4355,7 +4487,7 @@ SOFTWARE.
         snubLen: d.snub === 2,
         energy: d.shock && d.energyMode,
         energyMode: d.shock,
-        direction: d.shock === 2 && !d.drive,
+        direction: d.shock && !d.drive,
         ...Object.fromEntries(
           [
             "massMode",
@@ -4387,14 +4519,43 @@ SOFTWARE.
       by("heightHint").hidden = d.shock !== 2;
       const estimating = d.shock && (!d.energyMode || d.shock === 2);
       if (by("shock").options) by("shock").options[2].disabled = !!d.boat;
-      by("modelHint").textContent = d.boat
-        ? "Monohull · fixed hull. Heel and rebound are not modelled."
-        : d.shock === 2
-          ? "Level catamaran · follows the first arrest and rebound. " +
-            (d.drive
-              ? "Prescribed constant torque."
-              : "Wind force varies with boom position and speed.")
-          : "Choose stretch and rebound for the level catamaran time response.";
+      const slat = slatting(d);
+      by("gybeMode").classList.toggle("active", !!gybeCase(d));
+      by("slatMode").classList.toggle("active", slat);
+      by("gybeMode").setAttribute?.("aria-pressed", String(!!gybeCase(d)));
+      by("slatMode").setAttribute?.("aria-pressed", String(slat));
+      by("scenarioHeading").textContent = slat
+        ? "Slatting · time one inward movement"
+        : "Check wind and sail area";
+      by("slatHelp").hidden = !slat;
+      for (const id of ["slatTime", "slatDistance"])
+        by(id).closest("label").hidden = !slat;
+      if (slat) {
+        for (const id of [
+          "wind",
+          "speed",
+          "chord",
+          "coef",
+          "energy",
+          "energyMode",
+          "arm" + d.reef,
+        ])
+          by(id).closest("label").hidden = true;
+      }
+
+      by("modelHint").textContent = slat
+        ? "Light air and swell · The sail repeatedly empties and fills. Estimate one inward catch using the motion of the boom just before the preventer tightens."
+        : gybeCase(d)
+          ? "Accidental gybe · Sailing downwind, the wind crosses the stern and backs the main. The preventer catches the boom as it swings in. Step 3 compares three amounts of backing." +
+            (d.shock === 1
+              ? " Fixed driving load after engagement. Heel and rebound are excluded."
+              : "")
+          : "Comparison setup · " +
+            options.shock[d.shock] +
+            (d.shock === 2 && !d.drive
+              ? " · " + options.direction[d.direction]
+              : "") +
+            ". Choose Accidental gybe to compare a backed main.";
       if (estimating)
         for (const k of [
           "massMode",
@@ -4406,7 +4567,8 @@ SOFTWARE.
         ])
           by(k).closest("label").hidden = false;
       for (let k of ["massHelp", "clothHelp", "motionHelp"])
-        by(k).hidden = !estimating || (k === "motionHelp" && !!d.energyMode);
+        by(k).hidden =
+          !estimating || (k === "motionHelp" && (!!d.energyMode || slat));
       for (const k of ["net0", "net1", "net2", "density"])
         by(k).closest("label").hidden = !estimating || d.massMode !== 1;
       for (const k of ["rootMass", "midMass", "endMass"])
@@ -4464,6 +4626,13 @@ SOFTWARE.
           ? " Starting speed " + amount(d.speed, "m/s") + "."
           : "");
 
+      if (slat && d.bag)
+        by("bagHelp").textContent =
+          "Lazybag mass included. Windage is excluded during slatting.";
+      if (slat)
+        by("assumptions").textContent =
+          "The average speed over this interval represents speed at the catch. Wind and continued wave forcing are excluded. " +
+          preset;
       by("rig").closest("label").hidden = !!d.boat;
       for (const k of ["stayX", "stayY", "stayZ", "maxOut"])
         by(k).closest("label").hidden = !!(d.boat || d.rig);
@@ -4623,6 +4792,8 @@ SOFTWARE.
       by("tag").textContent =
         names[d.point] + " · " + (d.returning ? "Winch return" : "Direct stop");
       const warn = (t) => '<div class="alert">' + t + "</div>";
+      by("gybe").hidden = true;
+      by("gybe").innerHTML = "";
       by("poses").hidden = true;
       by("poses").innerHTML = "";
       by("response").hidden = true;
@@ -4714,7 +4885,11 @@ SOFTWARE.
         options.returning[d.returning],
         options.mount[d.mount],
         d.sheetType ? options.sheetType[d.sheetType] : options.car[d.car],
-        options.shock[d.shock],
+        slat
+          ? "Slatting"
+          : gybeCase(d)
+            ? "Accidental gybe"
+            : options.shock[d.shock],
       ].join(" · ");
       let r = g.rows[d.point],
         msg = [];
@@ -4746,6 +4921,16 @@ SOFTWARE.
         msg.push(
           "The calculated motion requires more mainsheet span. Check for restraint before interpreting these loads.",
         );
+      if (stage === 3 && gybeCase(d)) gybePanel(raw, g);
+      if (stage === 3 && slat) {
+        by("gybe").hidden = false;
+        by("gybe").innerHTML =
+          "<h2>Slatting · one inward catch</h2><p>Estimated tip speed " +
+          amount(g.kinetic.tipSpeed, "m/s") +
+          " · moving energy " +
+          amount(g.kinetic.E, "J") +
+          ". The line can unload as the boom reverses and catch again on the next swing. Only this first catch is calculated. A continuously tensioned preventer, further wind and wave loads, the opposite mainsheet catch, chafe and fatigue are outside this estimate.</p>";
+      }
       if (stage === 3 && !r.reason) {
         if (r.history) showTrace(d, g, r.history);
         else {
@@ -4846,7 +5031,11 @@ SOFTWARE.
           d.snub ? "Line and snubber" : "Loaded line",
         ) +
         '</div><article><div class="row pad"><h2>Attachment comparison</h2><small>' +
-        (d.drive ? "Known moment" : refs[d.reef] + " · " + d.wind + " kn") +
+        (slat
+          ? "Slatting"
+          : d.drive
+            ? "Known moment"
+            : refs[d.reef] + " · " + d.wind + " kn") +
         " · " +
         (d.shock === 2
           ? "Catamaran · first arrest"
@@ -4963,6 +5152,8 @@ SOFTWARE.
       }
     }
     by("form").oninput = (e) => {
+      if (e.target.id === "direction" && Number(e.target.value) === 8)
+        writeValue("energyMode", 0);
       if (["drive", "energyMode", "massMode", "vang"].includes(e.target.id))
         by("physics").open = true;
       if (
@@ -5092,7 +5283,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.19 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.20 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

@@ -32,6 +32,8 @@ const mockWindow = {
   },
 };
 const {
+  useGybe,
+  catWind,
   tapeValue,
   tapeText,
   positions,
@@ -60,7 +62,7 @@ const {
   "document",
   "window",
   source +
-    ";return {tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -442,6 +444,7 @@ assert.ok(
 );
 const checkSetup = {
   ...example(),
+  direction: 0,
   rope: 1,
   snub: 2,
   lineWLL: 2,
@@ -522,6 +525,9 @@ for (const d of [example(), checkSetup, { ...poly, shock: 1 }, poly]) {
 }
 apply(example());
 go(3);
+assert.match(elements.gybe.innerHTML, /Wave-induced yaw/);
+apply({ ...example(), direction: 0 });
+go(3);
 assert.match(elements.poses.innerHTML, /Line went slack/);
 elements.pose2.onclick();
 assert.match(elements.readout.textContent, /Static balance/);
@@ -530,4 +536,43 @@ go(1);
 assert.ok(elements.poses.hidden);
 console.log(
   "Fractional US inputs, 3D pull angles, phase selection, slack and steady cases passed.",
+);
+
+const slat = { ...example(), direction: 8, wind: 0 };
+const slow = solve(slat),
+  fast = solve({ ...slat, slatTime: slat.slatTime / 2 });
+near(fast.kinetic.E, 4 * slow.kinetic.E);
+near(slow.M, 0);
+near(slow.rows[2].T, result({ ...slat, wind: 30, speed: 5 }).T);
+near(slow.kinetic.E, slow.rows[2].ropeEnergy);
+assert.ok(fast.rows[2].T > slow.rows[2].T);
+assert.equal(slow.rows[2].history.eq, null);
+assert.throws(() => solve({ ...slat, slatTime: 0 }));
+assert.throws(() => solve({ ...slat, slatDistance: 0 }));
+const monoSlat = { ...slat, boat: 1, shock: 1 };
+near(result(monoSlat).T, slow.rows[2].T);
+apply(example());
+useGybe(8);
+go(3);
+assert.equal(read().direction, 8);
+assert.match(elements.gybe.innerHTML, /Slatting/);
+assert.doesNotMatch(elements.poses.innerHTML, /Possible balance/);
+assert.doesNotMatch(elements.results.innerHTML, /NaN|undefined|Infinity/);
+useGybe(6);
+assert.match(elements.gybe.innerHTML, /Dead astern/);
+let previous = 0;
+for (const direction of [5, 6, 7]) {
+  const d = { ...example(), direction, chord: 0 };
+  const g = solve(d),
+    delta = [5, 15, 30][direction - 5];
+  near(g.bearing, 180 + (g.angle * 180) / Math.PI + delta);
+  const wind = catWind(d, g.angle, 6, 0);
+  near(wind((-delta * Math.PI) / 180, 0), 0);
+  assert.ok(wind((-(delta + 1) * Math.PI) / 180, 0) < 0);
+  assert.ok(g.M > 0 && g.rows[2].T > previous);
+  previous = g.rows[2].T;
+  near(g.rows[2].T, result({ ...d, side: 1 }).T);
+}
+console.log(
+  "Backed sail alignment, mirrored catches, slatting speed and energy passed.",
 );
