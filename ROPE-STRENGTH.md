@@ -4,7 +4,7 @@
 
 ## Rope condition and connections
 
-Open **Rope strength and working limits** in step 2. Select **Estimate from connections and condition**. Choose the actual connection at the boom and at the loaded deck end. Check for other joins and select the rope's condition. Use **Used or history unknown** when the exposure example does not fit.
+Open **Rope strength and working limits** in step 2. Select **Connections and condition**. Choose the actual connection at the boom and at the loaded deck end. Check for other joins and select the rope's condition. Use **Used or history unknown** when the exposure example does not fit.
 
 The [Lagoon 450F default](https://nfbr.net/boom-preventer/#lagoon450f) assumes new 12 mm polyester double braid, a bowline at the boom and a return via the midships cleat to a cockpit winch. These editable assumptions require independent verification aboard.
 
@@ -36,7 +36,7 @@ Calendar age cannot account for latitude, time outdoors, construction, chafe, he
 
 The published 12 mm XLS3 average is 3,900 kg of force. A bowline comparison gives 3,900 × 45/90 to 3,900 × 55/80, about **1,950–2,681 kg**. The sunlight example gives approximately **1,268–2,011 kg**. Neither end is a safety bound. The lower estimate is the single comparison marker in the load checks and optional breaking-force graph. The strength assumptions do not change the simulated tension, stretch or entered hardware ratings.
 
-If you have matching test results use **Tested assembly or unknown**. For documented percentages use **Use documented percentages (advanced)** with the new unspliced minimum. Only use one method. Enter any verified rope working limit last.
+If you have matching test results use **Tested assembly or unknown**. For documented percentages use **Documented percentages** with the new unspliced minimum. Only use one method. Enter any verified rope working limit last.
 
 ## Line tension warning
 

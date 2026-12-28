@@ -1525,3 +1525,15 @@ assert.equal(read().point, 1);
 assert.equal(read().returning, 1);
 assert.match(elements.loadPair.innerHTML, /Midships cleat load/);
 assert.equal(read().waveMode, 0);
+
+{
+  const before = read();
+  for (const step of [1, 2, 3]) {
+    go(step);
+    assert.equal(elements.sheetBar.hidden, step !== 2);
+  }
+  assert.deepEqual(read(), before);
+  assert.match(page, /aria-labelledby="fieldTitle"/);
+  assert.match(page, /id="sheetBar" hidden/);
+  console.log("Measurement sheet placement and setup persistence passed.");
+}

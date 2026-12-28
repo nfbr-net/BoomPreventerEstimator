@@ -61,3 +61,16 @@ Only use **Mark measured** after checking a value aboard. A typed change alone r
 ## Midships cleat and cockpit winch
 
 The Lagoon 450F example uses the midships cleat as the turning point. The forward cleat remains available for comparison. The displayed cleat load combines the pulls towards the boom and the winch, assuming equal tension in both sections. The 25% warning applies to line tension. Enter the cleat and block working limits separately. Remaining assembly strength is unknown without matching data for the winch return. Verify the suitability of the cleat and supporting structure with a qualified marine rigger.
+
+## Reef measurements
+
+The [450F sail plan](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=34) shows full sail areas and rig dimensions. It gives no positions for individual reef eyes. The [running rigging table](https://titarosa.com/bmdoc/14668711006300089_USER_MANUAL_Lagoon_450F.pdf#page=37) specifies rope lengths and diameters. Those lengths include the route through the rig.
+
+An [earlier Lagoon 450 manual, page 14](https://www.manualslib.com/manual/814017/Lagoon-Lagoon-450.html?page=14) gives these remaining areas in m².
+
+| Full main | Reef 1 | Reef 2 | Reef 3 |
+|---:|---:|---:|---:|
+| 79 | 63 | 47 | 30 |
+| 81 | 65 | 49 | 31 |
+
+The estimator keeps those figures separate from the 82.5 and 85 m² reference sails. Area alone cannot establish the position of each reef eye. Obtain the dimensioned reef plan from the sailmaker or check the fitted sail. Measure each tack rise along the luff from the original tack. Record the reefed clew position along the underside of the boom from directly below the gooseneck pivot. Enter known areas under **Reefed areas** if available. The clew position is still required for the force estimate.

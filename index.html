@@ -1484,6 +1484,155 @@ SOFTWARE.
         display: none !important;
       }
     }
+    #form .infoSource {
+      display: none;
+    }
+    .infoControl {
+      position: relative;
+      min-width: 0;
+      align-self: end;
+    }
+    .infoControl:has(> label[hidden]),
+    .sourceCell:has(> .infoControl > label[hidden]) {
+      display: none;
+    }
+    .sourceCell > .infoControl {
+      grid-column: 1/-1;
+      align-self: stretch;
+    }
+    #form .infoControl > label:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 36px;
+      grid-template-rows: minmax(29px, auto) auto;
+      align-items: center;
+      gap: 2px 0;
+      min-width: 0;
+    }
+    .infoControl > label > span,
+    .infoControl > label > select,
+    .infoControl > label > button {
+      grid-column: 1/-1;
+      min-width: 0;
+    }
+    #form .infoControl > p {
+      padding-right: 38px;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      font-size: 15px;
+      color: #163d53;
+      font-weight: 650;
+    }
+    #form button.fieldInfo,
+    #form .sourceCell:has(.seeTape) button.fieldInfo {
+      position: absolute;
+      right: -2px;
+      top: -2px;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      min-height: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      border-radius: 50%;
+      color: #006762;
+    }
+    #form button.fieldInfo[hidden] {
+      display: none;
+    }
+    .fieldInfo span {
+      display: grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      font:
+        bold 15px/1 Georgia,
+        serif;
+    }
+    #form .fieldInfo:is(:hover, :focus-visible) span {
+      background: #006762;
+      color: white;
+    }
+    #fieldHelp {
+      width: min(430px, 92vw);
+      padding: 18px 20px;
+      color: #15344d;
+    }
+    #fieldHelp .row {
+      flex-wrap: nowrap;
+      gap: 12px;
+      align-items: center;
+    }
+    #fieldHelp h2 {
+      font-size: 18px;
+    }
+    #fieldNotes p {
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 14px 0 0;
+    }
+    #fieldHelp button {
+      min-height: 44px;
+    }
+    #fieldNotes a {
+      color: #006762;
+    }
+    #form .fields > p:empty {
+      display: none;
+    }
+    #form .fields {
+      row-gap: 9px;
+    }
+    #form .fields select {
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+    #form .fields > .infoControl {
+      min-width: 0;
+    }
+    #form .fields label {
+      color: #173952;
+    }
+    #form .fields .tabs {
+      margin-top: -5px;
+    }
+    @media screen and (max-width: 780px) {
+      #form .infoControl > label:not([hidden]) {
+        grid-template-rows: minmax(36px, auto) auto;
+        grid-template-columns: minmax(0, 1fr) 42px;
+      }
+      #form button.fieldInfo,
+      #form .sourceCell:has(.seeTape) button.fieldInfo {
+        width: 44px;
+        height: 44px;
+        top: -4px;
+        right: -4px;
+      }
+      #form .infoControl > p {
+        min-height: 36px;
+      }
+      #sheetBar {
+        scroll-margin-top: 6px;
+        padding: 5px 12px;
+        font-size: 15px;
+      }
+      #sheetBar a {
+        display: flex;
+        align-items: center;
+        min-height: 40px;
+      }
+    }
+    @media print {
+      #form button.fieldInfo,
+      #form .sourceCell:has(.seeTape) button.fieldInfo {
+        display: none;
+      }
+    }
   </style>
   <header>
     <svg width="37" height="37" viewBox="0 0 40 40">
@@ -1571,12 +1720,10 @@ SOFTWARE.
         Use feet and inches (6′ 2 1/2″) or decimal feet. For rope diameters and
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
-      <div class="row paperBar">
+      <div class="row paperBar" id="sheetBar" hidden>
         <a href="worksheet.pdf?v=032" target="_blank" rel="noopener"
           >Printable measurement sheet ↗</a
-        ><button type="button" class="phone" onclick="go(2);scrollGroup()">
-          Measure →
-        </button>
+        >
       </div>
       <div class="phone" id="groupNav" hidden>
         <label for="groupPick">Choose a measurement</label
@@ -1719,6 +1866,15 @@ SOFTWARE.
         >MIT licence</a
       >. Anyone with a shared setup link can read its inputs.
     </p>
+  </dialog>
+  <dialog id="fieldHelp" aria-labelledby="fieldTitle">
+    <div class="row">
+      <h2 id="fieldTitle"></h2>
+      <button type="button" autofocus onclick="by('fieldHelp').close()">
+        Close
+      </button>
+    </div>
+    <div id="fieldNotes"></div>
   </dialog>
   <dialog id="help">
     <div class="row">
@@ -2459,6 +2615,14 @@ SOFTWARE.
         : "Check the rope ends and sun exposure, or use known test data.";
       by("lossRead").hidden = !(auto || mode);
       by("lossRead").textContent = lossText(d);
+      by("strengthBrief").hidden = !(auto || mode);
+      by("strengthBrief").textContent =
+        d.sunHistory === 3 && auto
+          ? "Damaged or shock-loaded line. Withdraw from service."
+          : retainedBreak(d) > 0
+            ? "Estimated remaining strength · " +
+              amount(retainedBreak(d), "kN", 1)
+            : "Remaining strength unknown.";
       by("installedBreak").closest("label").hidden = by("basisHelp").hidden =
         mode || auto;
       for (const key of lossKeys) by(key).closest("label").hidden = !mode;
@@ -2550,9 +2714,7 @@ SOFTWARE.
       return (
         "Line " +
         value(line) +
-        (d.returning
-          ? "<br>" + fittingLabel(d) + " " + value(deck)
-          : "")
+        (d.returning ? "<br>" + fittingLabel(d) + " " + value(deck) : "")
       );
     }
     function loadPair(d, r, roll) {
@@ -3235,38 +3397,53 @@ SOFTWARE.
           .join("") +
         "</select></label>";
     }
-    function hint(s) {
-      html += "<p>" + s + "</p>";
+    function hint(s, id) {
+      html += (id ? '<p id="' + id + '">' : "<p>") + s + "</p>";
     }
 
     html = '<div id="panel1" class="fields pad">';
     hint(
       '<a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/CAPTAIN-INPUTS.md" target="_blank" rel="noopener">Captain’s input guide ↗</a> · Check the example values against measurements aboard.',
+      "captainNotes",
     );
-    hint("<b>Catamaran measurements</b>");
+    hint("Catamaran", "setupHead");
+    hint(
+      "Use the rig plan to check the shroud position. If the dimensions are unavailable, leave the check off. Keep the boom and sail clear of the shrouds.",
+      "rigHelp",
+    );
+    hint(
+      "Select a direct tie-off or a return through a turning block. The winch return requires the winch position and includes the extra loaded rope in the stretch estimate.",
+      "returnHelp",
+    );
     hint(
       "Measure from the line halfway between the two hulls. Use the same side and the same secured boom position for every reading. The estimator assumes a level catamaran for the gybe. Slatting uses a separate roll estimate.",
+      "catNotes",
     );
     menu("rig", "Shroud clearance", [
       "Check against the rig plan",
-      "Skip shroud clearance check",
+      "Skip clearance check",
     ]);
-    hint("<b>Load case</b>");
+    hint("Load case", "caseHead");
     html +=
       '<div class="tabs"><button id="gybeMode" onclick="useGybe(6)">Accidental gybe</button><button id="slatMode" onclick="useGybe(9)">Slatting in swell</button></div><p id="modelHint"></p>';
     menu("side", "Boom side", ["Starboard", "Port"]);
+    hint(
+      "Follow the preventer from the boom. Select the first fitting where it turns or ends. For a winch return, the cleat load includes the pull from both sections of line.",
+      "routeNotes",
+    );
     menu("point", "Preventer deck fitting", names, 2);
     menu(
       "returning",
-      "Preventer termination",
-      ["Tie off at the deck fitting", "Through a block to the cockpit winch"],
+      "Line route",
+      ["Tie off at fitting", "Block to cockpit winch"],
       1,
     );
 
     html +=
-      '<details class="advanced"><summary>Compare other deck fittings (optional)</summary><div class="fields">';
+      '<details class="advanced"><summary>Compare deck fittings</summary><div class="fields">';
     hint(
-      "Select the additional fittings to compare. The estimator uses the same boom position and the same choice of tie-off or winch for each.",
+      "All routes use the same boom position and line routing.",
+      "compareNotes",
     );
     names.forEach((name, i) => {
       const k = "compare" + i;
@@ -3282,9 +3459,9 @@ SOFTWARE.
     });
     html += "</div></details>";
     html += '<p class="phone sectionHead">Preventer rope</p>';
-    menu("rope", "Preventer rope construction", [
+    menu("rope", "Rope construction", [
       "Custom with known stretch",
-      "Polyester / Dacron double braid · XLS3",
+      "Polyester double braid · XLS3",
       "Performance HMPE blend · MLX3",
       "Nylon, three-strand · Pro-Set-3",
       "Dyneema single braid · AmSteel-Blue",
@@ -3302,17 +3479,18 @@ SOFTWARE.
       '<p id="ropeInfo"></p><p id="quickLine"></p><p><button type="button" id="reviewEnds">Review rope strength</button></p>';
     hint(
       "Choose construction and diameter from the rope label or invoice. Named products are examples. Use custom only with matching stretch data. Never infer a working limit from diameter.",
+      "ropeNotes",
     );
     html +=
       '<p><button type="button" onclick="glossary(\'rope\')">Rope terminology</button></p>';
     html += '<p class="phone sectionHead">Mainsheet and traveller</p>';
     menu("sheetType", "Mainsheet arrangement", [
       "Traveller",
-      "Twin independent sheets · no track",
-      "Single fixed block · no track",
-      "Bridle · no track",
+      "Twin mainsheets",
+      "Fixed block",
+      "Bridle",
     ]);
-    menu("mount", "Mainsheet mounting position", [
+    menu("mount", "Mainsheet location", [
       "Cockpit",
       "Coachroof / hardtop",
       "Bridgedeck at companionway",
@@ -3336,7 +3514,7 @@ SOFTWARE.
       "Two",
       "Three",
     ]);
-    menu("reef", "Sail setting for the diagrams", refs);
+    menu("reef", "Sail shown", refs);
     menu("snub", "Preventer snubber", [
       "None",
       "Device with known travel",
@@ -3388,6 +3566,7 @@ SOFTWARE.
       '<label class="wide" style="display:block;font-size:14px"><input style="width:auto;appearance:auto;margin-right:8px" id="bag" type="checkbox">Estimate lazybag weight and windage</label>';
     hint(
       "Use the vessel and sail records where available. Enter known weights in step 3 to replace estimates.",
+      "weightNotes",
     );
     menu("spar", "Boom material", ["Aluminium", "Carbon", "Wood"]);
     menu("build", "Boom construction", ["Racing", "Cruising", "Offshore"], 1);
@@ -3399,22 +3578,36 @@ SOFTWARE.
       "Unsure · use polyester estimate",
     ]);
     html += '</div><div id="panel2">';
-    start("Measure along the bottom of the boom", true);
+    start("Boom attachment points", true);
     hint(
-      "<b>Before measuring</b> · Secure the boom and unload the lines. Keep the boom in the same position throughout. Use existing records or omit any measurement that cannot be taken safely.",
+      "Secure the boom and unload the lines. Measure along the underside from directly below the gooseneck pivot.",
     );
     hint(
-      "Select a field or tap Show tape. The circle (1) marks the start and the square (2) marks the end. Dashed lines show where to transfer a height with a level. For boom measurements, hold the zero mark against the underside of the boom directly below the centre of the gooseneck pivot. Measure from there to each attachment, starting with the nearest. Measure the boom tip last.",
+      "Start on the underside of the boom, directly below the gooseneck pivot. Keep the zero mark there. Tap Show tape for the endpoints.",
+      "boomNotes",
+    );
+    hint(
+      "Measure to the centre of the preventer strap or bracket where it meets the underside of the boom.",
+      "preventerEnd",
+    );
+    hint(
+      "The clew is the lower aft corner of the sail. Read the tape directly below the full sail clew.",
+      "clewEnd",
+    );
+    hint(
+      "Measure to the aft end of the boom. Leave out any projecting fittings.",
+      "tipEnd",
     );
     field("attach", "Gooseneck pivot to preventer", 4);
     field("block", "Gooseneck pivot to mainsheet", 4.5);
     field("foot", "Gooseneck pivot to full sail clew", 5.5);
     field("L", "Gooseneck pivot to boom tip", 6);
     hint(
-      "If separate straps share the mainsheet load, the model uses one effective attachment. Treat its position as an estimate. The clew is the back corner at the foot of the sail. Read the tape directly below it. For each rope, read the tape at the middle of its strap or bracket. Ignore how far the hardware hangs down.",
+      "Read the tape at the centre of the mainsheet strap or bracket. If two straps share the load, use their effective centre and record it as an estimate.",
+      "boomEnds",
     );
     start("Measure the boom position", true);
-    menu("mode", "Boom position measurement method", [
+    menu("mode", "Boom position measurement", [
       "Boom tip to boat centreline",
       "Mainsheet attachment to car pivot",
     ]);
@@ -3437,7 +3630,8 @@ SOFTWARE.
     ];
     start("Measure the preventer", true);
     hint(
-      "Follow the preventer from the boom to the first place it turns or ends on deck. Use that same point for all three readings. If the cabin gets in the way, choose “Measure from deck marks” below.",
+      "Follow the preventer from the boom to the first place it turns or ends on deck. Use that same point for all three readings. If the cabin gets in the way, choose “Deck marks” below.",
+      "directNotes",
     );
     names.forEach((name, i) => {
       html +=
@@ -3448,10 +3642,7 @@ SOFTWARE.
         '"><p><b id="directTitle' +
         i +
         '"></b></p>';
-      menu("direct" + i, "Fitting measurement method", [
-        "Measure from deck marks",
-        "Measure from the boom",
-      ]);
+      menu("direct" + i, "Fitting measurement method", ["Deck marks", "Boom"]);
       const [p, y, h] = fittingExamples[i],
         x = p - 0.35,
         z = h - 2.1;
@@ -3472,7 +3663,7 @@ SOFTWARE.
       '<p style="order:2" id="directHelp"><b>First two readings</b> · Pull the tape straight. Start at the bottom of the boom where the preventer attaches, then at the centre of the gooseneck pin. Stop at the same deck fitting both times. Leave out the run back to the winch.<br><b>Third reading</b> · Use a level to mark the height of the boom attachment directly above the deck fitting. Measure straight down to the fitting.<br><b>Check the drawing</b> · Two positions can fit. The estimator picks the one that pulls the boom away from the centreline. If it looks wrong, use deck marks.</p>';
     start("Measure the mainsheet supports", true);
     html += '<p id="mountGuide"></p>';
-    menu("trackHeightMode", "Available vertical measurement", [
+    menu("trackHeightMode", "Vertical measurement", [
       "Local surface to car pivot",
       "Track top to boom underside",
       "Car pivot to boom underside",
@@ -3510,6 +3701,7 @@ SOFTWARE.
     start("Measure the mast, hull and boom height", true);
     hint(
       "Use the deck at the front of the mast as zero height. For the gooseneck setback, measure straight back from the front face of the mast to the centre of the gooseneck pin. Keep this measurement level.",
+      "mastNotes",
     );
     menu("survey", "Deck measurement method", [
       "Deck distances and height",
@@ -3560,7 +3752,7 @@ SOFTWARE.
     field("loa", "Overall length along the catamaran", 12);
     field("beam", "Overall beam across both hulls", 6.6);
     field("stern", "Stern aft of mast front", 7.35);
-    menu("tipMethod", "Boom tip height measurement method", [
+    menu("tipMethod", "Boom tip height reference", [
       "Height above local deck",
       "Height change from gooseneck to tip",
     ]);
@@ -3576,11 +3768,16 @@ SOFTWARE.
     html += '<p id="tipInfo"></p>';
     hint(
       "Measure to the stern horizontally. If the boom tip is over water, compare the height of the boom underside at the tip and at the gooseneck.",
+      "tipNotes",
     );
     start("Measure the remaining deck fittings", true);
-    html += '<p id="remainingGuide"></p>';
+    html += '<p id="remainingGuide" hidden></p>';
+    hint(
+      "Measure aft (+) or forward (−) from the front of the mast. Measure across from the centreline. Use straight tape distances if both reference marks are accessible.",
+      "deckNotes",
+    );
     html +=
-      '<p id="shroudHelp"><b>Shroud clearance</b><br>Use the rig plan. Find the section of wire beside the boom. Its lower end is the pin on the chainplate. Its upper end may be at a spreader or the mast. Enter the upper end below. If unsure, choose “Skip shroud clearance check” in step 1. Do not climb the rig.</p>';
+      '<p id="shroudHelp"><b>Shroud clearance</b><br>Use the rig plan. Find the section of wire beside the boom. Its lower end is the pin on the chainplate. Its upper end may be at a spreader or the mast. Enter the upper end below. If unsure, choose “Skip clearance check” in step 1. Do not climb the rig.</p>';
     field("stayZ", "Upper shroud above mast deck", 16);
     field("stayX", "Upper shroud aft of mast front (±)", 0.17, "m", -100);
     field("stayY", "Upper shroud from centreline", 0.1);
@@ -3594,6 +3791,7 @@ SOFTWARE.
       if (i === 0) {
         hint(
           "For shroud clearance use the boom-side shroud pin. If the same chainplate is selected as a preventer route the model assumes a shared attachment point.",
+          "chainNotes",
         );
         html += '<p id="inset"></p>';
       }
@@ -3655,12 +3853,14 @@ SOFTWARE.
     field("area0", "Full main area", 52, "m²");
     hint(
       "Use the full mainsail area on the sail plan or invoice. Include the curved part of the back edge. Leave out the headsail.",
+      "sailNotes",
     );
-    menu("knownAreas", "Source of reefed sail areas", [
-      "Estimate from reef measurements",
+    menu("knownAreas", "Reefed areas", [
+      "Use reef measurements",
       "Use sailmaker areas",
     ]);
-    html += '<p id="reefGuide"></p>';
+    html +=
+      '<p id="reefGuide"></p><p id="reefSource">Check reef positions against the fitted sail.</p><p id="reefSources">The Lagoon 450F reference plan gives full sail areas. Reef positions are assumed until verified aboard. An <a href="https://www.manualslib.com/manual/814017/Lagoon-Lagoon-450.html?page=14" target="_blank" rel="noopener">earlier Lagoon 450 manual</a> lists reef areas for different mainsails. Use data for the fitted sail.</p>';
     for (let i = 1; i <= 3; i++) {
       field(
         "reefX" + i,
@@ -3674,9 +3874,10 @@ SOFTWARE.
 
     start("Check the preventer rope and snubber", true);
     html += '<p id="activeRope"></p>';
-    field("extra", "Extra tensioned preventer length", 0);
+    field("extra", "Extra loaded rope (0 if none)", 0);
     hint(
       "The estimator already counts the rope from boom to deck and any return to the winch. Enter 0 unless there is more rope that takes the load. Leave out the loose tail.",
+      "extraNotes",
     );
     field("strain", "Stretch at test load", 3, "%", 0, 100);
     field("ref", "Preventer test load", 5, "kN");
@@ -3705,12 +3906,13 @@ SOFTWARE.
     start("Rope strength and working limits", true);
     hint(
       "Choose how to compare rope strength. Leave unknown working limits at 0. Enter a limit only when it applies to the installed equipment and direction of pull.",
+      "strengthNotes",
     );
 
-    menu("strengthMode", "Available rope strength data", [
+    menu("strengthMode", "Rope strength data", [
       "Tested assembly or unknown",
-      "Use documented percentages (advanced)",
-      "Estimate from connections and condition",
+      "Documented percentages",
+      "Connections and condition",
     ]);
     const ends = [
       "Unknown",
@@ -3734,7 +3936,7 @@ SOFTWARE.
       "Damaged or shock-loaded",
     ]);
     html +=
-      '<p id="typicalHelp">These are comparison examples. Confirm both ends for each route. The Lagoon example assumes two bowlines on new 12 mm polyester rope. These are unverified choices. A spliced eye is already included in the new rope figure. The weaker end governs. Sun exposure applies once. Age alone cannot account for chafe, UV intensity or shock damage. Never use a suspect line. <a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/ROPE-STRENGTH.md" target="_blank" rel="noopener">Test sources and assumptions ↗</a></p>';
+      '<p id="typicalHelp">These are comparison examples. Confirm both ends for each route. The Lagoon example uses a bowline at the boom and a winch return. Remaining assembly strength requires matching test data. A spliced eye is already included in the new rope figure. The weaker end governs. Sun exposure applies once. Age alone cannot account for chafe, UV intensity or shock damage. Never use a suspect line. <a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/ROPE-STRENGTH.md" target="_blank" rel="noopener">Test sources and assumptions ↗</a></p>';
     field(
       "installedBreak",
       "Tested assembly break load (0 if unknown)",
@@ -3775,7 +3977,8 @@ SOFTWARE.
     field("wearKeep", "Strength left after age and wear", 0, "%", 0, 100);
     html +=
       '<p id="lossHelp">Use matching maker or test data. Start with the minimum for new, unspliced rope. A rating for spliced rope already includes the splice. Enter the percentage <b>left</b>, so a 20% loss leaves 80%. Zero means unknown. A tied loop counts as a knot. For a knot and eye at the same point, use one tested value for that combination. Use the same line setup for all routes.</p>';
-    html += '<p id="lossRead" aria-live="polite"></p>';
+    html +=
+      '<p id="lossRead"></p><p id="strengthBrief" aria-live="polite"></p><p>Use 0 for unknown limits. Do not use suspect rope.</p>';
     field(
       "originalBreak",
       "Original rope break load from maker (0 if unknown)",
@@ -3792,12 +3995,14 @@ SOFTWARE.
     field("winchWLL", "Winch pull limit", 0, "kN", 0, 1e6);
     hint(
       "Check the deck and the support beneath each fitting. At a turning block, both sides of the rope pull on the block. Use the rating for their combined pull.",
+      "deckLimits",
     );
     names.forEach((n, i) =>
       field("deckWLL" + i, n + " attachment limit", 0, "kN", 0, 1e6),
     );
     hint(
       "Changing the rope clears its ratings and condition data. Set the working limit last. Changing the strength scenario clears that limit. Check fittings again when changing routes.",
+      "limitNotes",
     );
     html +=
       '<p><button type="button" onclick="glossary(\'working load\')">How to read ratings</button></p>';
@@ -3854,8 +4059,8 @@ SOFTWARE.
     html +=
       '<p id="awsGuide"><b>Use apparent wind speed (AWS).</b> This is the wind felt on the moving boat. On a direct run with the wind overtaking the boat, AWS is lower than true wind speed (TWS). If a wave slows the boat, AWS can rise towards TWS as the mainsail backs.</p>';
 
-    menu("waveMode", "Wind for the accidental gybe", [
-      "Enter apparent wind at the catch",
+    menu("waveMode", "Wind scenario", [
+      "Apparent wind at catch",
       "Broach and bury · start downwind",
     ]);
     html +=
@@ -3867,7 +4072,7 @@ SOFTWARE.
       '<p id="wavePreview" aria-live="polite"></p><p id="waveActions"><button type="button" onclick="broachExample()">Full main example · 25 kn AWS · 12 to 5 kn</button></p>';
     field("wind", "Apparent wind", 22, "kn", 0, 300);
     html +=
-      '<details id="slowdown" class="advanced"><summary>Downwind speed reduction</summary><div class="fields"><p>Only use this comparison when sailing straight downwind slower than the wind. Subtract boat speed from true wind speed. Use matching readings, such as true wind over water and boat speed through water. Once the boat turns, read AWS from the instruments.</p>';
+      '<details id="slowdown" class="advanced"><summary>Downwind speed reduction</summary><div class="fields"><p id="slowNotes">Only use this comparison when sailing straight downwind slower than the wind. Subtract boat speed from true wind speed. Use matching readings, such as true wind over water and boat speed through water. Once the boat turns, read AWS from the instruments.</p>';
     field("tws", "True wind speed", 0, "kn", 0, 300);
     field("beforeKn", "Boat speed before wave", 0, "kn", 0, 300);
     field("afterKn", "Boat speed after slowing", 0, "kn", 0, 300);
@@ -3883,7 +4088,7 @@ SOFTWARE.
       );
     html +=
       '<p id="windNote">Enter the apparent wind for the full main first. “Same load at” shows the wind speed that gives each reef the same pull on the preventer. Separate wind speeds can be entered for each reef.</p>';
-    field("chord", "Tip travel before line goes taut", 0.3);
+    field("chord", "Free tip travel (0 if taut)", 0.3);
     html +=
       '<p id="motionHelp">If the preventer is already tight, enter 0 for tip travel. If it is loose, estimate the straight distance the boom tip moves before the rope goes tight. Never cause a gybe to measure this.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Specialist overrides · optional</summary><div class="fields">';
     field("moment", "Moment about gooseneck", 4, "kN·m");
@@ -3897,9 +4102,9 @@ SOFTWARE.
     field("vangForce", "Known vang pull", 0, "kN");
     field("coef", "Sail force coefficient", 1, "", 0, 10);
 
-    field("arm0", "Full main force arm¹", 2.1);
+    field("arm0", "Full main force arm", 2.1);
     html +=
-      '<p id="armGuide">¹ Estimate where the combined wind force acts on the sail. Enter the horizontal distance from the gooseneck pivot to that point along the direction of the boom. Check the boom position after reefing.</p>';
+      '<p id="armGuide">Estimate where the combined wind force acts on the sail. Enter the horizontal distance from the gooseneck pivot to that point along the direction of the boom. Check the boom position after reefing.</p>';
     html +=
       '<p id="massHelp"><b>Moving mass</b><br>Use section weights for the selected spar, including internal gear. Each section covers one third of the boom. Defaults are illustrative. Specify additional hardware separately.</p>';
     field("net0", "Inner third net section", 3200, "mm²", 0, 1e6);
@@ -3919,8 +4124,9 @@ SOFTWARE.
     html += "</div></details>";
     hint(
       "Results update automatically. Select an attachment in the table to compare it in the diagrams.",
+      "resultNotes",
     );
-    html += '<p id="summary"></p></div>';
+    html += "</div>";
     by("form").innerHTML =
       '<details id="sourceBox"><summary><span id="sourceName"></span><span id="sourceCount"></span></summary><p><b>Published</b> comes from the manual. <b>Estimated</b> comes from scaling drawings. <b>Calculated</b> combines other readings. <b>Assumed</b> is an example, including the preventer attachment. Check all unmarked settings. <a href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/CATAMARAN.md" target="_blank" rel="noopener">Catamaran assumptions</a>. The 450F uses deck offsets to keep the fittings fixed as the boom moves. Calculated readings are for the original setup. Recheck them when anything moves.</p><p>Only press <b>Mark measured</b> after checking a reading aboard. Editing a number alone leaves it unverified. The count includes hidden fields.</p><p><a target="_blank" rel="noopener" href="https://github.com/nfbr-net/BoomPreventerEstimator/blob/main/LAGOON-450F.md">Drawing scales and sources ↗</a> · <a href="#lagoon450f" target="_blank" rel="noopener">Open fresh Lagoon 450F ↗</a></p></details>' +
       html;
@@ -3934,7 +4140,7 @@ SOFTWARE.
     let groupIndex = 0;
     const phone = () => !!window.matchMedia?.("(max-width:780px)").matches;
     function scrollGroup() {
-      by("groupNav").scrollIntoView?.({ block: "start" });
+      by("sheetBar").scrollIntoView?.({ block: "start" });
     }
     function groups() {
       return [...by("panel2").children].filter((d) => d.tagName === "DETAILS");
@@ -3970,8 +4176,7 @@ SOFTWARE.
         : ["Ask questions", "Make key measurements", "Estimate loads"][
             stage - 1
           ];
-      by("groupNav").previousElementSibling.querySelector("button").hidden =
-        stage !== 1;
+
       if (!active) return;
       const sections = groups(),
         available = sections
@@ -4058,7 +4263,7 @@ SOFTWARE.
       picker.setAttribute("aria-label", "Jump to setup questions");
       const targets = [...by("panel1").querySelectorAll(".sectionHead")];
       picker.innerHTML =
-        '<option value="">Jump to setup questions…</option>' +
+        '<option value="">Jump to section…</option>' +
         targets
           .map(
             (e, i) =>
@@ -4126,6 +4331,7 @@ SOFTWARE.
         "Make key measurements",
         "Estimate loads",
       ][n - 1];
+      by("sheetBar").hidden = n !== 2;
       by("previous").hidden = n === 1;
       by("next").textContent = [
         "Make key measurements →",
@@ -6236,7 +6442,7 @@ SOFTWARE.
       if (by("reef").options)
         for (let i = 1; i <= 3; i++) by("reef").options[i].hidden = i > n;
       by("knownAreas").closest("label").hidden = !n;
-      by("reefGuide").hidden = !n;
+      by("reefSource").hidden = by("reefGuide").hidden = !n;
       by("reefGuide").textContent =
         "Measure along the boom from the gooseneck pin to each reefed clew. " +
         (raw.knownAreas
@@ -7781,6 +7987,7 @@ SOFTWARE.
         renderSetup();
       } finally {
         phoneLayout();
+        refreshHelp();
         syncTape();
       }
     }
@@ -7946,7 +8153,7 @@ SOFTWARE.
         ? "Slack line · time one inward movement"
         : d.drive
           ? "Check the specified turning moment"
-          : "Check apparent wind speed";
+          : "Wind conditions";
       by("slatHelp").hidden = !slat;
       for (const id of ["slatTime", "slatDistance"])
         by(id).closest("label").hidden = !slat;
@@ -8120,9 +8327,7 @@ SOFTWARE.
       );
       caption(
         "point",
-        d.returning
-          ? "Fitting where the preventer turns back"
-          : "Fitting where the preventer is tied off",
+        d.returning ? "Preventer turning point" : "Preventer tied off at",
       );
       caption(
         "pivotRise",
@@ -8147,8 +8352,8 @@ SOFTWARE.
       caption(
         "arm0",
         d.reefCount
-          ? "Full main force arm¹ (scales at reefs)"
-          : "Full main force arm¹",
+          ? "Full main force arm (scales at reefs)"
+          : "Full main force arm",
       );
       caption("cal", "Measurement to C (" + ref + ")");
       caption("cx", "C forward of A (horizontal)");
@@ -8326,19 +8531,6 @@ SOFTWARE.
       const remaining = indices.filter((i) => needsDeck(d, i));
       by("remainingGuide").closest("details").hidden =
         !remaining.length && !!(d.boat || d.rig);
-      by("remainingGuide").textContent = remaining.length
-        ? "Measure only " +
-          remaining
-            .map((i) =>
-              i === 4
-                ? "the cockpit winch"
-                : i === 0 && !chosen(d, i)
-                  ? "the shroud chainplate pin"
-                  : "the " + names[i].toLowerCase(),
-            )
-            .join(", ") +
-          "."
-        : "";
       by("directHelp").hidden = !indices.some((i) => direct(d, i));
       by("survey").closest("label").hidden = !remaining.length && !d.survey;
 
@@ -8361,7 +8553,7 @@ SOFTWARE.
           for (const k of ["legSpan", "pinSpan", "drop"])
             by(k + i).closest("label").hidden = !direct(d, i);
           const endPoint = d.returning ? "turning point" : "tie-off";
-          caption("direct" + i, "Measurement starting point");
+          caption("direct" + i, "Measure from");
           caption("legSpan" + i, "Boom attachment to " + endPoint);
           caption("pinSpan" + i, "Gooseneck pin to " + endPoint);
           caption("drop" + i, "Height of boom attachment above " + endPoint);
@@ -8404,7 +8596,7 @@ SOFTWARE.
           (d.survey ? "A · Mast front" : "Lower mast mark") + " to " + target,
         );
         caption("b" + i, "B · Gooseneck pin to " + target);
-        caption("tape" + i, "Measurement method for the " + name.toLowerCase());
+        caption("tape" + i, "Measurement method");
         caption("obstacle" + i, name + " · clear tape paths");
         caption(
           "across" + i,
@@ -8501,8 +8693,7 @@ SOFTWARE.
           raw = waveInputs(raw);
           d.wind = raw.wind;
           by("wavePreview").textContent =
-            waveDescription(raw) +
-            " All enabled reefs use the same catch speed. Change the backed wind direction in the results to compare.";
+            "Apparent wind at catch · " + fmt(raw.wind, 1) + " kn";
         }
         g = solve(raw);
         if (stage === 2) rigFrame = [d, g];
@@ -8611,19 +8802,6 @@ SOFTWARE.
           )
           .join("") +
         "</div>";
-      by("summary").textContent = [
-        boat ? "Monohull" : "Catamaran",
-        options.side[d.side],
-        names[d.point],
-        options.returning[d.returning],
-        options.mount[d.mount],
-        d.sheetType ? options.sheetType[d.sheetType] : options.car[d.car],
-        slat
-          ? "Slatting"
-          : gybeCase(d)
-            ? "Accidental gybe"
-            : options.shock[d.shock],
-      ].join(" · ");
       showWind(raw);
       by("reefs").innerHTML = stage === 3 ? reefReport(raw, g) : "";
       let r = g.rows[d.point],
@@ -8632,7 +8810,7 @@ SOFTWARE.
       if (stage === 3) by("loadPair").innerHTML = loadPair(d, r, roll);
       if (direct(d, d.point))
         msg.push(
-          "Check the deck fitting in the top view. If it is on the wrong side of the boom, go back to step 2 and choose “Measure from deck marks”.",
+          "Check the deck fitting in the top view. If it is on the wrong side of the boom, go back to step 2 and choose “Deck marks”.",
         );
       if (
         g.sweep &&
@@ -9681,15 +9859,142 @@ SOFTWARE.
         );
       }
     }
+    let refreshHelp = () => {};
+    function setupFieldHelp() {
+      if (!document.createElement) return;
+      const dialog = by("fieldHelp"),
+        body = by("fieldNotes"),
+        title = by("fieldTitle");
+      const buttons = [];
+      function connect(id, ...sources) {
+        const control = by(id),
+          label = control.closest("label") || control;
+        const notes = sources.map(by);
+        for (const note of notes) note.classList.add("infoSource");
+        const wrap = document.createElement("div");
+        wrap.className =
+          "infoControl" +
+          (label.classList.contains("wide") || label.tagName !== "LABEL"
+            ? " wide"
+            : "");
+        label.before(wrap);
+        wrap.append(label);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fieldInfo";
+        btn.setAttribute("aria-haspopup", "dialog");
+        btn.setAttribute("aria-controls", "fieldHelp");
+        btn.innerHTML = '<span aria-hidden="true">i</span>';
+        wrap.append(btn);
+        const name = () =>
+          label.tagName === "LABEL"
+            ? label.firstChild.nodeValue
+            : label.textContent;
+        const active = () =>
+          notes.filter((n) => !n.closest("[hidden]") && n.textContent.trim());
+        btn.onclick = () => {
+          title.textContent = name();
+          body.replaceChildren();
+          for (const n of active()) {
+            const p = document.createElement(n.tagName === "DIV" ? "div" : "p");
+            p.innerHTML = n.innerHTML;
+            body.append(p);
+          }
+          dialog.showModal();
+          dialog.scrollTop = 0;
+        };
+        buttons.push(() => {
+          btn.hidden = !active().length;
+          btn.setAttribute("aria-label", "About " + name());
+        });
+      }
+      dialog.addEventListener("click", (e) => {
+        if (e.target !== dialog) return;
+        const b = dialog.getBoundingClientRect();
+        if (
+          e.clientX < b.left ||
+          e.clientX > b.right ||
+          e.clientY < b.top ||
+          e.clientY > b.bottom
+        )
+          dialog.close();
+      });
+      connect("setupHead", "catNotes", "captainNotes");
+      connect("rig", "rigHelp");
+      connect("caseHead", "modelHint");
+      connect("point", "routeNotes", "compareNotes");
+      connect("returning", "returnHelp");
+      connect("rope", "ropeNotes", "ropeInfo", "quickLine");
+      connect("sheetType", "sheetHelp");
+      connect("spar", "weightNotes", "preset");
+      connect("attach", "boomNotes", "preventerEnd");
+      connect("block", "boomNotes", "boomEnds");
+      connect("foot", "boomNotes", "clewEnd");
+      connect("L", "boomNotes", "tipEnd");
+      connect("mode", "spanHelp");
+      connect("branch", "branchHelp");
+      connect("trackHeightMode", "mountGuide", "pivotHelp");
+      connect("tx", "mountGuide");
+      connect("trackWidthMode", "widthHelp");
+      connect("survey", "mastNotes", "surveyInfo", "oldDeck", "oldHints");
+      connect("refType", "surveyInfo", "oldHints");
+      connect("setback", "mastNotes");
+      connect("z", "mastNotes", "oldDeck");
+      connect("tipMethod", "tipNotes");
+      connect("stayZ", "shroudHelp");
+      connect("maxOut", "stayHint");
+      for (let i = 0; i < 5; i++) {
+        if (i < 4) connect("direct" + i, "directNotes", "directHelp");
+        connect(
+          "obstacle" + i,
+          "guide" + i,
+          "surveyInfo",
+          ...(i === 0 ? ["chainNotes"] : []),
+        );
+        connect("tape" + i, "deckNotes", ...(i === 0 ? ["chainNotes"] : []));
+        if (i < 4) connect("deckWLL" + i, "deckLimits");
+      }
+      connect("area0", "sailNotes");
+      connect("knownAreas", "reefGuide", "reefSources");
+      connect("extra", "extraNotes");
+      connect("snubBraid", "snubInfo");
+      connect("deviceMaterial", "snubInfo");
+      connect(
+        "strengthMode",
+        "strengthNotes",
+        "typicalHelp",
+        "basisHelp",
+        "lossHelp",
+      );
+      connect("sunHistory", "lossRead");
+      connect("wearMode", "lossRead");
+      connect("lineWLL", "limitNotes");
+      connect("blockWLL", "deckLimits");
+      connect("rollMethod", "rollGuide");
+      connect("preload", "preHelp");
+      connect("slatDistance", "slatHelp");
+      connect("wind", "awsGuide", "windNote");
+      connect("waveMode", "waveHelp", "awsGuide");
+      connect("tws", "slowNotes");
+      connect("runSpeed", "waveHelp");
+      connect("chord", "motionHelp");
+      connect("scenarioHeading", "assumptions", "bagHelp", "resultNotes");
+      connect("heightTest", "heightHint");
+      connect("arm0", "armGuide");
+      connect("gear", "massHelp");
+      connect("gsm", "clothHelp");
+      refreshHelp = () => buttons.forEach((fn) => fn());
+    }
     setupSources();
     setupMobile();
     setupTape();
+    setupFieldHelp();
 
     restore();
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.33 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.34 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
