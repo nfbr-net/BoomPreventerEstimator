@@ -32,6 +32,7 @@ const mockWindow = {
   },
 };
 const {
+  equivalentWind,
   sailFor,
   useGybe,
   catWind,
@@ -63,7 +64,7 @@ const {
   "document",
   "window",
   source +
-    ";return {sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -650,4 +651,57 @@ for (let i = 0; i <= 3; i++) {
 }
 console.log(
   "Unmeasured preload, roll torque split and all optional reef counts passed.",
+);
+
+for (const setup of [
+  reefs,
+  { ...reefs, wind: 17, bag: 1, snub: 2, returning: 0 },
+  { ...reefs, wind: 28, shock: 1, boat: 1 },
+  { ...reefs, shock: 0, knownAreas: 1 },
+]) {
+  const target = result(setup).T;
+  const winds = [];
+  for (const i of [1, 2, 3]) {
+    const input = { ...setup, reef: i };
+    const w = equivalentWind(input, target);
+    assert.ok(w > 0 && Number.isFinite(w));
+    const check = result({ ...input, ["reefWind" + i]: w });
+    assert.ok(Math.abs(check.T / target - 1) < 1.1e-6);
+    if (!setup.shock) {
+      const x = sailFor(input);
+      const expected =
+        setup.wind *
+        Math.sqrt((setup.area0 * setup.arm0) / (x["area" + i] * x["arm" + i]));
+      assert.ok(Math.abs(w - expected) < 0.0001);
+    }
+    winds.push(w.toFixed(2));
+  }
+  console.log("Equivalent wind", setup.wind, target, winds);
+}
+const matchInput = { ...reefs, reef: 2 };
+const sameTarget = result(reefs).T;
+near(
+  equivalentWind(matchInput, sameTarget),
+  equivalentWind({ ...matchInput, reefWind2: 100 }, sameTarget),
+);
+assert.equal(equivalentWind({ ...matchInput, drive: 1 }, sameTarget), null);
+assert.equal(equivalentWind({ ...matchInput, direction: 9 }, sameTarget), null);
+assert.equal(equivalentWind({ ...matchInput, wind: 0 }, 0), null);
+assert.equal(
+  equivalentWind(
+    { ...matchInput, shock: 0, wind: 300 },
+    result({ ...reefs, shock: 0, wind: 300 }).T,
+  ),
+  null,
+);
+apply(matchInput);
+go(3);
+assert.match(elements.reefs.innerHTML, /Same load at/);
+assert.match(elements.reefs.innerHTML, /22.0 kn apparent/);
+near(read().reefWind2, matchInput.reefWind2);
+apply(tight);
+go(3);
+assert.doesNotMatch(elements.reefs.innerHTML, /Same load at/);
+console.log(
+  "Equivalent wind verification, steady reference, preserved inputs and unavailable cases passed.",
 );

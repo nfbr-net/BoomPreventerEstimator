@@ -75,6 +75,12 @@ Choose zero to three reefs. Enter the full main area and the full clew station f
 
 Step 3 compares an independent apparent wind speed per enabled sail setting, keeping rig geometry and scenario fixed. Select any row to update the diagrams. Example wind values are placeholders. The roll comparison instead holds the observed motion fixed and excludes wind pressure. Check imported setups for clew locations and force arms because earlier versions only stored one clew station.
 
+### Equivalent apparent wind
+
+Set the full-main wind in step 3. **Same load at** gives the apparent wind for each reef that reproduces the full-main line tension on the selected route. The entered reef winds remain independent. For gybes the target is the first catch. For steady holding it is the initial line tension. Slatting and prescribed moments have no wind-based comparison.
+
+The search varies one reef wind within the input range, reruns the selected route through first arrest or static holding, and checks the candidate with the complete solver. The relative numerical tolerance is one part per million before rounding to 0.1 kn. This is a solver check only. A dash means no match was verified. Equal tension does not imply equal deck loads, a safe wind limit or a recommended reef point.
+
 ## Diagram positions
 
 Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the pin and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.

@@ -74,6 +74,24 @@ SOFTWARE.
     .limitText {
       padding: 0 18px 13px;
     }
+    #reefs .match {
+      color: #006762;
+      background: #e3f5f1;
+      font-weight: 700;
+    }
+    #reefs .target {
+      color: #006762;
+      font-weight: 650;
+    }
+    #reefs td:last-child {
+      white-space: nowrap;
+    }
+    @media print {
+      #reefs td button {
+        display: inline !important;
+        color: inherit;
+      }
+    }
     .wideTable {
       overflow: auto;
     }
@@ -1092,6 +1110,15 @@ SOFTWARE.
       wear and knots. Product data are illustrative and cannot predict failure
       or establish safe shock loads. A snubber beyond its travel limit
       invalidates the result.
+    </p>
+    <p>
+      <b>Equivalent apparent wind.</b> Each reef is solved against the full-main
+      preventer tension for the selected attachment and route. The comparison
+      uses first arrest for a sudden catch and the initial holding force for a
+      steady load. Trial speeds change only the reef wind. The full calculation
+      verifies a match before rounding to 0.1 kn. No wind match is inferred for
+      a prescribed moment or motion-driven slatting. Equal line tension does not
+      imply equal fitting loads or a safe sailing limit.
     </p>
     <p>
       <b>Reef areas.</b> The clew stations approximate the widths of the full
@@ -2476,7 +2503,7 @@ SOFTWARE.
         300,
       );
     html +=
-      '<p id="windNote">Enter apparent wind for each sail setting. Example speeds are for comparison only.</p>';
+      '<p id="windNote">Set full-main apparent wind to find equivalent speeds for all reefs. Reef wind entries stay available for your own comparisons.</p>';
     field("chord", "Free tip travel", 0.3);
     html +=
       '<p id="motionHelp">How far can the tip move before the line tightens? Use a straight distance. Use zero if already taut. Never induce a gybe to measure this.</p><p id="bagHelp"></p><p id="assumptions"></p><details class="advanced" id="physics"><summary>Optional · load and mass assumptions</summary><div class="fields">';
@@ -3262,7 +3289,7 @@ SOFTWARE.
       );
       return { ...k, E, tipSpeed: R * y[1], wind: y[2] };
     }
-    function catResponse(d, k, angle, p, R, wind, curve, cs, l0) {
+    function catResponse(d, k, angle, p, R, wind, curve, cs, l0, tensionOnly) {
       const radius = (d.attach * R) / d.L;
       const dz = d.z + ((d.tip - d.z) * d.attach) / d.L - p[2];
       const I = k.I;
@@ -3330,6 +3357,7 @@ SOFTWARE.
             0.002 * max(1, k.E + abs(peak.work))
           )
             return fail("Energy check failed. Review inputs.");
+          if (tensionOnly) return { peak };
         }
         if (turn || i % every === 0) samples.push(snap);
         if (
@@ -3459,11 +3487,80 @@ SOFTWARE.
         ["arm" + d.reef]: (d.arm0 * width) / d.foot,
       };
     }
+
+    // Use the same first-arrest physics for each trial. Do not treat an
+    // unresolved catch or an exceeded travel limit as a numerical load.
+    function equivalentWind(input, target) {
+      const i = input.reef;
+      if (
+        !i ||
+        i > input.reefCount ||
+        input.drive ||
+        held(input) ||
+        slatting(input) ||
+        !(target > 0) ||
+        !Number.isFinite(target) ||
+        !(input.wind > 0)
+      )
+        return null;
+      if (!input.bag && !(input.coef > 0 && input.arm0 > 0)) return null;
+      const key = "reefWind" + i;
+      const matches = (t) =>
+        Number.isFinite(t) && abs(t - target) <= target * 1e-6;
+      const trial = (w, verify = false) => {
+        try {
+          const d = { ...input, [key]: w };
+          return verify ? solve(d).rows[d.point]?.T : solve(d, true);
+        } catch {
+          return undefined;
+        }
+      };
+      let low = null,
+        high = null,
+        ceiling = null,
+        floor = null,
+        w = input.wind;
+      for (let step = 0; step < 36; step++) {
+        const t = trial(w);
+        if (!Number.isFinite(t)) {
+          if (low && high) return null;
+          if (high) {
+            floor = w;
+            w = (w + high.w) / 2;
+          } else {
+            ceiling = w;
+            w = (w + (low?.w ?? 0)) / 2;
+          }
+        } else if (matches(t)) {
+          // Re-run the complete route including rebound and snubber checks.
+          return matches(trial(w, true)) ? w : null;
+        } else {
+          if (t < target) low = { w, t };
+          else high = { w, t };
+          if (low && high) {
+            const frac = (target - low.t) / (high.t - low.t);
+            w = low.w + (high.w - low.w) * max(0.08, min(0.92, frac));
+          } else if (low) {
+            if (w >= limits[key][1]) return null;
+            w =
+              ceiling !== null
+                ? (w + ceiling) / 2
+                : min(limits[key][1], w * 1.5);
+          } else {
+            if (w === 0) return null;
+            w = floor !== null ? (floor + w) / 2 : w < 0.01 ? 0 : w / 2;
+          }
+        }
+      }
+      return null;
+    }
     function reefReport(raw, g) {
       if (!raw.reefCount) return "";
       const roll = held(raw),
         windDriven = !roll && !slatting(raw) && !raw.drive;
-      let rows = "";
+      let rows = "",
+        target = null,
+        unresolved = false;
       for (let i = 0; i <= raw.reefCount; i++) {
         const input = { ...raw, reef: i };
         const start =
@@ -3476,8 +3573,27 @@ SOFTWARE.
           "</button></td>";
         try {
           const data = sailFor(input);
-          const model = i === raw.reef ? g : solve(input),
-            result = model.rows[raw.point];
+          let result;
+          try {
+            result = (i === raw.reef ? g : solve(input)).rows[raw.point];
+          } catch {
+            /* An unachievable entered wind can still have a lower matching wind. */
+          }
+          if (
+            !i &&
+            windDriven &&
+            raw.wind > 0 &&
+            result?.T > 0 &&
+            Number.isFinite(result.T)
+          )
+            target = result.T;
+          const match =
+            windDriven && target !== null
+              ? i
+                ? equivalentWind(input, target)
+                : raw.wind
+              : null;
+          if (windDriven && i && match === null) unresolved = true;
           const force = roll
             ? raw.preload
               ? result?.lineLoad
@@ -3493,15 +3609,43 @@ SOFTWARE.
             (Number.isFinite(force)
               ? amount(force, "kN", roll ? 3 : 2)
               : "Unresolved") +
-            "</td></tr>";
+            "</td>" +
+            (windDriven
+              ? '<td class="match">' +
+                (match === null
+                  ? "—"
+                  : i
+                    ? fmt(match, 1) + " kn"
+                    : "Reference") +
+                "</td>"
+              : "") +
+            "</tr>";
         } catch (e) {
-          rows += start + '<td colspan="3">' + e.message + "</td></tr>";
+          rows +=
+            start +
+            '<td colspan="' +
+            (windDriven ? 4 : 2) +
+            '">' +
+            e.message +
+            "</td></tr>";
         }
       }
       return (
         '<article class="limits"><div class="row pad"><h2>Full main and reefs</h2><small>' +
         names[raw.point] +
-        '</small></div><div class="wideTable"><table><thead><tr><th>Sail set</th><th>Area</th>' +
+        "</small></div>" +
+        (windDriven
+          ? '<p class="limitText target">' +
+            (target === null
+              ? "A positive, resolved full-main wind and load are required for matching."
+              : "Full main at " +
+                fmt(raw.wind, 1) +
+                " kn apparent gives " +
+                amount(target, "kN", 3) +
+                " of preventer tension.") +
+            "</p>"
+          : "") +
+        '<div class="wideTable"><table><thead><tr><th>Sail set</th><th>Area</th>' +
         (windDriven ? "<th>Apparent kn</th>" : "") +
         "<th>" +
         (roll
@@ -3511,9 +3655,16 @@ SOFTWARE.
           : raw.shock
             ? "First catch"
             : "Initial hold") +
-        "</th></tr></thead><tbody>" +
+        "</th>" +
+        (windDriven ? '<th class="match">Same load at</th>' : "") +
+        "</tr></thead><tbody>" +
         rows +
-        '</tbody></table></div><p class="pad">Select a row to update the diagrams and all loads. ' +
+        '</tbody></table></div><p class="pad">' +
+        (windDriven
+          ? "The last column matches full-main line tension on this route. " +
+            (unresolved ? "A dash means no match could be verified. " : "")
+          : "") +
+        "Select a sail to view its entered conditions. " +
         (raw.knownAreas
           ? "Areas supplied."
           : "Areas estimated by subtracting trapezoids between reef rows.") +
@@ -3777,7 +3928,7 @@ SOFTWARE.
       return body;
     }
 
-    function solve(d) {
+    function solve(d, tensionOnly = false) {
       check(
         valid(d),
         "Check the highlighted fields and complete all measurements.",
@@ -3985,6 +4136,7 @@ SOFTWARE.
             curve,
             cs,
             initialLength,
+            tensionOnly,
           );
           if (history.reason) return fail(history.reason);
           rotation = history.peak.x;
@@ -4019,6 +4171,7 @@ SOFTWARE.
         }
         if (d.snub === 1 && T * cs * 1000 > d.cap)
           return fail("Snubber travel limit exceeded.");
+        if (tensionOnly) return { T };
         let factor = d.returning ? len(diff(unit(tail), q.u)) : 1;
         const eq =
           dynamic || slatting(d)
@@ -4061,6 +4214,7 @@ SOFTWARE.
           down: -T * q.u[2],
         };
       }
+      if (tensionOnly) return route(points[d.point]).T;
       return {
         s,
         car,
@@ -5798,7 +5952,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.21 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.22 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
