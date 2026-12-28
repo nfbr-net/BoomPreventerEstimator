@@ -44,3 +44,11 @@ The level catamaran model integrates yaw, angular speed and work at fixed boom p
 
 The height check separately varies pitch at the same arrest yaw and original rope length. It shows the change in tension and block spacing. Mainsheet lead gives a force direction but its actual tension is unknown. The equivalent upward clew force balances the preventer and optional pulling vang moments alone. Topping lift is slack by assumption. The check does not solve the vertical motion of the rig or model a square-top sail's aerodynamic shape. For context on mainsheet, vang and leech interaction see [North Sails](https://www.northsails.com/en-us/blogs/north-sails-blog/t-10-tuning-guide).
 
+
+## Three-point rig and outboard limits
+
+The example catamaran has swept shrouds. Locate the boom-side chainplate independently of both cleats. The opposite fitting is mirrored for illustration. A common connection point for the shroud and preventer is assumed. A plotted attachment does not establish structural suitability.
+
+In step 2 enter the upper endpoint of the straight shroud segment spanning the boom height. This may be at a spreader. Red marks the calculated boom centreline contact position. Gold marks a separate maximum operating offset supplied by the user for sail shape, fittings and chafe. Check it for each reef. A zero operating limit disables that additional check and raises a warning. The example 5 m value is fictional. Neither line establishes safe clearance.
+
+The code compares the outermost position, including any specified free swing before line engagement, to both limits. Known engagement energy alone does not determine earlier travel. Older setups retain existing chainplate locations and have no operating offset until entered. Review the upper shroud example dimensions when opening a saved file.

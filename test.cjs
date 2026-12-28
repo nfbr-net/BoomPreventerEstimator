@@ -63,6 +63,7 @@ assert.throws(() => solve({ ...defaults, mode: 1, span: 50 }));
 const known = {
   ...defaults,
   L: 4,
+  rig: 1,
   energyMode: 1,
   foot: 3.5,
   setback: 0,
@@ -190,7 +191,8 @@ assert.equal(solve({ ...moving, gsm: 375 }).kinetic.gsm, 375);
 const metal = solve({ ...moving, massMode: 1 }).kinetic;
 near(metal.sparMass, 4 + 2 * 2700 * (3200 + 2750 + 2300) * 1e-6);
 assert.ok(metal.I > solve({ ...moving, massMode: 1, spar: 1 }).kinetic.I);
-assert.throws(() => solve({ ...moving, chord: 10 }));
+assert.ok(solve({ ...moving, chord: 10 }).sweep.reason);
+assert.throws(() => solve({ ...moving, rig: 1, chord: 10 }));
 assert.ok(run.rows[2].T > base.rows[2].T);
 apply(moving);
 elements.us.value = "1";
@@ -265,4 +267,39 @@ elements.eq.onclick();
 assert.ok(!/NaN|Infinity|undefined/.test(elements.results.innerHTML));
 console.log(
   "Rebound, first peak, equilibrium, vertical geometry and time controls passed.",
+);
+assert.ok(base.points[0][0] > 0);
+assert.ok(base.points[0][1] < base.points[1][1]);
+const aligned = solve({ ...defaults, tape0: 0, y0: base.points[1][1] });
+near(aligned.points[0][1], aligned.points[1][1]);
+near(aligned.rows[1].T, base.rows[1].T);
+assert.notEqual(aligned.rows[0].T, base.rows[0].T);
+apply(defaults);
+assert.match(elements.views.innerHTML, /Opposite chainplate/);
+apply({ ...defaults, rig: 1 });
+assert.doesNotMatch(elements.views.innerHTML, /Opposite chainplate/);
+console.log("Independent chainplate offsets and three-point plan passed.");
+
+const straight = {
+  ...defaults,
+  tip: defaults.z,
+  tape0: 0,
+  x0: defaults.setback + 2,
+  y0: 3,
+  stayX: defaults.setback,
+  stayY: 0,
+  maxOut: 0,
+};
+near(solve(straight).sweep.hard, Math.atan2(3, 2));
+near(solve({ ...straight, side: 1 }).sweep.hard, Math.atan2(3, 2));
+assert.match(solve({ ...straight, offset: 5.1 }).sweep.reason, /shroud/);
+assert.match(solve({ ...cat, maxOut: 4.6 }).sweep.reason, /before engagement/);
+assert.match(solve({ ...cat, maxOut: 4.4 }).sweep.reason, /taut/);
+assert.ok(solve({ ...cat, rig: 1, maxOut: 4.4 }).rows.length);
+apply({ ...cat, maxOut: 4.4 });
+assert.equal(elements.results.innerHTML, "");
+assert.ok(elements.views.innerHTML.includes("Chainplate"));
+console.log(
+  "Shroud intersection and sail margin checks passed.",
+  current.sweep,
 );

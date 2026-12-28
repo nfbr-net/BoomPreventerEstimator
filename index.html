@@ -673,6 +673,11 @@ SOFTWARE.
           ><span style="--c: #8063b6">Winch return</span>
         </div>
       </article>
+      <p id="supportNote" style="margin: 9px 4px">
+        Blue dashes · three-point rig in plan. The opposite chainplate is
+        mirrored. Check the operating offset against actual sail and shroud
+        clearances.
+      </p>
       <article
         id="response"
         class="pad"
@@ -701,6 +706,18 @@ SOFTWARE.
       shared setup keeps changes in the address bar and leaves your ordinary
       saved setup untouched. Copy the updated link to keep changes. Save file
       provides an offline backup.
+    </p>
+    <p>
+      For a three-point catamaran rig, the plan joins the mast front to the
+      forward reference and both chainplates. Use the genoa pin if it coincides
+      with the forestay attachment. Only the measured boom-side chainplate is
+      used in the load calculation. The opposite side is mirrored for reference.
+      The rigid boom centreline sweeps a cone. The model intersects that cone
+      with the straight lower shroud, including boom pitch, and checks the taut
+      and pre-engagement positions. The red contact line ignores spar thickness,
+      fittings, shroud deflection, spreaders and the sail. The separate
+      operating offset must account for these. No standing-rig loads or
+      attachment suitability can be inferred.
     </p>
     <p>
       Use a common level deck datum. Deck offsets and traveller position start
@@ -987,6 +1004,10 @@ SOFTWARE.
         .join("") +
       "</div>";
 
+    menu("rig", "Catamaran mast support", [
+      "Three points · show in plan",
+      "Other · hide supports",
+    ]);
     menu("side", "Which side is the boom on?", ["Starboard", "Port"]);
     menu("point", "Deck attachment", names, 2);
     menu(
@@ -1105,11 +1126,19 @@ SOFTWARE.
       "Bow mark",
       "Other centreline mark",
     ]);
+    html +=
+      '<p id="shroudHelp"><b>Check the outboard limit</b><br>Use the straight shroud section that passes the boom. Enter its upper end at the mast or first spreader. Across is from centreline towards the boom. Use the actual shroud pin at the chainplate as the lower end. The load model assumes a common attachment point.</p>';
+    field("stayZ", "Upper end height", 16);
+    field("stayX", "Aft of mast front", 0.17, "m", -100);
+    field("stayY", "Across", 0.1);
+    field("maxOut", "Max tip offset", 5);
+    html +=
+      '<p id="stayHint">Max tip offset is the boat-specific horizontal distance from centreline allowing for sail shape, chafe and spar width. Use a known operating limit for the selected reef. Zero leaves this unchecked. Do not test by bringing the sail into contact.</p>';
     field("baseline", "Mast front to pin", 4.5);
     field("mastZ", "Front mark height", 0, "m", -100);
     field("refZ", "Pin height", 0, "m", -100);
     hint(
-      "Use the front face of the mast and a forward mark on the centreline. Pull the tape straight between marks, then from each mark to the same point on each cleat. Heights are above the deck datum.",
+      "Use the front face of the mast and a forward mark on the centreline. Pull the tape straight between marks, then from each mark to the same point on each fitting. Heights are above the deck datum.",
     );
     hint(
       "Tape measurements place fittings on the boom side. Use offsets for opposite-side fittings.",
@@ -1118,18 +1147,24 @@ SOFTWARE.
       "For offsets, measure aft (+) or forward (−) from the mast front and across from centreline (+ towards boom).",
     );
     [
-      [-0.25, 2.8, 0.12],
+      [1.65, 2.85, 0.12],
       [1.2, 3.26, 0.1],
       [-3.3, 2.99, 0.12],
       [-2, 2, 0.2],
       [4.4, 2.35, 0.85],
     ].forEach((a, i) => {
       hint("<b>" + [...names, "Cockpit winch"][i] + "</b>");
+      if (i === 0) {
+        hint(
+          "Measure the actual preventer connection on the boom-side chainplate. Use its own distances even if it looks level with a cleat. Aft is measured from the mast front.",
+        );
+        html += '<p id="inset"></p>';
+      }
       menu(
         "tape" + i,
         "Locate by",
         ["Deck offsets", "Two tape distances"],
-        Number(i === 1 || i === 2),
+        Number(i <= 2),
       );
       field("m" + i, "From mast front", Number(Math.hypot(...a).toFixed(5)));
       field(
@@ -1385,7 +1420,12 @@ SOFTWARE.
       ["Genoa pin", "Bow mark", "Forward mark"][d.refType];
     const shortName = (d) => ["genoa pin", "bow", "mark"][d.refType];
     function upgrade(d) {
+      if (!Object.hasOwn(d, "maxOut")) {
+        d.maxOut = 0;
+        for (const key of ["stayX", "stayY", "stayZ"]) d[key] = defaults[key];
+      }
       for (let k of [
+        "rig",
         "direction",
         "heightTest",
         "vang",
@@ -1727,6 +1767,66 @@ SOFTWARE.
       return { peak, samples, stop, eq };
     }
 
+    function sweepLimit(d, cp, R, angle) {
+      if (d.boat || d.rig) return null;
+      const high = [d.stayX - d.setback, d.stayY, d.stayZ];
+      const base = { high, practical: d.maxOut };
+      if (!(cp[1] > 0 && cp[2] < min(d.z, d.tip) && d.stayZ > max(d.z, d.tip)))
+        return {
+          ...base,
+          reason:
+            "Check the boom-side shroud. Its endpoints must bracket both boom heights.",
+        };
+      // Horizontal shroud position at boom height is p + q*r, where r is horizontal reach from the pivot.
+      const slope = diff(high, cp)
+        .slice(0, 2)
+        .map((v) => v / (d.stayZ - cp[2]));
+      const p = slope.map((v, i) => cp[i] + v * (d.z - cp[2]));
+      const q = slope.map((v) => (v * (d.tip - d.z)) / R);
+      const A = q[0] ** 2 + q[1] ** 2 - 1,
+        B = 2 * (p[0] * q[0] + p[1] * q[1]),
+        C = p[0] ** 2 + p[1] ** 2;
+      const D = B * B - 4 * A * C;
+      const roots =
+        abs(A) < 1e-12
+          ? [-C / B]
+          : D < 0
+            ? []
+            : [(-B - sqrt(D)) / (2 * A), (-B + sqrt(D)) / (2 * A)];
+      const hits = roots
+        .filter((r) => r > 0 && r <= R + 1e-9)
+        .map((r) => atan2(p[1] + q[1] * r, p[0] + q[0] * r))
+        .filter((a) => a >= 0 && a <= PI / 2);
+      const hard = hits.length ? min(...hits) : null;
+      const pre =
+        d.shock && !d.energyMode ? 2 * asin(min(1, d.chord / (2 * R))) : 0;
+      const widest = angle + pre,
+        required = R * sin(min(widest, PI / 2));
+      let reason = "";
+      if (widest > PI / 2 + 1e-9)
+        reason = "The free swing starts beyond the aft half of the boat.";
+      else if (hard !== null && widest >= hard - 1e-8)
+        reason =
+          (angle >= hard - 1e-8
+            ? "The taut boom"
+            : "The boom before engagement") +
+          " reaches or crosses the shroud. Reduce the outboard position or free travel.";
+      else if (d.maxOut > 0 && required > d.maxOut + 1e-7)
+        reason =
+          (R * sin(angle) > d.maxOut + 1e-7
+            ? "The taut boom"
+            : "The boom before engagement") +
+          " exceeds your sail and chafe limit.";
+      return {
+        ...base,
+        hard,
+        widest,
+        required,
+        limit: hard === null ? null : R * sin(hard),
+        reason,
+        cap: d.maxOut > 0 && d.maxOut < R ? asin(d.maxOut / R) : null,
+      };
+    }
     function solve(d) {
       check(
         valid(d),
@@ -1786,6 +1886,9 @@ SOFTWARE.
           return [x - d.setback, y, z];
         }),
         win = points[4];
+      const sweep = sweepLimit(d, points[0], R, angle);
+      if (sweep?.reason)
+        return { s, car, boom, angle, points, sweep, rows: [] };
       let M = d.drive
         ? d.moment
         : 0.0006125 *
@@ -1931,6 +2034,7 @@ SOFTWARE.
         bagArea,
         bagMoment,
         kinetic,
+        sweep,
         rows: points.slice(0, 4).map(route),
         sheet: len(diff(boom(d.block), car)),
       };
@@ -1952,16 +2056,25 @@ SOFTWARE.
           [d.tx - d.setback, -s * d.port, d.tz],
           [d.tx - d.setback, s * d.star, d.tz],
         ];
-      const refPoint = indices.some((i) => d["tape" + i])
-        ? [-d.setback - run(d), 0, d.refZ]
-        : null;
+      const three = !d.boat && !d.rig;
+      const refPoint =
+        three || indices.some((i) => d["tape" + i])
+          ? [-d.setback - run(d), 0, d.refZ]
+          : null;
       let bounds = [
         ...(refPoint ? [refPoint, [-d.setback, 0, d.mastZ]] : []),
+        ...(three
+          ? [
+              g.boom(d.L, g.sweep.hard ?? g.angle),
+              g.boom(d.L, g.sweep.cap ?? g.angle),
+              [points[0][0], -points[0][1], points[0][2]],
+            ]
+          : []),
         [A, -F, -0.65],
         [B, F, 0],
         mast,
         g.boom(d.L),
-        g.boom(d.L, g.angle - (g.rows[d.point].rotation || 0)),
+        g.boom(d.L, g.angle - (g.rows[d.point]?.rotation || 0)),
         ...track,
         ...points.slice(0, d.returning ? 5 : 4),
       ].map(project);
@@ -2139,6 +2252,22 @@ SOFTWARE.
         dot(front, grey, 4, "Front of mast");
         label(front, "Mast front", navy, -24, s > 0 || !top ? 19 : -12);
       }
+      if (three && top) {
+        const ink = "#456990",
+          cp = points[0],
+          other = [cp[0], -cp[1], cp[2]];
+        const upper = g.sweep.high;
+        line(upper, cp, ink, 1.8, "8 4");
+        line([upper[0], -upper[1], upper[2]], other, ink, 1.8, "8 4");
+        line(front, refPoint, ink, 1.8, "8 4");
+        if (g.sweep.hard != null)
+          line(boom(0), g.boom(d.L, g.sweep.hard), "#b03c36", 1.6, "5 4");
+        if (g.sweep.cap != null)
+          line(boom(0), g.boom(d.L, g.sweep.cap), "#a57411", 1.5, "2 4");
+        dot(other, ink, 5, "Opposite chainplate (mirrored)");
+        label(other, "Chainplate", ink, 0, s > 0 ? 18 : -11);
+        if (d.point !== 0) dot(cp, ink, 5, "Boom-side chainplate");
+      }
       if (refPoint && !rear) {
         const mark = [-d.setback, 0, d.mastZ],
           ink = "#53798c";
@@ -2153,7 +2282,8 @@ SOFTWARE.
       line(...track, grey, 4);
       track.forEach((p) => dot(p, grey, 3));
       points.slice(0, 4).forEach((p, i) => {
-        if (top || i === d.point) dot(p, grey, 4, names[i]);
+        if ((top || i === d.point) && !(three && top && i === 0))
+          dot(p, grey, 4, names[i]);
       });
       if (d.vang && d.shock === 2)
         line(
@@ -2365,6 +2495,13 @@ SOFTWARE.
       by("point").value = i;
       update();
     }
+    function compareAcross(y, cleat) {
+      const delta = abs(y) - abs(cleat);
+      if (abs(delta) < 0.005) return "aligned";
+      return (
+        amount(abs(delta), "m") + (delta < 0 ? " inboard" : " farther outboard")
+      );
+    }
     function update() {
       let d = read();
       persist(d);
@@ -2488,8 +2625,16 @@ SOFTWARE.
             : "Zero uses a rough area-based fabric estimate. Override with supplier data.") +
           (us ? " Use ounces per square yard, not sailmaker ounces." : "");
       }
+      by("rig").closest("label").hidden = !!d.boat;
+      for (const k of ["stayX", "stayY", "stayZ", "maxOut"])
+        by(k).closest("label").hidden = !!(d.boat || d.rig);
+      for (const k of ["shroudHelp", "stayHint"])
+        by(k).hidden = !!(d.boat || d.rig);
+      by("supportNote").textContent = "";
+      by("inset").textContent = "";
+      by("supportNote").hidden = !!(d.boat || d.rig);
       const ref = shortName(d),
-        hasTape = indices.some((i) => d["tape" + i]);
+        hasTape = (!d.boat && !d.rig) || indices.some((i) => d["tape" + i]);
       function caption(id, title) {
         const field = by(id).closest("label");
         if (field.firstChild) field.firstChild.nodeValue = title;
@@ -2531,6 +2676,40 @@ SOFTWARE.
         return;
       }
       by("views").innerHTML = [0, 1, 2].map((i) => draw(d, g, i)).join("");
+      if (g.sweep) {
+        const w = g.sweep;
+        by("supportNote").textContent =
+          "Blue · rig plan with opposite side mirrored. " +
+          (w.required !== undefined
+            ? "Widest tip offset " +
+              amount(w.required, "m") +
+              ". " +
+              (w.limit !== null
+                ? "Red · shroud contact " + amount(w.limit, "m") + ". "
+                : "No centreline intersection within boom reach. ") +
+              (w.practical
+                ? "Gold · sail/chafe limit " + amount(w.practical, "m") + "."
+                : "Sail and chafe allowance missing.")
+            : "");
+        if (w.reason) {
+          by("message").innerHTML = warn(w.reason);
+          by("results").innerHTML = "";
+          return;
+        }
+      }
+      const [chain, centre, forward] = g.points;
+      const cm = chain[0] + d.setback;
+      by("inset").textContent =
+        "Chainplate " +
+        amount(abs(cm), "m") +
+        (cm >= 0 ? " aft" : " forward") +
+        " of mast front, " +
+        amount(abs(chain[1]), "m") +
+        " from centreline. Compared with centre cleat · " +
+        compareAcross(chain[1], centre[1]) +
+        ". Forward cleat · " +
+        compareAcross(chain[1], forward[1]) +
+        ".";
       const stations = [
         ["Pin", 0, "#173c5b"],
         ["Preventer", d.attach, "#c45314"],
@@ -2579,6 +2758,25 @@ SOFTWARE.
       let r = g.rows[d.point],
         msg = [];
       if (r.reason) msg.push(r.reason);
+      if (
+        g.sweep &&
+        (!d.maxOut || (g.sweep.limit !== null && d.maxOut >= g.sweep.limit))
+      )
+        msg.push(
+          "No separate margin inside the shroud limit. Enter a smaller operating offset for sail shape and chafe.",
+        );
+      if (!d.boat && !d.rig && chain[0] <= 0)
+        msg.push(
+          "Chainplate plots at or forward of the gooseneck pin. Check the aft distance for swept-back shrouds.",
+        );
+      if (!d.boat && !d.rig && chain[1] <= 0)
+        msg.push(
+          "Check the boom-side chainplate offset. It should be positive towards the boom.",
+        );
+      if (!d.boat && !d.rig && d.refType !== 0)
+        msg.push(
+          "The forward support is drawn at your selected centreline mark. Check that it coincides with the forestay fitting.",
+        );
       if (d.boat)
         msg.push(
           "Monohull · heel and rebound excluded. Treat this as a fixed-hull comparison.",
@@ -2802,7 +3000,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.10
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.12
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"
         >Source &amp; MIT licence</a
