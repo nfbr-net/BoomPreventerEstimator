@@ -846,6 +846,7 @@ SOFTWARE.
     <strong>Experimental · For comparison only.</strong>
     Actual gybe loads can be much higher. Do not use these estimates to size
     hardware or set safe wind limits.
+    <span id="loadUnits"></span>
     <button onclick="by('safety').showModal()">Safety &amp; limitations</button>
     <div class="report-note">
       The model has no full-scale validation. No safety factor is applied. Ask a
@@ -1078,10 +1079,11 @@ SOFTWARE.
     </p>
     <p>
       With apparent wind V in m/s, the assumed horizontal force perpendicular to
-      the boom is ½ × 1.225 × V² × active area × effective coefficient. Enter a
-      coefficient appropriate to the sail and wind direction, or supply the yaw
-      moment directly. The example coefficient and centre of effort are
-      illustrative. Reef profiles are independent. Direct moment overrides them.
+      the boom is ½ × 1.225 × V² × active area in square metres × effective
+      coefficient, divided by 9.80665 for a load in kg. Enter a coefficient
+      appropriate to the sail and wind direction, or supply the yaw moment
+      directly. The example coefficient and centre of effort are illustrative.
+      Reef profiles are independent. Direct moment overrides them.
     </p>
     <p>
       For boom attachment vector r and unit vector u towards the fitting, the
@@ -1260,9 +1262,9 @@ SOFTWARE.
       uses 350 g/m² for woven polyester and 320 for cruising laminate at 45 m²,
       scaled by (full area / 45)^0.32 and limited to 150–520 g/m². Reefing
       changes exposed area without changing fabric weight per area. A supplier
-      override takes priority. US units use decimal feet, pounds of mass,
-      pounds-force and actual square yards for cloth. Wind stays in knots.
-      Internal calculations use metric units.
+      override takes priority. Loads and ratings use kg (kilogram-force) or lb
+      (pound-force). Boom and sail mass use kilograms or pounds. Wind stays in
+      knots. Internal calculations use metric units.
     </p>
     <p>
       Ignores roll, waves, friction, damping, line mass, changing sail force,
@@ -1557,7 +1559,7 @@ SOFTWARE.
     }
     function limitsPanel(d, r, checks) {
       const force = (v) =>
-        Number.isFinite(v) ? amount(v, "kN", us ? 0 : 2) : "Unavailable";
+        Number.isFinite(v) ? amount(v, "kN") : "Unavailable";
       const hits = checks.filter((v) => v.hit);
       const unknown = checks.filter((v) => !v.limit).length;
       const result = checks
@@ -1771,7 +1773,7 @@ SOFTWARE.
       [
         "Loads",
         "Turning moment / yaw torque",
-        "The tendency of a force to swing the boom horizontally. A 2 kN pull with a 3 m lever arm gives 6 kN·m.",
+        "The tendency of a force to swing the boom horizontally. A 200 kg pull with a 3 m lever arm gives 600 kg·m. A 100 lb pull with a 4 ft lever arm gives 400 lb·ft.",
         "motion",
       ],
       [
@@ -1802,8 +1804,8 @@ SOFTWARE.
       ],
       [
         "Loads",
-        "kN, lbf, J and ft·lbf",
-        "Kilonewtons and pounds-force measure force. Joules and foot-pounds measure energy here. One kilonewton is about 225 pounds-force.",
+        "Load units · kg and lb",
+        "Load figures use kg for kilogram-force or lb for pound-force under standard gravity. Boom and sail weights use mass. Turning moment is shown in kg·m or lb·ft. Energy is shown in joules or foot-pounds.",
       ],
       [
         "Ratings",
@@ -1942,12 +1944,29 @@ SOFTWARE.
       "kg/m": ["lb/ft", 0.3048 / 0.45359237],
       "g/m²": ["oz/yd²", 0.9144 ** 2 / 28.349523125],
       "m/s": ["ft/s", 1 / 0.3048],
-      kN: ["lbf", 1000 / 4.4482216152605],
-      "kN·m": ["ft·lbf", 1000 / 1.3558179483314],
-      J: ["ft·lbf", 1 / 1.3558179483314],
+      kN: ["lb", 1000 / (9.80665 * 0.45359237)],
+      "kN·m": ["lb·ft", 1000 / (9.80665 * 0.45359237 * 0.3048)],
+      J: ["ft·lb", 1 / (9.80665 * 0.45359237 * 0.3048)],
     };
-    const factor = (u) => (us && conversions[u] ? conversions[u][1] : 1);
-    const symbol = (u) => (us && conversions[u] ? conversions[u][0] : u);
+    // Saved loads remain in the original solver units. Convert only at the UI boundary.
+    const metricLoads = {
+      kN: ["kg", 1000 / 9.80665],
+      "kN·m": ["kg·m", 1000 / 9.80665],
+    };
+    const displayUnit = (u) => (us ? conversions : metricLoads)[u];
+    const factor = (u) => displayUnit(u)?.[1] ?? 1;
+    const symbol = (u) => displayUnit(u)?.[0] ?? u;
+    function displayNumber(x, u, n = 2) {
+      const value = x * factor(u);
+      if (metricLoads[u] && Number.isFinite(value)) {
+        const a = Math.abs(value);
+        return fmt(
+          value,
+          a === 0 || a >= 1000 ? 0 : a >= 1 ? 1 : a >= 0.1 ? 2 : 3,
+        );
+      }
+      return fmt(value, n);
+    }
 
     function tapeText(x, u) {
       if (!Number.isFinite(x)) return "—";
@@ -1995,7 +2014,7 @@ SOFTWARE.
     const amount = (x, u, n = 2) =>
       us && ["m", "mm"].includes(u) && Number.isFinite(x)
         ? tapeText(x, u) + (u === "mm" ? " in" : "")
-        : fmt(x * factor(u), n) + " " + symbol(u);
+        : displayNumber(x, u, n) + " " + symbol(u);
 
     function writeValue(k, v) {
       if (k === "bag") {
@@ -2044,7 +2063,7 @@ SOFTWARE.
         '" id="' +
         k +
         '"><i>' +
-        unit +
+        symbol(unit) +
         "</i></span></label>";
     }
     function menu(k, title, items, v = 0) {
@@ -5009,6 +5028,9 @@ SOFTWARE.
       let d = read();
       by("unitSwitch").setAttribute?.("aria-checked", String(!!us));
       by("usNote").hidden = !us || stage === 3;
+      by("loadUnits").textContent = us
+        ? "Loads in lb (pound-force)."
+        : "Loads in kg (kilogram-force).";
       for (const [k, [low, high]] of Object.entries(limits)) {
         by(k).setCustomValidity?.(
           Number.isFinite(d[k]) && d[k] >= low && d[k] <= high
@@ -5657,9 +5679,7 @@ SOFTWARE.
         '<div class="card">' +
         name +
         "<strong>" +
-        (us && u === "mm"
-          ? tapeText(n, u)
-          : fmt(n * factor(u), u === "kN" && us ? 0 : 2)) +
+        (us && u === "mm" ? tapeText(n, u) : displayNumber(n, u)) +
         " <small>" +
         symbol(u) +
         "</small></strong><p>" +
@@ -5720,9 +5740,9 @@ SOFTWARE.
               "</td><td>" +
               (us ? tapeText(v.arm, "m") : fmt(v.arm)) +
               "</td><td>" +
-              fmt(v.T * factor("kN")) +
+              displayNumber(v.T, "kN") +
               "</td><td>" +
-              fmt(v.fitting * factor("kN")) +
+              displayNumber(v.fitting, "kN") +
               "</td></tr>",
           )
           .join("") +
@@ -5952,7 +5972,7 @@ SOFTWARE.
   </script>
   <footer style="text-align: center; padding: 0 0 22px">
     <small
-      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.22 ·
+      ><a href="https://nfbr.net/">NFBR</a> &nbsp; · &nbsp; Experimental v0.23 ·
       <span id="build">Local copy</span>
       &nbsp; · &nbsp;
       <a href="https://github.com/nfbr-net/BoomPreventerEstimator"

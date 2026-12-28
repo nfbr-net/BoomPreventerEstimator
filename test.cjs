@@ -32,6 +32,8 @@ const mockWindow = {
   },
 };
 const {
+  amount,
+  factor,
   equivalentWind,
   sailFor,
   useGybe,
@@ -64,7 +66,7 @@ const {
   "document",
   "window",
   source +
-    ";return {equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
+    ";return {amount,factor,equivalentWind,sailFor,useGybe,catWind,tapeValue,tapeText,positions,pullAngle,ropeData,elasticity,componentChecks,findTerms,convertSurvey,example,verticalCase,changeUnits,restore,encode,decode,go,solve,defaults,apply,locate,tapes,upgrade,changeBoat,read}",
 )(document, mockWindow);
 const near = (x, y) => assert.ok(Math.abs(x - y) < 1e-7, x + " != " + y);
 const base = solve(defaults);
@@ -214,8 +216,8 @@ changeUnits();
 assert.equal(read().us, 1);
 near(read().L, 6);
 assert.equal(elements.L.value, "19′ 8 7/32″");
-assert.ok(elements.results.innerHTML.includes("lbf"));
-assert.ok(elements.results.innerHTML.includes("ft·lbf"));
+assert.ok(elements.results.innerHTML.includes(" lb"));
+assert.ok(elements.results.innerHTML.includes("ft·lb"));
 elements.L.value = "20";
 near(read().L, 6.096);
 elements.us.value = "0";
@@ -704,4 +706,63 @@ go(3);
 assert.doesNotMatch(elements.reefs.innerHTML, /Same load at/);
 console.log(
   "Equivalent wind verification, steady reference, preserved inputs and unavailable cases passed.",
+);
+
+// Force, torque and mass must use separate conversions even when labels coincide.
+const savedForces = {
+  ...reefs,
+  us: 0,
+  lineWLL: 0.980665,
+  preload: 0.980665,
+  deckWLL2: 1.96133,
+  moment: 2.941995,
+};
+apply(savedForces);
+go(3);
+near(Number(elements.lineWLL.value), 100);
+near(Number(elements.deckWLL2.value), 200);
+near(Number(elements.moment.value), 300);
+assert.equal(amount(0.980665, "kN"), "100.0 kg");
+assert.equal(amount(2.941995, "kN·m"), "300.0 kg·m");
+near(factor("kg"), 1);
+const metricT = result(read()).T;
+const verifyLabels = (unit) => {
+  findTerms("");
+  const html = [
+    "results",
+    "loadUnits",
+    "ropeInfo",
+    "gybe",
+    "views",
+    "poses",
+    "reefs",
+    "response",
+    "terms",
+    "readout",
+  ]
+    .map((k) => elements[k]?.innerHTML || elements[k]?.textContent)
+    .join(" ");
+  assert.doesNotMatch(html, /\bkN\b|\blbf\b|[Nn]ewton/);
+  assert.ok(elements.reefs.innerHTML.includes(" " + unit));
+  assert.ok(elements.poses.innerHTML.includes(" " + unit));
+};
+verifyLabels("kg");
+elements.us.value = "1";
+changeUnits();
+near(factor("kg"), 1 / 0.45359237);
+assert.equal(amount(0.980665, "kN"), "220.5 lb");
+assert.equal(amount(2.941995, "kN·m"), "2170 lb·ft");
+near(result(read()).T, metricT);
+near(read().lineWLL, 0.980665);
+verifyLabels("lb");
+elements.preload.value = "100";
+near(read().preload, 0.44482216152605);
+elements.us.value = "0";
+changeUnits();
+near(read().preload, 0.44482216152605);
+near(read().lineWLL, 0.980665);
+near(decode(encode(read(), 3))[1].deckWLL2, 1.96133);
+assert.doesNotMatch(page.split("<script>")[0], /\bkN\b|\blbf\b|[Nn]ewton/);
+console.log(
+  "Load labels, input conversions, saved ratings and unchanged solver results passed.",
 );
