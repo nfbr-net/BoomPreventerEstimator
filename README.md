@@ -10,13 +10,14 @@
 
 Open **Measure** for the [short sheet](index.html#onboard). If you already have a saved setup, choose **Open short sheet** to try the readings in a separate tab. [Print one page](worksheet.pdf) and write down the distances in the same order. Only measure with a secure boom and unloaded lines.
 
-1. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
-2. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
-3. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
+1. Enter length overall from bow to stern, then beam across both hulls. The starting length of 14.75 m is an example.
+2. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
+3. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
+4. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
 
 The preventer block sits at the shroud foot at deck level. The midships cleat sits at half the beam. Its distance aft is provisionally 1.8 m and does not affect the run to the shroud foot. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast front. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only. To estimate reef area, add the sail areas or reef heights in the full survey.
 
-The short sheet models only the straight leg to the deck block. Hull length, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
+The short sheet models only the straight leg to the deck block. Mast position, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 

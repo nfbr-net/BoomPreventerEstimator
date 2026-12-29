@@ -1729,14 +1729,14 @@ SOFTWARE.
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
       <div class="row paperBar" id="sheetBar" hidden>
-        <a href="worksheet.pdf?v=034" target="_blank" rel="noopener"
+        <a href="worksheet.pdf?v=035" target="_blank" rel="noopener"
           >One-page sheet ↗</a
         >
       </div>
       <div id="sheetOptions" class="row paperBar" hidden>
         <a href="#onboard" target="_blank" rel="noopener" id="openOnboard">Open short sheet &#8599;</a>
         <button id="sheetToggle" onclick="switchSheet()"></button>
-        <a id="longPaper" href="survey.pdf" target="_blank" rel="noopener">Full survey PDF &#8599;</a>
+        <a id="longPaper" href="survey.pdf?v=035" target="_blank" rel="noopener">Full survey PDF &#8599;</a>
       </div>
       <div class="phone" id="groupNav" hidden>
         <label for="groupPick">Choose a measurement</label
@@ -3590,7 +3590,9 @@ SOFTWARE.
       "Unsure · use polyester estimate",
     ]);
     html += '</div><div id="panel2">';
-    start("Boom attachment points", true);
+    start("Boat and boom", true);
+    field("loa", "Length overall (bow to stern)", 12);
+    field("beam", "Beam (full width)", 6.6);
     hint(
       "Secure the boom and unload the lines. Measure along the underside from directly below the gooseneck pivot.",
     );
@@ -3767,8 +3769,6 @@ SOFTWARE.
       "Measure back (+) or forward (−) from the mast front. Measure sideways from the centreline, positive towards the boom.",
     );
     html += "</div>";
-    field("loa", "Overall length along the catamaran", 12);
-    field("beam", "Overall beam across both hulls", 6.6);
     field("stern", "Stern aft of mast front", 7.35);
     menu("tipMethod", "Boom tip height reference", [
       "Height above local deck",
@@ -4157,13 +4157,16 @@ SOFTWARE.
 
     // Keep the original readings alongside the derived coordinates in saved setups.
     const shortGroups = [
+      ["Boat size", "Use your boat specs. Length is bow to stern. Beam is the widest point across both hulls. The starting length is an example.", {
+        loa:["Length overall",14.75], beam:["Beam",8.7]
+      }],
       ["Along the boom", "Start at the gooseneck pin. Keep zero there for every reading.", {
         reefX3:["Reef 3",5.2], attach:["Preventer loop",5.5], reefX2:["Reef 2",6.2],
         reefX1:["Reef 1",6.3], block:["Mainsheet block",6.7], foot:["Back corner of full sail",6.7], L:["Boom end",7.1]
       }],
       ["On deck", "Use the front of the mast for fore and aft distances. Measure level.", {
         cx:["Forward to forestay pin",7.05], setback:["Back to gooseneck pin",0.35],
-        beam:["Beam (full width)",8.7], x1:["Back to midships cleat (estimate)",1.8],
+        x1:["Back to midships cleat (estimate)",1.8],
         x0:["Back to shroud foot",3.3], inset:["Shroud foot in from edge",0.35]
       }],
       ["Heights and traveller", "Measure the pin above the mast deck. Use the lower deck for the strop and traveller.", {
@@ -4195,7 +4198,7 @@ SOFTWARE.
     function onboardSetup() {
       return { ...newSetup(), ...onboardLayout(aboard),
         mode:0, returning:0, trackHeightMode:0, pivotRise:0, refZ:0,
-        loa:14.75, stern:7.5,
+        stern:7.5,
         measured:Object.fromEntries(["L","attach","block","beam","setback","z","reefX1","reefX2","reefX3","trackWidth"]
           .map(k => [k,aboard[k]])) };
     }
@@ -4262,7 +4265,7 @@ SOFTWARE.
       return [...by("panel2").children].filter((d) => d.tagName === "DETAILS");
     }
     const groupNames = [
-      "Boom points",
+      "Boat and boom",
       "Mainsheet distance",
       "Preventer distances",
       "Traveller or lower blocks",
@@ -4796,6 +4799,8 @@ SOFTWARE.
       ];
     }
     function upgrade(d) {
+      // Earlier short sheets kept overall length only in the full survey.
+      if (d.onboard) d.onboard.loa ??= d.loa;
       // Earlier short sheets stored a separate block and a fixed track position.
       if (d.onboard && Object.hasOwn(d.onboard,"x3")) {
         const { x3, blockIn, z3, tx, ...q } = d.onboard;
@@ -10005,7 +10010,7 @@ SOFTWARE.
       by("full450").textContent = "Standard · " + amount(82.5, "m²", 1);
       by("square450").textContent = "Square top · " + amount(85, "m²", 1);
       by("sourceReport").textContent =
-        d.onboard ? "Onboard sketch · Mainsheet over the outer edge. The car is at the outer stop. Only the run to the block at the shroud foot is modelled. Hull length, sail area, rope and wind are examples. No stay clearance check." :
+        d.onboard ? "Onboard sketch · Mainsheet over the outer edge. The car is at the outer stop. Only the run to the block at the shroud foot is modelled. Check length and mast position. Sail area, rope and wind are examples. No stay clearance check." :
         (active ? "Lagoon 450F reference · " : "Custom setup · ") +
         by("sourceCount").textContent +
         ". Confirm the measurements on the catamaran. Never use the diagram as a rigging plan.";
