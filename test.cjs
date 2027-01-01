@@ -1584,6 +1584,27 @@ assert.equal(read().waveMode, 0);
       assert.ok(run.worst<0.1 && run.samples.every(s=>Number.isFinite(s.energy.residual)));
       assert.ok(run.samples.at(-1).energy.prescribed>0);
     }
+    const pressure = (input, law=1, refinement=1) =>
+      line({...taut,...input}).coupled(null,0.1,refinement,law);
+    for (const law of [0,1,2]) {
+      const run=pressure({},law), fine=pressure({},law,2);
+      assert.ok(run.inverted>0 && run.maxSpeed>0 && run.maxImpulse>0);
+      assert.ok(Math.abs(run.inverted-fine.inverted)<0.002);
+      assert.ok(Math.abs(run.peak.T-fine.peak.T)<0.01);
+      assert.ok(run.worst<0.1 && run.samples.every(s=>s.energy.prescribed===0));
+      assert.ok(run.samples.some(s=>s.energy.elastic>0 && s.energy.flip>0));
+    }
+    const predicted=pressure({});
+    near(pressure({flipTime:2,flipSpread:0}).inverted,predicted.inverted);
+    near(pressure({flipTime:2,flipSpread:0}).peak.T,predicted.peak.T);
+    assert.equal(pressure({gybeWindow:0.5}).inverted,null);
+    assert.ok(pressure({depthPct:0}).reason);
+    assert.ok(pressure({airShare:50}).inverted>predicted.inverted);
+    assert.ok(pressure({clothDamp:5}).inverted>predicted.inverted);
+    assert.ok(pressure({snapEnergy:20}).inverted>predicted.inverted);
+    const later=pressure({turnRate:30,gybeWindow:3});
+    assert.ok(later.peak.t>1.6 && later.peak.t<3 && later.peak.T>6);
+    console.log("Pressure-driven reversal, energy, convergence and incomplete runs passed.");
     const straight=line({...taut,turnRate:0,airShare:0}).coupled(0.6,0.1,1,1);
     near(straight.added,0);
     near(straight.samples.at(-1).aws,22);
@@ -1613,7 +1634,7 @@ assert.equal(read().waveMode, 0);
     const legacy = {...taut};
     for (const key of ["depthPct","twistDeg","flipTime","linePreload","sheetPull","sheetGive","dropLimit"])
       delete legacy[key];
-    for (const key of ["turnRate","shiftRate","gybeSpeed","gybeEnd","flipSpread","airShare","gybeDamping","airLaw"])
+    for (const key of ["turnRate","shiftRate","gybeSpeed","gybeEnd","flipSpread","airShare","gybeDamping","airLaw","snapEnergy","clothDamp","gybeWindow"])
       delete legacy[key];
     assert.equal(decode(encode(legacy,3))[1].airLaw,1);
     assert.equal(decode(encode(legacy,3))[1].dropLimit,0.1);
@@ -1621,15 +1642,20 @@ assert.equal(read().waveMode, 0);
     apply(taut);
     go(3);
     assert.match(elements.dynamicGybe.innerHTML,/Projected drag/);
-    assert.match(elements.dynamicGybe.innerHTML,/3[.]32 kN/);
+    assert.match(elements.dynamicGybe.innerHTML,/2[.]28 kN/);
+    assert.match(elements.dynamicGybe.innerHTML,/0[.]766 s/);
+    assert.match(elements.gybeLedger.innerHTML,/Stored bending/);
     assert.match(elements.gybeLines.innerHTML,/Wind moment/);
     elements.gybeTrace.onchange({target:{value:1}});
-    assert.match(elements.gybeLines.innerHTML,/5[.]00 kN/);
+    assert.match(elements.gybeLines.innerHTML,/3[.]32 kN/);
+    assert.match(elements.gybeLines.innerHTML,/Imposed flip/);
+    elements.gybeTrace.onchange({target:{value:0}});
+    assert.doesNotMatch(elements.gybeLines.innerHTML,/Imposed flip/);
     elements.gybeTime.oninput({target:{value:0}});
     assert.match(elements.gybeInstant.textContent,/0[.]000 s/);
     elements.turnCases.open=true;
     elements.turnCases.ontoggle();
-    assert.match(elements.turnRuns.innerHTML,/5[.]29 kN/);
+    assert.match(elements.turnRuns.innerHTML,/4[.]51 kN [*]/);
     assert.match(elements.turnRuns.innerHTML,/Wind shift/);
     assert.match(elements.inversion.innerHTML, /Rapid/);
     assert.match(elements.inversion.innerHTML, /Boom drop and sail inversion/);
