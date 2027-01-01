@@ -1729,7 +1729,7 @@ SOFTWARE.
         short extensions use inches (1/2). Display rounded to 1/64″.
       </p>
       <div class="row paperBar" id="sheetBar" hidden>
-        <a href="worksheet.pdf?v=036" target="_blank" rel="noopener"
+        <a href="worksheet.pdf?v=037" target="_blank" rel="noopener"
           >One-page sheet ↗</a
         >
       </div>
@@ -4175,7 +4175,9 @@ SOFTWARE.
         reefX1:["Reef 1 clew",6.3], block:["Mainsheet attachment",6.7], foot:["Full sail clew",6.7], L:["Boom tip",7.1]
       }],
       ["On deck", "The mast line runs across both hulls through the front face of the mast. Measure straight forward or aft from that line, parallel to the centreline.", {
-        cx:["Forestay pin forward of mast line",7.05], setback:["Gooseneck pin aft of mast line",0.35],
+        cx:["Forestay pin forward of mast line",7.05],
+        bowGap:["Forestay pin aft of bow (optional)",null],
+        setback:["Gooseneck pin aft of mast line",0.35],
         x1:["Midships cleat aft of mast line",1.8],
         x0:["Shroud foot aft of mast line",3.3], inset:["Shroud foot inboard from hull edge",0.35]
       }],
@@ -4188,11 +4190,15 @@ SOFTWARE.
     const shortFields = Object.assign({}, ...shortGroups.map(g => g[2]));
     const aboard = Object.fromEntries(Object.entries(shortFields).map(([k,v]) => [k,v[1]]));
     let readings = null, detailed = false;
+    function bowToPin(q) {
+      return q.bowGap ?? 0.05 * q.loa;
+    }
     function geometry(q) {
       const half = q.beam / 2;
       const slope = (q.strop - q.fall - q.z) / q.attach;
       return {
         ...Object.fromEntries(Object.keys(shortFields).filter(k => k in defaults).map(k => [k,q[k]])),
+        stern: q.loa - bowToPin(q) - q.cx,
         offset: half * q.L / q.block,
         tipDiff: slope * q.L,
         // Initial value for the optional measured straight track.
@@ -4209,7 +4215,7 @@ SOFTWARE.
     function onboardSetup() {
       return { ...newSetup(), ...onboardLayout(aboard),
         mode:0, returning:0, trackHeightMode:0, pivotRise:0, refZ:0,
-        stern:7.5, reefCount:3, area0:0, reefH1:0, reefH2:0, reefH3:0,
+        reefCount:3, area0:0, reefH1:0, reefH2:0, reefH3:0,
         measured:Object.fromEntries(["loa","L","attach","block","beam","setback","x1","x0","z","reefX1","reefX2","reefX3","trackWidth"]
           .map(k => [k,aboard[k]])) };
     }
@@ -4232,6 +4238,7 @@ SOFTWARE.
       by("shortUnits").textContent = us ? "Feet and inches" : "Metres";
       for (const k in shortFields) {
         const el = by("short-"+k);
+        if (k === "bowGap") el.placeholder = "5% LOA";
         if (el === document.activeElement) continue;
         el.value = Number.isFinite(readings[k]) ? (us ? tapeText(readings[k],"m") : readings[k]) : "";
         el.inputMode = us || k === "x1" ? "text" : "decimal";
@@ -4260,7 +4267,9 @@ SOFTWARE.
           return;
         }
         const k = e.target.id.slice(6);
-        readings = {...readings,[k]:tapeValue(e.target.value,"m")};
+        const value = k === "bowGap" && !e.target.value.trim()
+          ? null : tapeValue(e.target.value,"m");
+        readings = {...readings,[k]:value};
         for (const [key,v] of Object.entries(geometry(readings))) {
           if (cache[key]?.[1] !== v) {
             delete measured[key];
@@ -4733,7 +4742,9 @@ SOFTWARE.
         d &&
         [0, 1].includes(d.boat) &&
         (!d.onboard || (Object.keys(shortFields).every(k =>
-          Number.isFinite(d.onboard[k]) && (k==="x1" || d.onboard[k]>=0)) &&
+          (k === "bowGap" && d.onboard[k] === null) ||
+          (Number.isFinite(d.onboard[k]) && (k==="x1" || d.onboard[k]>=0))) &&
+          d.loa - bowToPin(d.onboard) - d.cx > d.setback &&
           d.attach > 0 && d.block > 0 && d.foot > 0 &&
           Math.max(d.attach,d.block,d.foot) <= d.L &&
           Math.hypot(d.tipDiff,d.offset) <= d.L &&
@@ -4815,7 +4826,15 @@ SOFTWARE.
     function upgrade(d) {
       d.sailRatio ??= defaults.sailRatio;
       // Earlier short sheets kept overall length only in the full survey.
-      if (d.onboard) d.onboard.loa ??= d.loa;
+      if (d.onboard) {
+        d.onboard.loa ??= d.loa;
+        // Older short sheets used a fixed 7.5 m stern position.
+        if (!Object.hasOwn(d.onboard, "bowGap")) {
+          const fixed = d.stern !== 7.5 || d.measured?.stern === d.stern || d.edited?.stern;
+          d.onboard.bowGap = fixed ? d.loa - d.stern - d.onboard.cx : null;
+          if (!fixed) d.stern = geometry(d.onboard).stern;
+        }
+      }
       // Earlier short sheets stored a separate block and a fixed track position.
       if (d.onboard && Object.hasOwn(d.onboard,"x3")) {
         const { x3, blockIn, z3, tx, ...q } = d.onboard;
@@ -9679,6 +9698,8 @@ SOFTWARE.
     const derived =
       /^(span|verticalGap|tip|baseline|pinSpan[012]|legSpan[012]|drop[012])$/;
     function sourceFor(d, k) {
+      if (d.onboard && k === "stern" && d.measured?.stern !== d.stern)
+        return d.onboard.bowGap == null ? "Estimated" : "Calculated";
       if (optionalSailReading(k) && d[k] === 0) return "Estimated";
       if (d.measured?.[k] === d[k] && Number.isFinite(d[k])) return "Measured";
       if (d.edited?.[k]) return "Edited";
@@ -10073,7 +10094,10 @@ SOFTWARE.
       by("full450").textContent = "Standard · " + amount(82.5, "m²", 1);
       by("square450").textContent = "Square top · " + amount(85, "m²", 1);
       by("sourceReport").textContent =
-        (d.onboard ? "Onboard sketch · Mainsheet over the outer edge. The car is at the outer stop. Only the run to the block at the shroud foot is modelled. The stern is estimated to be " + amount(d.stern, "m", 2) + " aft of the mast line. Rope and wind are examples. No stay clearance check." :
+        (d.onboard ? "Onboard sketch · Mainsheet over the outer edge. The car is at the outer stop. Only the run to the block at the shroud foot is modelled. The forestay pin is " +
+          amount(bowToPin(d.onboard), "m", 2) + " aft of the bow" +
+          (d.onboard.bowGap == null ? " (5% of overall length)" : "") +
+          ". The stern is " + amount(d.stern, "m", 2) + " aft of the mast line. Rope and wind are examples. No stay clearance check." :
         (active ? "Lagoon 450F reference · " : "Custom setup · ") +
         by("sourceCount").textContent +
         ". Confirm the measurements on the catamaran. Never use the diagram as a rigging plan.") + " " + sailEstimateNote(d);

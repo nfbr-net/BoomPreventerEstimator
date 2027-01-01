@@ -23,7 +23,7 @@ Open **Mainsail and reefs** to see the estimates. Choose **Edit sail area or ree
 
 These estimates assume a straight leech and parallel reef rows. Small differences in clew position can give misleading reef heights, especially on a square-top sail. Check the sail plan before comparing loads.
 
-The short sheet models only the straight leg to the deck block. The distance from mast front to stern is estimated. Rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
+The short sheet models only the straight leg to the deck block. The forestay pin defaults to 5% of overall length aft of the bow. Enter the actual distance to override it, including zero for a pin at the bow. Clear the field to restore 5%. The distance from mast line to stern is overall length minus the bow-to-pin distance and the pin-to-mast-line distance. Rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
