@@ -8,14 +8,20 @@ Use this tool to compare setups. **Safe wind limits and hardware selection requi
 
 Open **Measure** for the [short sheet](index.html#onboard). If you already have a saved setup, choose **Open short sheet** to try the readings in a separate tab. [Print one page](worksheet.pdf) and write down the distances in the same order. Only measure with a secure boom and unloaded lines.
 
-1. Enter length overall from bow to stern, then beam across both hulls. The starting length of 14.75 m is an example.
-2. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
-3. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
-4. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
+1. Enter length overall from bow to stern, then beam across both hulls. The onboard setup uses 61 ft (18.5928 m) overall and 8.7 m beam.
+2. Start directly below the centre of the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
+3. The mast line runs across both hulls through the forward face of the mast. Measure straight forward or aft from that line, parallel to the centreline. The traveller car distance is measured to its pivot, never diagonally from the mast. Measure the shroud foot inboard from the outer hull edge.
+4. Measure the gooseneck pin height and the drop to the lower deck from the deck at the mast front. Measure the preventer loop and car pivot heights from the lower deck.
 
-The preventer block sits at the shroud foot at deck level. The midships cleat sits at half the beam. Its distance aft is provisionally 1.8 m and does not affect the run to the shroud foot. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast front. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only. To estimate reef area, add the sail areas or reef heights in the full survey.
+Both distances start at the same mast line. The midships cleat is 1.80 m aft on the outer hull edge. The shroud foot is 3.30 m aft and 0.35 m inboard. The preventer block is at the shroud foot, modelled at deck level. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast line. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only.
 
-The short sheet models only the straight leg to the deck block. Mast position, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
+### Missing sail measurements
+
+Open **Mainsail and reefs** to see the estimates. Choose **Edit sail area or reef heights** to replace them. The default triangle has a front edge (luff) three times the length of the foot. Change **Estimated luff ÷ foot** for another shape. A blank full area uses half the foot times the estimated luff. Each blank reef rise uses the ratio times the difference between the full and reefed clew distances. Enter each known rise from the original tack, or choose **Use sailmaker areas** for the remaining areas.
+
+These estimates assume a straight leech and parallel reef rows. Small differences in clew position can give misleading reef heights, especially on a square-top sail. Check the sail plan before comparing loads.
+
+The short sheet models only the straight leg to the deck block. The distance from mast front to stern is estimated. Rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -39,7 +45,7 @@ Leave the specialist settings closed for a normal comparison. The estimator deri
 
 ### Measure along the bottom of the boom
 
-The gooseneck pin is where the boom pivots at the mast. Put the zero end of the tape directly below the centre of the gooseneck pivot. Run the tape along the underside. Keep the same starting point. Move outwards from the nearest fitting and finish at the tip. The order on your boom may differ.
+The gooseneck pin is where the boom pivots at the mast. Put the zero end of the tape directly below the centre of the gooseneck pin. Run the tape along the underside. Keep the same starting point. Move outwards from the nearest fitting and finish at the tip. The order on your boom may differ.
 
 | Read the tape at | What to look for |
 |---|---|
@@ -84,7 +90,7 @@ Leave out the rope from the turn to the winch. Check the fitting in all three vi
 
 Use the deck at the front of the mast as zero height. Above it is positive. Below it is negative. Compare heights with a level. Decks, roofs and cockpit floors can be at different heights.
 
-Measure horizontally back from the front of the mast to the centre of the gooseneck pin. This includes the mast and its bracket. For the hull drawing, enter overall length, width and distance back to the stern. If the boom tip is over water, compare the underside at the tip with the underside at the gooseneck pivot.
+Measure horizontally back from the front of the mast to the centre of the gooseneck pin. This includes the mast and its bracket. For the hull drawing, enter overall length, width and distance back to the stern. If the boom tip is over water, compare the underside at the tip with the underside at the gooseneck pin.
 
 For a winch return, include the winch position. If using the shroud check, find the straight part of the shroud beside the boom on the rig plan. Its lower end is the chainplate pin. Its upper end may be a spreader. The model assumes a shared point if you also attach the preventer there. Enter 0 if you do not know a separate limit for boom tip travel. Never swing the boom against the wire to check.
 
@@ -99,7 +105,7 @@ For a winch return, include the winch position. If using the shroud check, find 
 
 ### Check sail sizes, rope and ratings
 
-- Use the mainsail area alone. For each reef, measure from the gooseneck pivot to the reefed clew along the boom. Use the sailmaker’s remaining area if known. Otherwise measure up the sail’s front edge from the original bottom corner to that reef eye. Start at the same corner for every reef.
+- Use the mainsail area alone. For each reef, measure from the gooseneck pin to the reefed clew along the boom. Use the sailmaker’s remaining area if known. Otherwise measure up the sail’s front edge from the original bottom corner to that reef eye. Start at the same corner for every reef.
 - The straight preventer and winch runs are already counted. Add only extra rope that takes the load. Leave out loose tails. A nylon snubber replaces part of the line, so count it once.
 - For a device, check the model, size, rope diameter and wraps. Use the maker’s test load, extra stretch and maximum travel. Dimensions alone cannot tell you how much it stretches. Never load-test it yourself for this form.
 - Leave unknown ratings at 0. Check the rope, boom attachment, other fittings, snubber, block, winch and deck support. At a turn, both sides of the rope pull on the block. A breaking load is never a working limit.
@@ -128,7 +134,7 @@ For a separate **slack line** catch, use existing video. Measure the tip movemen
 
 ### Optional details
 
-Use builder or sailmaker records for boom weights, section areas, density, hardware, cloth and battens. If entering boom weights, divide the boom into three equal lengths starting at the gooseneck pivot. Add extra hardware only once. Leave unknown vang pull at 0. The rise and drop test shows what a height change would do to the result. It cannot predict how far the boom will lift.
+Use builder or sailmaker records for boom weights, section areas, density, hardware, cloth and battens. If entering boom weights, divide the boom into three equal lengths starting at the gooseneck pin. Add extra hardware only once. Leave unknown vang pull at 0. The rise and drop test shows what a height change would do to the result. It cannot predict how far the boom will lift.
 
 The specialist force, speed and energy settings are assumptions unless you have measured data. The diagrams and loads are estimates. Have a qualified marine rigger check the installation.
 

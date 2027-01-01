@@ -10,14 +10,20 @@
 
 Open **Measure** for the [short sheet](index.html#onboard). If you already have a saved setup, choose **Open short sheet** to try the readings in a separate tab. [Print one page](worksheet.pdf) and write down the distances in the same order. Only measure with a secure boom and unloaded lines.
 
-1. Enter length overall from bow to stern, then beam across both hulls. The starting length of 14.75 m is an example.
-2. Keep the tape at the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
-3. Measure forward and back from the front of the mast. Measure in from the outside edge for the stay.
-4. Record the drop from the deck at the mast to the lower deck. Measure the strop and traveller car from that lower deck.
+1. Enter length overall from bow to stern, then beam across both hulls. The onboard setup uses 61 ft (18.5928 m) overall and 8.7 m beam.
+2. Start directly below the centre of the gooseneck pin. Read along the boom to each fitting and sail corner. The back corner is the clew. The tack is at the mast.
+3. The mast line runs across both hulls through the forward face of the mast. Measure straight forward or aft from that line, parallel to the centreline. The traveller car distance is measured to its pivot, never diagonally from the mast. Measure the shroud foot inboard from the outer hull edge.
+4. Measure the gooseneck pin height and the drop to the lower deck from the deck at the mast front. Measure the preventer loop and car pivot heights from the lower deck.
 
-The preventer block sits at the shroud foot at deck level. The midships cleat sits at half the beam. Its distance aft is provisionally 1.8 m and does not affect the run to the shroud foot. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast front. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only. To estimate reef area, add the sail areas or reef heights in the full survey.
+Both distances start at the same mast line. The midships cleat is 1.80 m aft on the outer hull edge. The shroud foot is 3.30 m aft and 0.35 m inboard. The preventer block is at the shroud foot, modelled at deck level. The curved traveller follows the arc of the mainsheet fitting about the gooseneck. Measure usable width straight across the boat between the car pivot positions at the stops. For straight tracks, choose alignment at centre or halfway from centre to the nearer stop. Both are estimates. Use the full survey to enter the actual distance aft from the mast line. With the boom out, the sketch assumes that attachment is over the outer edge, the car is at the same-side stop and the strop lies on the boom line. The reef readings locate the back corners only.
 
-The short sheet models only the straight leg to the deck block. Mast position, sail area, rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
+### Missing sail measurements
+
+Open **Mainsail and reefs** to see the estimates. Choose **Edit sail area or reef heights** to replace them. The default triangle has a front edge (luff) three times the length of the foot. Change **Estimated luff ÷ foot** for another shape. A blank full area uses half the foot times the estimated luff. Each blank reef rise uses the ratio times the difference between the full and reefed clew distances. Enter each known rise from the original tack, or choose **Use sailmaker areas** for the remaining areas.
+
+These estimates assume a straight leech and parallel reef rows. Small differences in clew position can give misleading reef heights, especially on a square-top sail. Check the sail plan before comparing loads.
+
+The short sheet models only the straight leg to the deck block. The distance from mast front to stern is estimated. Rope and wind are examples. For a winch return, other boom positions or a clearance check, select **Full survey**. Changing the geometry in the full survey switches to detailed inputs. Use **Show tape** for the endpoints or [print the detailed survey](survey.pdf). The detailed instructions follow below.
 
 [Open the Lagoon 450F reference](https://nfbr.net/boom-preventer/#lagoon450f) or [review the sources and drawing scales](LAGOON-450F.md). This example has no onboard readings.
 
@@ -49,7 +55,7 @@ The model excludes heel, wave impacts, component failure and further impacts aft
 
 ## Locating a fitting from the boom
 
-The boom underside at the gooseneck station is modelled at the gooseneck pivot height. Let R be horizontal reach to the preventer station, h its rise from the gooseneck pivot, D the vertical drop to the fitting, B the gooseneck tape and S the station tape. The squared horizontal radii are B² − (h − D)² and S² − D². Their difference plus R², divided by 2R, gives the fitting coordinate along the horizontal boom direction. Subtract its square from the first squared radius and take the square root for the perpendicular distance. Rotate into boat coordinates using the boom bearing found from the mainsheet or tip offset.
+The boom underside at the gooseneck station is modelled at the gooseneck pin height. Let R be horizontal reach to the preventer station, h its rise from the gooseneck pin, D the vertical drop to the fitting, B the gooseneck tape and S the station tape. The squared horizontal radii are B² − (h − D)² and S² − D². Their difference plus R², divided by 2R, gives the fitting coordinate along the horizontal boom direction. Subtract its square from the first squared radius and take the square root for the perpendicular distance. Rotate into boat coordinates using the boom bearing found from the mainsheet or tip offset.
 
 Two reflected positions normally fit. The model assumes the lead resisting inward swing. Confirm the plotted side and fore-and-aft position. Use an independent deck survey if the lead is uncertain or almost aligned. A change of boom position requires fresh spans. A deck survey keeps the fitting fixed across different boom positions.
 
@@ -122,7 +128,7 @@ In step 3 open **Downwind speed reduction** for an optional comparison. The esti
 
 ## Optional reef comparison
 
-Choose zero to three reefs. Enter the full main area and the full clew station from the gooseneck pin. For each reef use the reefed clew station along the boom and the cumulative distance from the original tack up the luff to the reef tack. The estimated area removed between two successive rows is their mean clew station times the change in height. This assumes parallel rows and a tack at the gooseneck pivot. For a curved foot, pronounced tack offset or non-parallel rows, prefer supplied sailmaker areas. The assumed horizontal force arm scales with clew station relative to the full main. Reefed mass remains aboard.
+Choose zero to three reefs. Enter the full main area and the full clew station from the gooseneck pin. For each reef use the reefed clew station along the boom and the cumulative distance from the original tack up the luff to the reef tack. The estimated area removed between two successive rows is their mean clew station times the change in height. This assumes parallel rows and a tack at the gooseneck pin. For a curved foot, pronounced tack offset or non-parallel rows, prefer supplied sailmaker areas. The assumed horizontal force arm scales with clew station relative to the full main. Reefed mass remains aboard.
 
 Step 3 compares an independent apparent wind speed per enabled sail setting, keeping rig geometry and scenario fixed. Select any row to update the diagrams. Example wind values are placeholders. The roll comparison instead holds the observed motion fixed and excludes wind pressure. Check imported setups for clew locations and force arms because earlier versions only stored one clew station.
 
@@ -134,7 +140,7 @@ The search varies one reef wind within the input range, reruns the selected rout
 
 ## Diagram positions
 
-Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the gooseneck pivot and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
+Step 3 overlays the initial boom, first maximum stretch and potential static balance on all three views. Select a card to highlight its boom and preventer. Pull is the 3D included angle at the boom attachment, measured between the directions to the gooseneck pin and the first deck fitting. Boom angle is measured from the aft centreline in plan. Tension is zero when the unloaded line first goes taut. A steady hold uses the initial holding force and has no shock peak.
 
 Only a simulation that approaches equilibrium shows a settled estimate. If the line unloads, or the time window ends first, a possible balance is conditional on continued restraint and damping. The last sample may still be moving. The optional sections in steps 1 and 3 expose engineering assumptions and overrides.
 
@@ -160,7 +166,7 @@ The code compares the outermost position, including any specified free swing bef
 
 Measure each local deck elevation relative to the deck at the mast front. Enter positive for higher and negative for lower. Add the local height of the fitting in the separate field. This handles camber, sheer and fittings mounted on different levels. A dashed zero line in the rear and side views is a reference. Short ticks represent individual local measurements. The app does not infer an entire surface from isolated points.
 
-For fittings located by tape you may instead use vertically aligned marks. Enter the spacing and the straight distances to the same attachment point from the lower mast-front mark and the mark directly above it. The upper mark must be plumb above the lower one, including on a raked mast. The second tape determines the height. The forward reference tape still determines the plan position. For the boom tip over water use the vertical difference from the gooseneck pivot. Old setups preserve their original heights with local offsets defaulting to zero.
+For fittings located by tape you may instead use vertically aligned marks. Enter the spacing and the straight distances to the same attachment point from the lower mast-front mark and the mark directly above it. The upper mark must be plumb above the lower one, including on a raked mast. The second tape determines the height. The forward reference tape still determines the plan position. For the boom tip over water use the vertical difference from the gooseneck pin. Old setups preserve their original heights with local offsets defaulting to zero.
 
 
 ## Three-distance fitting survey
