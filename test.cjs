@@ -1234,6 +1234,9 @@ console.log(
     for (const id of ["deck", "spar"])
       assert.match(nodes[id].innerHTML, /Mono bow/);
     assert.match(nodes.plan.innerHTML, /Monohull bow cleat/i);
+    const cleatX = nodes.plan.innerHTML.match(/<circle cx="([^"]+)"[^>]*fill="#7040a0"/);
+    near((Number(cleatX[1]) - 12) / (432 - 12), 0.15);
+    assert.match(nodes.settingSource.textContent, /15% of the hull length aft of the bow/);
     nodes.bow.onclick();
     assert.equal(bowRow(), initialBow);
     assert.equal(nodes.xPlot.value, -4.55);
@@ -1568,6 +1571,26 @@ assert.equal(read().waveMode, 0);
         assert.ok(run.travel > 0 && run.gap > 0);
       }
     }
+    for (const law of [0,1,2]) for (const seconds of [0.6,0.3]) {
+      const run=r.coupled(seconds,0.1,1,law);
+      const fine=r.coupled(seconds,0.1,2,law);
+      assert.ok(!run.reason && !fine.reason);
+      assert.ok(Math.abs(run.peak.T-fine.peak.T)<0.001);
+      near(run.samples[0].aws,22);
+      near(run.samples[0].incidence,15);
+      near(run.samples.at(-1).fill,1);
+      near(run.samples.at(-1).t,1.6);
+      assert.ok(run.samples.some(s=>s.t===run.peak.t && s.T===run.peak.T));
+      assert.ok(run.worst<0.1 && run.samples.every(s=>Number.isFinite(s.energy.residual)));
+      assert.ok(run.samples.at(-1).energy.prescribed>0);
+    }
+    const straight=line({...taut,turnRate:0,airShare:0}).coupled(0.6,0.1,1,1);
+    near(straight.added,0);
+    near(straight.samples.at(-1).aws,22);
+    const shifted=line({...taut,turnRate:0,shiftRate:15}).coupled(0.6,0.1,1,1);
+    const turning=r.coupled(0.6,0.1,1,1);
+    near(shifted.samples.at(-1).aws,turning.samples.at(-1).aws);
+    assert.notEqual(shifted.peak.T,turning.peak.T);
     const baseline = r.coupled(0.6);
     assert.ok(baseline.drop > baseline.peak.down);
     assert.ok(baseline.travel > r.coupled(0.6,0).travel);
@@ -1590,17 +1613,45 @@ assert.equal(read().waveMode, 0);
     const legacy = {...taut};
     for (const key of ["depthPct","twistDeg","flipTime","linePreload","sheetPull","sheetGive","dropLimit"])
       delete legacy[key];
+    for (const key of ["turnRate","shiftRate","gybeSpeed","gybeEnd","flipSpread","airShare","gybeDamping","airLaw"])
+      delete legacy[key];
+    assert.equal(decode(encode(legacy,3))[1].airLaw,1);
     assert.equal(decode(encode(legacy,3))[1].dropLimit,0.1);
     assert.equal(decode(encode(legacy,3))[1].flipTime,0.6);
     apply(taut);
     go(3);
+    assert.match(elements.dynamicGybe.innerHTML,/Projected drag/);
+    assert.match(elements.dynamicGybe.innerHTML,/3[.]32 kN/);
+    assert.match(elements.gybeLines.innerHTML,/Wind moment/);
+    elements.gybeTrace.onchange({target:{value:1}});
+    assert.match(elements.gybeLines.innerHTML,/5[.]00 kN/);
+    elements.gybeTime.oninput({target:{value:0}});
+    assert.match(elements.gybeInstant.textContent,/0[.]000 s/);
+    elements.turnCases.open=true;
+    elements.turnCases.ontoggle();
+    assert.match(elements.turnRuns.innerHTML,/5[.]29 kN/);
+    assert.match(elements.turnRuns.innerHTML,/Wind shift/);
     assert.match(elements.inversion.innerHTML, /Rapid/);
     assert.match(elements.inversion.innerHTML, /Boom drop and sail inversion/);
-    assert.match(elements.inversion.innerHTML, /2[.]09 kN/);
+    assert.match(elements.inversion.innerHTML, /1[.]25 kN/);
+    assert.match(elements.inversion.innerHTML, /6[.]7% of broadside/);
+    assert.match(elements.loadPair.innerHTML, /Rigid sail/);
+    assert.match(elements.flipPeaks.innerHTML, /3[.]77 kN/);
+    assert.match(elements.flipPeaks.innerHTML, /1[.]25 kN/);
+    assert.ok(Math.abs(baseline.before - baseline.after) > 0.1);
+    const flatRun = line({...taut, depthPct:0, twistDeg:0}).coupled(0.6);
+    near(flatRun.before,flatRun.after);
+    near(flatRun.after,solve(taut).M);
+    near(baseline.peak.lines,baseline.peak.otherLines - baseline.peak.arm * baseline.peak.T);
+    near(baseline.peak.boomMomentum + baseline.peak.sailMomentum,
+      solve(taut).kinetic.I * baseline.peak.v *
+      Math.cos(baseline.peak.b)**2 / (1 - (taut.tipDiff/taut.L)**2));
     assert.doesNotMatch(elements.inversion.innerHTML, /unresolved|NaN/i);
     apply({...taut, direction:0});
     go(3);
+    assert.equal(elements.dynamicGybe.hidden,true);
     assert.equal(elements.inversion.hidden,true);
+    assert.equal(elements.flipPeaks.innerHTML,"");
     apply(d);
     go(2);
     console.log("Taut line, inversion, flat limit and saved link checks passed.");

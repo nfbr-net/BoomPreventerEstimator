@@ -623,6 +623,13 @@
         ratio = reach / ref.L;
       const centre = +(ref.x1 - ref.setback).toFixed(2),
         forward = +(ref.x2 - ref.setback).toFixed(2),
+        // Use the illustrative monohull's existing plan scale and endpoints.
+        planScale = 34,
+        gooseneckX = 184,
+        stemX = 12,
+        sternX = 432,
+        monoLength = (sternX - stemX) / planScale,
+        bowStation = (stemX - gooseneckX) / planScale + 0.15 * monoLength,
         bowOffset = 0.35;
       const baseDrop =
         ref.z - ref.deck1 - ref.z1 + (ref.tipDiff * ref.attach) / ref.L;
@@ -749,22 +756,22 @@
         return svg(label, 278, body);
       }
       function plan(x, a, r, wide, narrow) {
-        const X = (t) => 184 + 34 * t,
-          Y = (t) => 266 - 34 * t;
+        const X = (t) => gooseneckX + planScale * t,
+          Y = (t) => 266 - planScale * t;
         let body = "";
         for (const y of [wide, -wide])
           body += `<path d="M12 ${Y(y)} Q55 ${Y(y) - 16} 432 ${Y(y) - 13}v26 Q60 ${Y(y) + 16} 12 ${Y(y)}Z" fill="#dfefed" stroke="#74b2af"/>`;
-        body += `<path d="M12 266 Q98 ${Y(narrow * 1.6)} 432 ${Y(narrow * 0.78)} L432 ${Y(-narrow * 0.78)} Q98 ${Y(-narrow * 1.6)} 12 266Z" fill="#f4e6d5" opacity=".6" stroke="#cb935c"/>`;
+        body += `<path d="M${stemX} 266 Q98 ${Y(narrow * 1.6)} ${sternX} ${Y(narrow * 0.78)} L${sternX} ${Y(-narrow * 0.78)} Q98 ${Y(-narrow * 1.6)} ${stemX} 266Z" fill="#f4e6d5" opacity=".6" stroke="#cb935c"/>`;
         body +=
           line(13, 266, 440, 266, "#6f8190", 1, "4 5") +
           txt(34, 286, "Bow") +
-          txt(184, 288, "Gooseneck") +
-          line(184, 266, X(reach * cos(a)), Y(reach * sin(a)), navy, 6) +
-          dot(184, 266, navy);
+          txt(gooseneckX, 288, "Gooseneck") +
+          line(gooseneckX, 266, X(reach * cos(a)), Y(reach * sin(a)), navy, 6) +
+          dot(gooseneckX, 266, navy);
         for (const [p, y, c, d] of [
           [x, wide, cat, ""],
           [x, narrow, mono, "7 4"],
-          [forward, bowOffset, monoBow, "3 4"],
+          [bowStation, bowOffset, monoBow, "3 4"],
         ]) {
           body +=
             line(X(p), Y(y), X(r * cos(a)), Y(r * sin(a)), c, 3, d) +
@@ -894,13 +901,14 @@
             ? "Reference boom position and calculated drop"
             : "Custom boom scenario") +
           ". The movable monohull fitting shares this fore-and-aft position. " +
-          "The illustrative monohull bow cleat stays " + position(forward) +
+          "The illustrative monohull bow cleat sits 15% of the hull length aft of the bow, " +
+          position(bowStation) +
           " of the gooseneck and " + dist(bowOffset) + " from the centreline.";
         const vertical = h === +baseDrop.toFixed(3) ? baseDrop : h;
         const model = (y, p = x, l = r) => lead(p, y, vertical, l * ratio, a);
         const wide = model(w),
           narrow = model(n),
-          bow = model(bowOffset, forward);
+          bow = model(bowOffset, bowStation);
         for (const key of ["x", "r"]) {
           el(key + "Plot").value = value(key);
           el(key + "Value").textContent = el("out" + key).textContent;
@@ -963,7 +971,7 @@
           [
             [(v) => model(w, x, v).t, cat, "", "Cat"],
             [(v) => model(n, x, v).t, mono, "7 4", "Mono"],
-            [(v) => model(bowOffset, forward, v).t, monoBow, "3 4", "Mono bow"],
+            [(v) => model(bowOffset, bowStation, v).t, monoBow, "3 4", "Mono bow"],
           ],
           r,
           axis,

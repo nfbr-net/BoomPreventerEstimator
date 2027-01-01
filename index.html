@@ -1759,6 +1759,8 @@ SOFTWARE.
       </div>
     </aside>
     <section>
+      <article id="dynamicGybe" class="pad" hidden></article>
+      <div id="flipPeaks"></div>
       <div id="loadPair"></div>
       <article>
         <p id="sourceReport"></p>
@@ -2702,6 +2704,7 @@ SOFTWARE.
         limit > 0 && v >= limit ? "<b>" + label + " limit reached</b>" : "";
       const deckName = d.point === 3 ? "Deck fitting" : names[d.point];
       return (
+        (r.coupled ? '<h3>Rigid sail · first catch only</h3>' : '') +
         '<div class="cards"><div class="card">Line tension<strong>' +
         amount(r.lineLoad, "kN", 1) +
         "</strong><p>" +
@@ -4097,6 +4100,15 @@ SOFTWARE.
     field("sheetPull", "Initial mainsheet block pull", 0.5, "kN", 0, 100);
     field("sheetGive", "Mainsheet span stretch per kN", 50, "mm/kN", 1, 2000);
     field("dropLimit", "Maximum tip drop before support", 0.1, "m", 0, 5);
+    html += '<p id="airHelp"><b>Dynamic gybe · examples</b><br>Positive yaw moves the wind further past alignment. Speed changes evenly over the plotted interval. The air fraction is a sensitivity assumption based on the volume between the curved sail and its chord. It is not a measured mass.</p>';
+    menu("airLaw", "Wind model for the time plot", ["Normal speed squared", "Projected drag along wind", "Sine pressure normal to sail"], 1);
+    field("turnRate", "Yaw further into the gybe", 15, "°/s", -60, 60);
+    field("shiftRate", "True wind shift further past alignment", 0, "°/s", -60, 60);
+    field("gybeSpeed", "Boat speed at backing", 8, "kn", 0, 60);
+    field("gybeEnd", "Boat speed at plot end", 8, "kn", 0, 60);
+    field("flipSpread", "Flip time spent spreading across sail", 30, "%", 0, 70);
+    field("airShare", "Air moving with sail", 25, "%", 0, 100);
+    field("gybeDamping", "Angular damping rate", 0.1, "1/s", 0, 10);
     field("arm0", "Full main force arm", 2.1);
     html +=
       '<p id="armGuide">Estimate where the combined wind force acts on the sail. Enter the horizontal distance from the gooseneck pin to that point along the direction of the boom. Check the boom position after reefing.</p>';
@@ -4791,7 +4803,7 @@ SOFTWARE.
       ];
     }
     function upgrade(d) {
-      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit"])
+      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit", "airLaw", "turnRate", "shiftRate", "gybeSpeed", "gybeEnd", "flipSpread", "airShare", "gybeDamping"])
         d[key] ??= defaults[key];
       d.sailRatio ??= defaults.sailRatio;
       // Earlier short sheets kept overall length only in the full survey.
@@ -5393,7 +5405,7 @@ SOFTWARE.
         E = boomKE + sailKE + bagKE + wind;
       return {
         E,
-        I,
+        I, sparI, sailI, bagI,
         bagKE,
         gsm,
         flying,
@@ -5499,44 +5511,118 @@ SOFTWARE.
       );
       return { ...k, E, tipSpeed: R * y[1], wind: y[2] };
     }
-    // Area-weighted panels on a triangular sail. Keep the specified wind
-    // force arm, using panel radii for the flying cloth reaction alone.
+    // Scale the first moment of the flat triangular mesh to the specified
+    // centre of pressure. A curved panel's normal also has a radial component.
     function flipWind(d, k, angle, R, rigid, duration) {
       const depth = d.depthPct / 100, twist = d.twistDeg * PI / 180;
       const arm = d["arm" + d.reef], V = d.wind * 1852 / 3600;
       const scale = 0.0006125 * d["area" + d.reef] * d.coef * arm;
       const dir = windBearing(d, angle, R) - 1.5 * PI;
       const panels = [];
-      let coupling = 0;
+      let coupling = 0, meanRadius = 0;
       for (let i = 0; i < 6; i++) {
         const h = (i + 0.5) / 6, chord = d.foot * R / d.L * (1 - h);
         for (let j = 0; j < 6; j++) {
           const u = (j + 0.5) / 6, weight = 2 * (1 - h) / 36;
           const offset = 4 * depth * chord * u * (1 - u);
           coupling += weight * k.flying * chord * u * offset / 1000;
-          panels.push({ weight, offset, slope: 4 * depth * (1 - 2*u), twist: twist*h });
+          meanRadius += weight * chord * u;
+          panels.push({ radius: chord*u, weight, offset, slope: 4 * depth * (1 - 2*u), twist: twist*h });
         }
       }
-      return (x, v, bagOnly, t) => {
+      return (x, v, bagOnly, t, audit) => {
         // Quintic reversal from -1 to +1, at rest at both ends.
         const q = min(1, t / duration);
         const shape = 2*q**3*(10 - 15*q + 6*q*q) - 1;
         const rate = 60*q*q*(1-q)**2 / duration;
         const accel = 120*q*(1-q)*(1-2*q) / duration**2;
-        let moment = rigid(x, v, true) - coupling * accel;
+        let moment = rigid(x, v, true);
         for (const p of panels) {
           const tilt = Math.atan(p.slope * shape) - p.twist;
           const w = V * cos(angle - x - dir - tilt)
             - (v * arm + p.offset * rate) * cos(tilt);
-          moment += scale * p.weight * w * abs(w) * cos(tilt);
+          // Cross product of (radius, displacement) and (-sin tilt, cos tilt).
+          // Retain the common angular-speed correction of the rigid reference.
+          const lever = p.radius * cos(tilt) + p.offset * shape * sin(tilt);
+          moment += scale * p.weight * w * abs(w) * lever / meanRadius;
         }
-        return moment;
+        if (audit) {
+          audit.wind = moment;
+          audit.clothReaction = -coupling * accel;
+          audit.clothMomentum = 1000 * coupling * rate;
+        }
+        return moment - coupling * accel;
       };
+    }
+    // Local axes point out along the boom and tangentially inwards.
+    // The apparent velocity is specified at the mast at t=0. Recover a fixed
+    // true wind vector, rotate it into the turning hull, then add headway.
+    function gybeAir(d, k, angle, R, seconds, window, law) {
+      const rad = PI/180, knot = 1852/3600, omega = d.turnRate*rad;
+      const initial = windBearing(d, angle, R) - PI;
+      const U = knot*d.gybeSpeed;
+      const tx = -knot*d.wind*cos(initial) - U, ty = -knot*d.wind*sin(initial);
+      const area = d["area"+d.reef], depth = d.depthPct/100;
+      const added = 1.225 * area * d.foot * depth * 4/9 * d.airShare/100;
+      const mass = k.flying + added;
+      const cells = [], n = 6;
+      let mean = 0;
+      for (let i=0; i<n; ++i) for (let j=0; j<n; ++j) {
+        const h = (i+0.5)/n, u = (j+0.5)/n;
+        const chord = d.foot*(1-h), r = u*chord, weight = 2*(1-h)/(n*n);
+        const delay = d.flipSpread/100 * (i+n-1-j)/(2*(n-1));
+        const length = seconds*(1-d.flipSpread/100);
+        mean += r*weight;
+        cells.push({ r, weight, start:delay*seconds, length,
+          depth:4*depth*u*(1-u)*chord, slope:4*depth*(1-2*u),
+          twist:h*d.twistDeg*rad });
+      }
+      const scale = 0.0006125 * area * d.coef * d["arm"+d.reef] / (mean*R/d.L);
+      const bag = d.bag ? R*(0.16+0.05*d.reef) : 0;
+      function at([x,v,b,w],t) {
+        const a = angle-x, c=cos(b), s=sin(b), speed=v+omega;
+        const change=(omega+d.shiftRate*rad)*t;
+        const X=tx*cos(change)-ty*sin(change)+U+knot*(d.gybeEnd-d.gybeSpeed)*t/window;
+        const Y=tx*sin(change)+ty*cos(change);
+        const radial=X*cos(a)+Y*sin(a), inward=X*sin(a)-Y*cos(a);
+        let moment=0, force=0, C=0, dot=0, flipKE=0, shapePower=0, fill=0, lift=0;
+        for (const p of cells) {
+          const q=max(0,min(1,(t-p.start)/p.length));
+          const shape=2*q**3*(10-15*q+6*q*q)-1;
+          const offset=p.depth*shape;
+          const rate=p.depth*60*q*q*(1-q)**2/p.length;
+          const accel=p.depth*120*q*(1-q)*(1-2*q)/p.length**2;
+          const tilt=Math.atan(p.slope*shape)-p.twist;
+          const cn=cos(tilt), sn=sin(tilt), radius=p.r*c;
+          const along=radial+speed*offset+p.r*s*w;
+          const across=inward-speed*radius-rate;
+          const normal=across*cn-along*sn;
+          const coeff=scale*p.weight;
+          // Normal speed squared, projected drag parallel to the local
+          // relative wind, or normal pressure with a signed sine coefficient.
+          const F=coeff*normal*(law===2 ? hypot(along,across) : abs(normal));
+          const ft=law===1 ? coeff*abs(normal)*across : F*cn;
+          const fr=law===1 ? coeff*abs(normal)*along : -F*sn;
+          moment += radius*ft-offset*fr;
+          force += ft;
+          shapePower += 1000*ft*rate;
+          C += mass*p.weight*p.r*rate;
+          dot += mass*p.weight*p.r*accel;
+          flipKE += 0.5*mass*p.weight*rate**2;
+          fill += p.weight*(shape+1)/2;
+          lift += p.weight*cos(PI*q)**2;
+        }
+        const bagSpeed=inward-speed*R/2;
+        const cover=0.0006125*bag*bagSpeed*abs(bagSpeed)*R/2;
+        return { moment:moment+cover, force, sailMoment:moment, C, dot, flipKE, shapePower,
+          fill, lift, aws:hypot(X,Y)/knot, incidence:atan2(inward,-radial)/rad };
+      }
+      return { at, added, omega };
     }
     // Two angular coordinates. x increases inwards and b increases upwards.
     // Forces in kN, moments in kN m, inertia in kg m². The gooseneck is fixed.
     function coupledGybe(d, k, angle, p, R, wind, curve, cs, l0, lowers, bagMass,
-                         seconds, limit, refinement = 1) {
+                         seconds, limit, refinement = 1, law = null) {
       const fail = reason => ({ reason });
       if (d.chord && d.linePreload)
         return fail("Set free travel to zero for a preloaded preventer.");
@@ -5547,7 +5633,9 @@ SOFTWARE.
       const b0 = asin((d.tip - d.z) / d.L);
       const floor = asin((d.tip - d.z - limit) / d.L);
       const x0 = -2 * asin(d.chord / (2 * R));
-      const J = k.I / cos(b0)**2;
+      const window = d.flipTime + 1;
+      const air = law === null ? null : gybeAir(d,k,angle,R,seconds,window,law);
+      const J = k.I / cos(b0)**2 + (air ? air.added*d.foot**2/6 : 0);
       const [root, mid, end] = sparSections(d);
       // The mast supports the flying cloth. Only bundled sail adds boom weight.
       const weightArm = 0.00980665 * (d.L * ((root + 3*mid + 5*end)/6 +
@@ -5558,6 +5646,7 @@ SOFTWARE.
       const sheetK = 1000 / d.sheetGive; // mm per kN of effective block pull
       const vangBase = [d.vangBase - d.setback, 0, d.vangZ];
       const start = [x0, d.speed / R, b0, 0];
+      if (air) start.push(0,0,0,0,0,0);
       // Project each line onto the two tangents of the moving boom.
       function span(l, point, x, b) {
         const a = angle - x, c = cos(a), s = sin(a);
@@ -5584,14 +5673,62 @@ SOFTWARE.
           yaw += d.vangForce*vang.yaw;
           pitch += d.vangForce*vang.pitch;
         }
-        return { yaw, pitch, T, arm: -lead.yaw, gap: rest - lead.length };
+        return { yaw, pitch, T, S, arm: -lead.yaw, gap: rest - lead.length };
       }
       // Infer initial vertical support by moment balance. Prescribe only the
       // fraction lost, leaving the actual vertical motion to the integrator.
       const support = -loads(x0, b0).pitch / cos(b0);
       if (!(support >= 0)) return fail("Initial upward support cannot be inferred.");
+      // Work in joules in the hull frame. K includes the cross term between
+      // yaw and prescribed cloth motion. Account for the work needed to
+      // prescribe that motion separately from aerodynamic work on the cloth.
+      const samples = [];
+      let loss=0, worst=0, maxEnergy=0, peakState, peakLoss;
+      function mechanical(y) {
+        const [x,v,b,w]=y, f=loads(x,b);
+        const gravity=1000*weightArm*sin(b);
+        const sheet=500*f.S**2/sheetK;
+        const rope=1000*curve.work(max(0,-f.gap));
+        const vang=d.vang && d.vangForce ? 1000*d.vangForce*span(d.vangEye,vangBase,x,b).length : 0;
+        const K=0.5*J*((cos(b)*v)**2+w*w);
+        return { gravity, sheet, rope, vang, K, total:gravity+sheet+rope+vang+K };
+      }
+      const base=air && mechanical(start);
+      function record(y,t,f) {
+        const [x,v,b,w,wind,shape,react,lift,drag,frame]=y;
+        const a=air.at(y,t), m=mechanical(y);
+        const cross=a.C*cos(b)*v;
+        const prescribed=cross+a.flipKE+react-shape;
+        const work=wind+shape+prescribed+lift+frame;
+        const residual=m.total-base.total+cross+a.flipKE+loss+drag-work;
+        worst=max(worst,abs(residual));
+        maxEnergy=max(maxEnergy,abs(work),abs(wind),abs(react),m.K,a.flipKE,loss,drag);
+        const factor=((cos(b)*v)**2+w*w)/(2*cos(b0)**2);
+        samples.push({ t, T:f.T, x, drop:d.tip-d.z-d.L*sin(b), wind:a.moment,
+          fill:a.fill, aws:a.aws, incidence:a.incidence, arm:f.arm,
+          force:a.force, sailMoment:a.sailMoment,
+          momentum:J*cos(b)**2*v+a.C*cos(b),
+          energy:{ boom:(k.sparI+k.bagI)*factor, sail:k.sailI*factor,
+            air:air.added*d.foot**2/6*cos(b0)**2*factor,
+            flip:a.flipKE, cross, gravity:base.gravity-m.gravity,
+            sheet:m.sheet-base.sheet, rope:m.rope-base.rope, vang:m.vang-base.vang,
+            wind:wind+shape, prescribed, lift, drag, frame, loss, residual } });
+      }
       function slope([x, v, b, w], t) {
         const f = loads(x, b);
+        if (air) {
+          const a=air.at([x,v,b,w],t), c=cos(b), s=sin(b);
+          const speed=v+air.omega;
+          // Leading-order cloth coupling in offset/chord. Terms quadratic
+          // in offset in the yaw inertia are neglected.
+          const rx=-c*a.dot+s*w*a.C, rb=-s*a.C*speed;
+          const lift=support*a.lift*c;
+          const dv=(1000*(f.yaw+a.moment)+rx)/(J*c*c)+2*speed*w*s/c-d.gybeDamping*v;
+          let dw=(1000*(f.pitch+lift)+rb)/J-speed*speed*c*s-d.gybeDamping*w;
+          if (!limit || (b<=floor && w<=0 && dw<0)) dw=0;
+          return [v,dv,limit?w:0,dw,1000*a.moment*v,a.shapePower,rx*v+rb*w,
+            1000*lift*w,J*d.gybeDamping*((c*v)**2+w*w),-J*s*c*w*air.omega**2];
+        }
         const lift = support * cos(min(1, t/seconds)*PI)**2;
         const c = cos(b);
         const yaw = f.yaw + drive(x, v, false, t)*c/cos(b0);
@@ -5600,13 +5737,24 @@ SOFTWARE.
         const dw = 1000*pitch/J - v*v*c*sin(b);
         return [v, dv, limit ? w : 0, limit ? dw : 0];
       }
-      function step(y, t, h) {
+      function integrate(y, t, h) {
         const add = (s, scale) => y.map((z,i) => z + scale*h*s[i]);
         const a = slope(y, t);
         const b = slope(add(a, 0.5), t+h/2);
         const c = slope(add(b, 0.5), t+h/2);
         const e = slope(add(c, 1), t+h);
         const z = y.map((v,i) => v + h*(a[i]+2*b[i]+2*c[i]+e[i])/6);
+        return z;
+      }
+      function step(y,t,h) {
+        let z=integrate(y,t,h);
+        if (air && limit && z[2]<floor && y[2]>floor) {
+          const [contact,elapsed]=crossing(y,h,(u,dt)=>integrate(u,t,dt),u=>u[2]<=floor);
+          contact[2]=floor;
+          loss+=J*contact[3]**2/2;
+          contact[3]=0;
+          z=integrate(contact,t+elapsed,h-elapsed);
+        }
         // Ideal inelastic lower stop. It can release as lift returns.
         if (z[2] <= floor) {
           z[2] = floor;
@@ -5616,7 +5764,6 @@ SOFTWARE.
       }
       const stiffness = d.attach**2/curve.minSlope + d.block**2*sheetK;
       const dt = min(0.002, seconds/120, 0.05*sqrt(k.I/(1000*stiffness))) / refinement;
-      const window = d.flipTime + 1;
       if (!(dt > 0) || window/dt > 80000) return fail("Time step too small.");
       let y = start, peak, drop = 0, travel = 0, gap = 0, hit = false;
       for (let t = 0; ; t = min(window, t+dt)) {
@@ -5633,11 +5780,37 @@ SOFTWARE.
         gap = max(gap, f.gap);
         hit ||= limit > 0 && b <= floor;
         travel = max(travel, d.L*cos(b)*sin(x-x0));
-        if (!peak || f.T > peak.T) peak = { T:f.T, x, t, down };
+        if (!peak || f.T > peak.T) {
+          peak = { T:f.T, x, t, down, b, v, arm:f.arm, lines:f.yaw };
+          peakState=y;
+          peakLoss=loss;
+        }
+        if (air && (!samples.length || t>=window || t-samples.at(-1).t>=0.008))
+          record(y,t,f);
         if (t >= window) break;
         y = step(y, t, min(dt, window-t));
       }
-      return { peak, drop, travel, gap, hit, support };
+      if (air) {
+        if (!samples.some(s=>s.t===peak.t)) {
+          loss=peakLoss;
+          record(peakState,peak.t,loads(peak.x,peak.b));
+          samples.sort((a,b)=>a.t-b.t);
+        }
+        if (!Number.isFinite(worst) || worst > max(0.05, 0.003*maxEnergy))
+          return fail("Energy check failed. Motion unresolved.");
+        return { peak, drop, travel, gap, hit, support, samples, worst, added:air.added };
+      }
+      const ratio = cos(peak.b)/cos(b0);
+      const audit = {};
+      drive(peak.x, peak.v, false, peak.t, audit);
+      peak.wind = audit.wind * ratio;
+      peak.clothReaction = audit.clothReaction * ratio;
+      peak.otherLines = peak.lines + peak.T * peak.arm;
+      peak.boomMomentum = (k.sparI + k.bagI) * ratio**2 * peak.v;
+      peak.sailMomentum = k.sailI * ratio**2 * peak.v + audit.clothMomentum * ratio;
+      const before = drive(x0, 0, false, 0);
+      const after = drive(x0, 0, false, seconds);
+      return { peak, drop, travel, gap, hit, support, before, after };
     }
     function catResponse(d, k, angle, p, R, wind, curve, cs, l0, tensionOnly, comparison = null) {
       const radius = (d.attach * R) / d.L;
@@ -7383,9 +7556,9 @@ SOFTWARE.
           T,
           history,
           coupled: dynamic && gybeCase(d) && !d.energyMode && d.wind > 0
-            ? (seconds, limit = d.dropLimit, refinement = 1) =>
+            ? (seconds, limit = d.dropLimit, refinement = 1, law = null) =>
                 coupledGybe(d, kinetic, angle, p, R, wind, curve, cs, initialLength,
-                  lowers, bagMass, seconds, limit, refinement)
+                  lowers, bagMass, seconds, limit, refinement, law)
             : null,
           flip: dynamic && gybeCase(d) && !d.energyMode && d.wind > 0
             ? seconds => catResponse(d, kinetic, angle, p, R, wind, curve, cs, initialLength, true, { seconds })
@@ -8112,6 +8285,112 @@ SOFTWARE.
       );
     }
 
+    function showDynamic(d,r,raw) {
+      const box=by("dynamicGybe");
+      const names=["Normal speed squared","Projected drag","Sine pressure"];
+      const times=[d.flipTime,d.flipTime/2];
+      const cases=names.map((_,law)=>times.map(seconds=>{
+        try { return r.coupled(seconds,d.dropLimit,1,law); }
+        catch { return {reason:"Motion unresolved."}; }
+      }));
+      const selected=cases[d.airLaw];
+      const peakText=z=>z.reason || fmt(z.peak.T,2)+" kN"+
+        (z.peak.t===z.samples.at(-1).t ? " *" : "");
+      box.hidden=false;
+      box.innerHTML='<h2>Dynamic gybe · experimental</h2><p>Peak preventer tension over '+
+        fmt(d.flipTime+1,2)+' s with a '+amount(1000*d.dropLimit,"mm",0)+' drop limit. '+
+        'Boat speed '+fmt(d.gybeSpeed,1)+' → '+fmt(d.gybeEnd,1)+' kn · yaw '+fmt(d.turnRate,1)+'°/s · wind shift '+fmt(d.shiftRate,1)+'°/s.</p>'+
+        '<div class="wideTable"><table><thead><tr><th>Wind force</th><th>'+fmt(times[0],2)+' s flip</th><th>'+
+        fmt(times[1],2)+' s flip</th></tr></thead><tbody>'+
+        cases.map((row,i)=>'<tr'+(i===d.airLaw?' class="sel"':'')+'><td>'+names[i]+'</td>'+
+          row.map(z=>'<td>'+peakText(z)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'+
+        (cases.flat().some(z=>z.peak && z.peak.t===z.samples.at(-1).t)?'<p>* Highest value at the end of the plot. The load may still rise.</p>':'')+
+        '<p><b>These scenarios impose the flip.</b> They do not prove the wind can drive it. Net work supplied by the imposed motion over the plot · '+
+        selected.map((z,i)=>fmt(times[i],2)+' s flip '+(z.reason || fmt(z.samples.at(-1).energy.prescribed,1)+' J')).join(' · ')+
+        '. Positive work adds energy beyond the modelled forces. Do not use these peaks for equipment sizing.</p>'+
+        '<details id="turnCases"><summary>Compare turns and a wind shift</summary><p>Constant rates for the whole plot. Each turn holds true wind direction fixed. The wind shift holds heading fixed. Highest values apply only to these examples.</p><div id="turnRuns"></div></details>'+
+        '<label>Time plot · '+names[d.airLaw]+'<select id="gybeTrace">'+
+        times.map((t,i)=>'<option value="'+i+'">'+fmt(t,2)+' s flip</option>').join("")+'</select></label>'+
+        '<div id="gybeLines"></div>'+
+        '<details><summary>Assumptions and limits</summary><p>Six strips by six panels invert from the lower leech towards the head and mast. The spread occupies '+
+        fmt(d.flipSpread,0)+'% of the flip. Sail lift falls and returns as each panel reverses. Added inertia uses '+
+        fmt(d.airShare,0)+'% of the air in the initial curved volume. Damping rate '+fmt(d.gybeDamping,2)+' per second. Adjust examples under Specialist overrides.</p>'+
+        '<p>All three comparisons use the same broadside coefficient of '+fmt(d.coef,2)+
+        '. The first uses squared normal velocity. Projected drag follows the relative air velocity. Sine pressure uses the same magnitude as projected drag but acts normal to each panel. Each force acts at the panel, including its offset from the boom. The flat pressure centre calibrates the overall moment.</p>'+
+        '<p>Constant true wind speed, steady yaw and wind shift rates, linear boat speed change and no hull roll. The model updates relative airflow but omits translational inertia from boat acceleration, turbulent wakes and elastic sail deformation. Air inertia, damping and flip timing are illustrative. The energy check tests numerical consistency only.</p></details>';
+      const turnCases=by("turnCases");
+      let rendered=false;
+      turnCases.ontoggle=()=>{
+        if (!turnCases.open || rendered) return;
+        rendered=true;
+        const rows=[];
+        const rates=[0,5,10,15,20,25,30];
+        for (const rate of [...rates,null]) {
+          const input={...raw,turnRate:rate ?? 0,shiftRate:rate===null?15:0};
+          let values;
+          try {
+            const row=solve(input,false,true);
+            values=times.map(seconds=>row.coupled(seconds,d.dropLimit,1,d.airLaw));
+          } catch { values=times.map(()=>({reason:"Unresolved"})); }
+          rows.push(values);
+        }
+        const best=times.map((_,i)=>max(...rows.slice(0,-1).map(row=>row[i].peak?.T ?? -1)));
+        by("turnRuns").innerHTML='<div class="wideTable"><table><thead><tr><th>'+names[d.airLaw]+
+          '</th><th>'+fmt(times[0],2)+' s</th><th>'+fmt(times[1],2)+' s</th></tr></thead><tbody>'+
+          rows.map((row,j)=>'<tr><td>'+(j===rates.length?'Wind shift 15°/s':'Turn '+rates[j]+'°/s')+
+            '</td>'+row.map((z,i)=>'<td>'+(j<rates.length && z.peak?.T===best[i]?'<b>'+peakText(z)+'</b>':peakText(z))+'</td>').join("")+'</tr>').join("")+
+          '</tbody></table></div><p>Bold marks the highest resolved turn in each column. * indicates a peak at the end of the plot.</p>';
+      };
+      function plot(z) {
+        const panel=by("gybeLines");
+        if (z.reason) { panel.textContent=z.reason; return; }
+        const a=z.samples, end=a.at(-1).t;
+        const W=max(295,min(800,(box.clientWidth||640)-36)), left=12, right=W-14;
+        const X=t=>left+(right-left)*t/end;
+        const series=[
+          ["Preventer · kN",s=>s.T,"#a24416"],
+          ["Wind moment · kN·m",s=>s.wind,"#20638a"],
+          ["Inward swing · °",s=>(s.x-a[0].x)*180/PI,"#554795"],
+          ["Tip drop · mm",s=>1000*s.drop,"#04796c"],
+          ["Sail reversed · %",s=>100*s.fill,"#735425"]
+        ];
+        const peakIndex=a.findIndex(s=>s.t===z.peak.t);
+        panel.innerHTML='<p>Peak '+peakText(z)+' at '+fmt(z.peak.t,3)+' s · added air '+amount(z.added,"kg",1)+
+          ' · largest energy imbalance '+fmt(z.worst,3)+' J.</p>'+
+          '<svg role="img" aria-label="Time history of preventer tension, wind moment, boom motion and sail inversion" style="width:100%" viewBox="0 0 '+W+' 403">'+
+          series.map(([label,get,color],j)=>{
+            const values=a.map(get), lo=min(0,...values), hi=max(0,...values);
+            const y=v=>j*76+69-46*(v-lo)/max(hi-lo,1e-9);
+            return '<text x="12" y="'+(j*76+15)+'" font-size="12" fill="'+color+'">'+label+'</text>'+
+              '<text x="'+right+'" y="'+(j*76+15)+'" text-anchor="end" font-size="11" fill="'+color+'">'+fmt(lo,2)+' to '+fmt(hi,2)+'</text>'+
+              '<path d="M12 '+y(0)+' H'+right+'" stroke="#a7babb"/><polyline fill="none" stroke="'+color+
+              '" stroke-width="2" points="'+a.map((s,i)=>fmt(X(s.t),2)+','+fmt(y(values[i]),2)).join(" ")+'"/>';
+          }).join("")+
+          [0,1,2,3,4].map(i=>'<text x="'+X(end*i/4)+'" text-anchor="middle" y="395" font-size="10" fill="currentColor">'+fmt(end*i/4,2)+'</text>').join("")+
+          '<path id="gybeCursor" stroke="currentColor" stroke-dasharray="3 3"/></svg>'+
+          '<input aria-label="Time in dynamic gybe" id="gybeTime" type="range" style="width:100%" min="0" max="'+(a.length-1)+'" value="'+peakIndex+'">'+
+          '<p id="gybeInstant"></p><details><summary>Energy at cursor · joules</summary><div id="gybeLedger"></div></details>';
+        function inspect(s) {
+          by("gybeCursor").setAttribute?.("d","M"+X(s.t)+" 18 V375");
+          by("gybeInstant").textContent=fmt(s.t,3)+" s · "+fmt(s.T,2)+" kN · "+fmt(s.aws,1)+" kn apparent · "+
+            fmt(s.incidence,1)+"° past alignment · "+fmt(s.wind,2)+" kN·m wind moment · "+
+            fmt(s.arm,2)+" m preventer arm · "+fmt(s.momentum,1)+" kg·m²/s angular momentum relative to hull · "+
+            fmt(100*s.fill,0)+"% reversed · "+fmt(1000*s.drop,0)+" mm drop · "+
+            fmt((s.x-a[0].x)*180/PI,2)+"° swing";
+          const labels={boom:"Boom and cover motion",sail:"Sail moving with boom",air:"Added air moving with boom",
+            flip:"Inversion of cloth and air",cross:"Shared motion cross term",gravity:"Gravity released",
+            sheet:"Change in sheet energy",rope:"Change in preventer energy",vang:"Change in vang energy",
+            wind:"Wind work including moving cloth",prescribed:"Work to impose inversion",lift:"Vertical lift work",
+            drag:"Damping loss",frame:"Turning frame work",loss:"Support impact loss",residual:"Balance error"};
+          by("gybeLedger").innerHTML='<table><tbody>'+Object.entries(labels).map(([key,label])=>
+            '<tr><td>'+label+'</td><td>'+fmt(s.energy[key],3)+'</td></tr>').join("")+'</tbody></table>';
+        }
+        by("gybeTime").oninput=e=>inspect(a[Number(e.target.value)]);
+        inspect(a[peakIndex]);
+      }
+      by("gybeTrace").onchange=e=>plot(selected[Number(e.target.value)]);
+      plot(selected[0]);
+    }
     function supportPanel(d, r) {
       const times = [d.flipTime, d.flipTime / 2];
       const limits = [...new Set([0, 0.05, 0.1, 0.25, d.dropLimit])].sort((a,b) => a-b);
@@ -8122,6 +8401,18 @@ SOFTWARE.
         catch { return { reason: "Motion unresolved." }; }
       }));
       const selected = runs[limits.indexOf(d.dropLimit)];
+      by("flipPeaks").innerHTML =
+        '<h2>Flexible sail · fixed wind and simultaneous flip</h2><div class="cards">' +
+        selected.map((z,i) => '<div class="card">' + (i ? 'Rapid flip' : 'Sail flip') +
+          ' · ' + fmt(times[i],2) + ' s' +
+          (z.reason ? '<p>' + z.reason + '</p>' :
+            '<strong>' + fmt(z.peak.T,2) + ' kN</strong><p>' +
+            amount(z.peak.T,"kN",1) + ' at ' + fmt(z.peak.t,3) + ' s</p>' +
+            quarterBadge(d,z.peak.T) +
+            (d.lineWLL && z.peak.T >= d.lineWLL ? '<b>Line limit reached</b>' : '')) +
+          '</div>').join("") + '</div><p class="loadBasis">' +
+        mm(d.dropLimit) + ' drop limit · ' + fmt(d.flipTime+1,2) +
+        ' s from backing. Includes recoil and later catches. These estimates cannot establish safe loads.</p>';
       if (selected.every(z => z.reason))
         return '<h2>Boom drop and sail inversion</h2><p>' + selected[0].reason + '</p>';
       const body = limits.map((limit,i) =>
@@ -8140,6 +8431,29 @@ SOFTWARE.
           (z.reason || 'The tip dropped ' + mm(z.drop) + (z.hit ? ' to the support' : '') +
           '. Maximum inward travel was ' + mm(z.travel) + ' and maximum line slack was ' + mm(z.gap) +
           '. Tension peaked ' + fmt(z.peak.t,3) + ' s after reversal.') + '</p>').join("") +
+        '<details><summary>Check momentum, wind and leverage</summary>' +
+        '<p>Initial boom tip speed ' + amount(d.speed,'m/s') +
+        '. The pressure model squares the local normal wind speed. A stationary flat sail at ' +
+        backAngles[d.direction-5] + '° sees ' +
+        fmt(100*sin(backAngles[d.direction-5]*PI/180)**2,1) +
+        '% of broadside pressure in this approximation. The curved sail uses a different angle and lever arm for each panel.</p>' +
+        selected.map((z,i) => {
+          if (z.reason) return '';
+          const p = z.peak;
+          return '<p><b>' + (i ? 'Rapid flip' : 'Sail flip') +
+            '</b> · With the boom held at its starting angle, wind moment changes from ' +
+            fmt(z.before) + ' to ' + fmt(z.after) + ' kN·m as the sail inverts.</p>' +
+            (z.after <= 0 ? '<p>Wind opposes the assumed refill. Treat this prescribed flip with caution.</p>' : '') +
+            '<p>At peak tension, angular momentum about the gooseneck is ' +
+            fmt(p.boomMomentum,1) + ' kg·m²/s for boom and cover and ' +
+            fmt(p.sailMomentum,1) + ' kg·m²/s for the sail. Positive values mean inward motion.</p>' +
+            '<p>Moments at that instant in kN·m · wind ' + fmt(p.wind) +
+            ' · cloth reaction ' + fmt(p.clothReaction) + ' · sheet and vang ' +
+            fmt(p.otherLines) + ' · preventer ' + fmt(-p.T*p.arm) +
+            '. The net moment changes angular momentum. The line resists through a ' +
+            amount(p.arm,'m',3) + ' arm, giving a tension factor of ' +
+            fmt(d.attach*cos(p.b)/p.arm) + '× relative to a horizontal tangential pull at the loop.</p>';
+        }).join('') + '<p>The wind estimate uses a common boom speed at the specified pressure centre. It omits airflow separation, circulation and entrained air. The sail shape and flip timing are prescribed.</p></details>' +
         '<p>Starting preventer tension ' + tension(d.linePreload) + ' · mainsheet block pull ' +
         tension(d.sheetPull) + ' · span stretch ' + amount(d.sheetGive,"mm/kN",1) +
         '. Change these examples under Specialist overrides.</p>' +
@@ -8167,7 +8481,7 @@ SOFTWARE.
         (rows.some(([, z]) => z.slack) ? '<p>* Line went slack after the first stop. Any later catch assumes the mainsheet allows the boom to move freely.</p>' : '') +
         '</details><p>Assumed depth ' + fmt(d.depthPct, 1) + '% and twist ' + fmt(d.twistDeg, 1) +
         '°. Rapid uses half the flip time. Change these examples in Specialist overrides. To test a taut line at rest, set free tip travel and initial speed to zero.</p>' +
-        '<details><summary>How the estimate works</summary><p>The sail starts changing sides as the wind backs. Curved sections change the local wind angle. Moving cloth changes the air speed across each section and reacts against the boom as it accelerates and slows. All sections flip together. The original comparison ignores mainsheet restraint.</p></details>' +
+        '<details><summary>How the estimate works</summary><p>The sail starts changing sides as the wind backs. Curved sections change the local wind angle. Moving cloth changes the air speed across each section and reacts against the boom as it accelerates and slows. In the fixed-wind comparison all sections flip together. The original comparison ignores mainsheet restraint.</p></details>' +
         '<p><b>Unvalidated sensitivity test.</b> The prescribed motion can add or remove energy. These assumptions can change the peak substantially. Do not size equipment from these figures.</p>';
     }
     function showTrace(d, g, h) {
@@ -8345,7 +8659,7 @@ SOFTWARE.
         .join("");
       panel.innerHTML =
         waveReport(raw) +
-        "<h2>Accidental gybe · first catch</h2><p>Dead astern is 180°. When the line takes the load, the boom is " +
+        "<h2>Accidental gybe · rigid sail first catch</h2><p>Dead astern is 180°. When the line takes the load, the boom is " +
         fmt(alignment - 180, 1) +
         "° from the centreline. The apparent wind aligns with the boom at " +
         fmt(alignment, 1) +
@@ -8437,6 +8751,8 @@ SOFTWARE.
       }
     }
     function renderSetup() {
+      by("dynamicGybe").hidden = true;
+      by("flipPeaks").innerHTML = "";
       by("loadPair").innerHTML = "";
       rigFrame = null;
       let d = read();
@@ -8587,8 +8903,8 @@ SOFTWARE.
           : "Automatic estimate from boom length and reef number. See Method for assumptions.") +
         " Mass contributes only to estimated motion.";
       const showFlip = d.shock === 2 && gybeCase(d) && !d.energyMode;
-      by("coupledHelp").hidden = by("flipHelp").hidden = !showFlip;
-      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit"])
+      by("airHelp").hidden = by("coupledHelp").hidden = by("flipHelp").hidden = !showFlip;
+      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit", "airLaw", "turnRate", "shiftRate", "gybeSpeed", "gybeEnd", "flipSpread", "airShare", "gybeDamping"])
         by(key).closest("label").hidden = !showFlip;
       by("heightHint").hidden = d.shock !== 2;
       const estimating = d.shock && (!d.energyMode || d.shock === 2 || held(d));
@@ -9347,7 +9663,10 @@ SOFTWARE.
           ". The line can unload as the boom reverses and catch again on the next swing. Only this first catch is calculated. A continuously tensioned preventer, further wind and wave loads, the opposite mainsheet catch, chafe and fatigue are outside this estimate.</p>";
       }
       if (stage === 3 && !r.reason) {
-        if (r.flip) showInversion(d, r);
+        if (r.flip) {
+          showInversion(d, r);
+          showDynamic(d, r, raw);
+        }
         if (r.history) showTrace(d, g, r.history);
         else {
           const show = (z) => plotPositions(d, g, r, z, show);
@@ -9415,6 +9734,7 @@ SOFTWARE.
         );
       by("message").innerHTML = msg.map(warn).join("");
       by("results").innerHTML =
+        (r.coupled ? '<p><b>Rigid sail reference only.</b> These checks exclude the experimental inversion peaks above.</p>' : '') +
         linePanel(d, r.lineLoad) +
         '<p class="report-note"><b>Preventer failure can cause serious injury or death.</b> Do not size hardware from this report. For comparison only. Do not rely on these estimates for engineering, equipment selection, installation, operation or safe wind limits.</p>' +
         (Number.isFinite(r.T)
