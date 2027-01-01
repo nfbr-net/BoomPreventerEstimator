@@ -199,6 +199,12 @@
       .mono {
         color: #a34314;
       }
+      .monoBow {
+        color: #7040a0;
+      }
+      .legend .monoBow:before {
+        border-top-style: dotted;
+      }
       .legend b:before {
         content: "";
         display: inline-block;
@@ -415,7 +421,8 @@
         </div>
         <div class="legend">
           <b class="cat">Lagoon 450F reference</b
-          ><b class="mono">Illustrative monohull</b>
+          ><b class="mono">Monohull · movable fitting</b>
+          <b class="monoBow">Monohull · bow cleat</b>
         </div>
         <div id="insight" class="readout" aria-live="polite"></div>
         <div class="table" id="numbers"></div>
@@ -432,7 +439,8 @@
           <h2>Deck fitting position</h2>
           <p>
             Move the fitting aft on a narrow boat and the rope can line up with
-            the boom.
+            the boom. The horizontal line shows the fixed monohull bow cleat
+            for comparison.
           </p>
           <div id="deck"></div>
           <div id="slideX"></div>
@@ -483,18 +491,23 @@
         <details>
           <summary>Estimation method</summary>
           <p>
-            The first graph uses 1 ÷ sin(angle) in a flat plan. For the other
-            graphs, take the straight 3D rope from the boom attachment to the
-            deck point. Divide its sideways component perpendicular to the
-            horizontal boom by its full length. This is the useful fraction of
-            tension.
+            The first graph assumes a horizontal rope and shows the tension
+            multiplier 1 ÷ sin(angle). The other graphs include the vertical
+            drop to the deck fitting. They assume a straight rope under steady
+            tension and exclude stretch and the load from a return leg.
           </p>
           <p>
-            Multiply that fraction by the horizontal distance from the gooseneck
-            to the attachment to get the effective lever arm. Divide the chosen
-            turning moment by this arm to get line tension. If the arm is zero
-            or negative the rope cannot resist inward rotation. Downward pull is
-            tension times vertical drop divided by rope length.
+            Only the horizontal pull perpendicular to the boom resists inward
+            rotation. Its fraction of line tension equals the signed distance
+            perpendicular to the boom in plan divided by the full rope length.
+            The effective lever arm is that fraction times the horizontal
+            distance from the gooseneck to the boom attachment.
+          </p>
+          <p>
+            Line tension equals the turning moment divided by the effective
+            arm. A zero or negative arm provides no resistance to inward
+            rotation. Downward pull equals tension times vertical drop divided
+            by rope length.
           </p>
         </details>
         <h3>Sources</h3>
@@ -528,6 +541,7 @@
       const el = (id) => document.getElementById(id),
         cat = "#007770",
         mono = "#ac491a",
+        monoBow = "#7040a0",
         navy = "#183955";
       const { hypot, sin, cos, asin, abs, PI, round } = Math;
       const params = new URLSearchParams(location.hash.slice(1));
@@ -608,7 +622,8 @@
         reach = Math.sqrt(ref.L ** 2 - ref.tipDiff ** 2),
         ratio = reach / ref.L;
       const centre = +(ref.x1 - ref.setback).toFixed(2),
-        forward = +(ref.x2 - ref.setback).toFixed(2);
+        forward = +(ref.x2 - ref.setback).toFixed(2),
+        bowOffset = 0.35;
       const baseDrop =
         ref.z - ref.deck1 - ref.z1 + (ref.tipDiff * ref.attach) / ref.L;
       const controls = [
@@ -649,11 +664,11 @@
           Y = (y) => 215 - (180 * y) / top;
         let body = txt(63, 19, axis, "start");
         if (at !== null)
-          body +=
-            line(196, 14, 218, 14, cat, 3) +
-            txt(222, 19, "Catamaran", "start", cat) +
-            line(319, 14, 341, 14, mono, 3, "6 3") +
-            txt(345, 19, "Monohull", "start", mono);
+          series.forEach(([, c, d, name], i) => {
+            const x = 186 + i * 84;
+            body += line(x, 14, x + 20, 14, c, 3, d) +
+              txt(x + 24, 19, name, "start", c);
+          });
         for (let i = 0; i <= 4; i++) {
           const v = (top * i) / 4;
           body +=
@@ -699,7 +714,7 @@
         }
         if (at !== null) {
           const values = series
-            .map(([fn, c], i) => ({ c, n: i ? "Mono" : "Cat", v: fn(at) }))
+            .map(([fn, c, , n]) => ({ c, n, v: fn(at) }))
             .filter((p) => Number.isFinite(p.v) && p.v <= top)
             .sort((a, b) => b.v - a.v);
           let prior = 18;
@@ -746,18 +761,19 @@
           txt(184, 288, "Gooseneck") +
           line(184, 266, X(reach * cos(a)), Y(reach * sin(a)), navy, 6) +
           dot(184, 266, navy);
-        for (const [y, c, d] of [
-          [wide, cat, ""],
-          [narrow, mono, "7 4"],
+        for (const [p, y, c, d] of [
+          [x, wide, cat, ""],
+          [x, narrow, mono, "7 4"],
+          [forward, bowOffset, monoBow, "3 4"],
         ]) {
           body +=
-            line(X(x), Y(y), X(r * cos(a)), Y(r * sin(a)), c, 3, d) +
-            dot(X(x), Y(y), c);
+            line(X(p), Y(y), X(r * cos(a)), Y(r * sin(a)), c, 3, d) +
+            dot(X(p), Y(y), c);
         }
         body +=
           dot(X(r * cos(a)), Y(r * sin(a)), navy) +
           txt(X(reach * cos(a)), Y(reach * sin(a)) - 13, "Tip");
-        return svg("Two possible preventer leads seen from above", 448, body);
+        return svg("Catamaran, monohull and monohull bow cleat leads seen from above", 448, body);
       }
       function table(rows) {
         return (
@@ -857,7 +873,7 @@
           load(100) +
           " at " +
           dist(4) +
-          " from the gooseneck. Only the distance of the deck fitting from the centreline differs between the two boats.";
+          " from the gooseneck. All three leads use the same vertical drop.";
 
         const which =
           x === centre && w === ref.y1
@@ -877,11 +893,14 @@
           h === +baseDrop.toFixed(3)
             ? "Reference boom position and calculated drop"
             : "Custom boom scenario") +
-          ". The monohull uses the same fore-and-aft position.";
+          ". The movable monohull fitting shares this fore-and-aft position. " +
+          "The illustrative monohull bow cleat stays " + position(forward) +
+          " of the gooseneck and " + dist(bowOffset) + " from the centreline.";
         const vertical = h === +baseDrop.toFixed(3) ? baseDrop : h;
         const model = (y, p = x, l = r) => lead(p, y, vertical, l * ratio, a);
         const wide = model(w),
-          narrow = model(n);
+          narrow = model(n),
+          bow = model(bowOffset, forward);
         for (const key of ["x", "r"]) {
           el(key + "Plot").value = value(key);
           el(key + "Value").textContent = el("out" + key).textContent;
@@ -890,21 +909,24 @@
             (wide.t === null ? "No resistance" : load(wide.t)) +
             '</b> &nbsp; <b class="mono">Monohull · ' +
             (narrow.t === null ? "No resistance" : load(narrow.t)) +
+            '</b> &nbsp; <b class="monoBow">Mono bow · ' +
+            load(bow.t) +
             "</b>";
         }
         el("plan").innerHTML = plan(x, a, r * ratio, w, n);
         el("numbers").innerHTML = table([
           ['<b class="cat">Catamaran</b>', wide],
-          ['<b class="mono">Monohull</b>', narrow],
+          ['<b class="mono">Monohull · movable fitting</b>', narrow],
+          ['<b class="monoBow">Monohull · bow cleat</b>', bow],
         ]);
         el("insight").textContent =
           wide.t === null
-            ? "At this position neither preventer resists inward boom movement."
+            ? "At this position neither preventer on a movable fitting resists inward boom movement."
             : narrow.t === null
-              ? "The catamaran preventer resists inward movement. The monohull preventer has reached or crossed the line of the boom."
+              ? "The catamaran preventer resists inward movement. The movable monohull lead has reached or crossed the line of the boom."
               : "Estimated tension on the catamaran is " +
                 load(wide.t) +
-                " and on the monohull it is " +
+                " and at the movable monohull fitting it is " +
                 load(narrow.t) +
                 ". " +
                 (abs(wide.t / narrow.t - 1) < 0.005
@@ -914,6 +936,7 @@
                     "% " +
                     (wide.t < narrow.t ? "less" : "more") +
                     " tension.");
+        el("insight").textContent += " The monohull bow cleat gives " + load(bow.t) + " of tension.";
         const axis = "Tension (" + (us ? "lb" : "kg") + ")";
         const ticks = (vs) =>
           vs.map((v) => [v, us ? (v * 3.28084).toFixed(1) : v]);
@@ -924,8 +947,9 @@
           1200,
           ticks([-5, -4, -3, -2, -1, 0, 1, 2]),
           [
-            [(v) => model(w, v).t, cat, ""],
-            [(v) => model(n, v).t, mono, "7 4"],
+            [(v) => model(w, v).t, cat, "", "Cat"],
+            [(v) => model(n, v).t, mono, "7 4", "Mono"],
+            [() => bow.t, monoBow, "3 4", "Mono bow"],
           ],
           x,
           axis,
@@ -937,14 +961,15 @@
           1200,
           ticks([2, 3, 4, 5, 6, ref.L]),
           [
-            [(v) => model(w, x, v).t, cat, ""],
-            [(v) => model(n, x, v).t, mono, "7 4"],
+            [(v) => model(w, x, v).t, cat, "", "Cat"],
+            [(v) => model(n, x, v).t, mono, "7 4", "Mono"],
+            [(v) => model(bowOffset, forward, v).t, monoBow, "3 4", "Mono bow"],
           ],
           r,
           axis,
         );
         el("deckText").textContent =
-          "At this boom angle the preventer ceases to resist inward movement on the monohull at " +
+          "At this boom angle the movable monohull lead ceases to resist inward movement at " +
           position(n / Math.tan(a)) +
           " and on the catamaran at " +
           position(w / Math.tan(a)) +

@@ -1798,6 +1798,7 @@ SOFTWARE.
         style="margin-top: 14px"
         hidden
       ></article>
+      <article id="inversion" class="pad" hidden></article>
       <article id="ruler" class="pad"></article>
       <article id="sheetLead" class="pad" hidden></article>
       <div id="message" role="alert"></div>
@@ -1889,116 +1890,80 @@ SOFTWARE.
     </div>
     <div id="fieldNotes"></div>
   </dialog>
-  <dialog id="help">
+  <dialog id="help" aria-labelledby="methodTitle">
     <div class="row">
-      <h2>Measurements &amp; method</h2>
+      <h2 id="methodTitle">Calculation method</h2>
       <button onclick="by('help').close()">Close</button>
     </div>
+    <h3>What the estimate includes</h3>
     <p>
-      Complete numeric entries and the current step save automatically in this
-      browser. Clearing site data removes them. Copy setup link includes every
-      input in the URL fragment. Anyone with the link can read them. Opening a
-      shared setup keeps changes in the address bar and leaves the previously
-      saved setup untouched. Copy the updated link to keep changes. Save file
-      provides an offline backup.
+      The estimate covers preventer tension and the load on the deck fitting.
+      A direct lead puts one line tension on the fitting. A return to a winch
+      adds the pull of the second leg at the turning block. The angle between
+      the legs determines the combined load.
     </p>
     <p>
-      For a three-point catamaran rig, the plan joins the mast front to the
-      forward reference and both chainplates. Use the genoa tack pin if it
-      coincides with the forestay attachment. Only the measured boom-side
-      chainplate is used in the load calculation. The opposite side is mirrored
-      for reference. The rigid boom centreline sweeps a cone. The model
-      intersects that cone with the straight lower shroud, including boom pitch,
-      and checks the taut and pre-engagement positions. The red contact line
-      ignores spar thickness, fittings, shroud deflection, spreaders and the
-      sail. The separate operating offset must account for these. No
-      standing-rig loads or attachment suitability can be inferred.
+      <b>Steady hold</b> gives the tension needed at the initial boom angle
+      and the equilibrium position after the line stretches.
+      <b>Sudden catch</b> gives the loads when the boom first stops moving
+      inboard. <b>Slatting</b> treats roll with two tensioned lines and a
+      single slack-line catch as separate cases.
+    </p>
+    <h3>Key assumptions</h3>
+    <p>
+      The gybe model assumes a level catamaran and a rigid boom rotating at
+      fixed pitch. The preventer alone resists the inward turning moment.
+      The mainsheet constrains the geometry but contributes no resisting
+      torque in this model. A winch return assumes equal tension on both
+      sides of a frictionless turn. The rope and any snubber stretch elastically.
+    </p>
+    <h3>What the estimate excludes</h3>
+    <p>
+      The model excludes boom flex, chafe, structural failure and secondary
+      impacts. Strength and rating comparisons assume the system stays intact.
+      Knots and exposure can reduce estimated rope strength without changing
+      calculated tension. The results establish neither attachment suitability
+      nor a safe working load.
+    </p>
+    <h3>Boom and fitting geometry</h3>
+    <p>
+      Deck elevations are relative to the deck at the forward face of the mast.
+      Local deck heights account for camber and sheer. The gooseneck setback
+      shifts fore-and-aft distances to the pivot. The boom underside represents
+      the boom axis, so bail, strap and pin lengths are excluded. For boom
+      length L and tip rise h, horizontal reach is √(L² − h²).
     </p>
     <p>
-      The deck may have both camber and sheer. The mast front is the face nearest the bow. The deck at that face defines zero elevation. Each local deck height is a signed rise or drop
-      relative to that point. Add the fitting height above the local deck. A
-      water level can transfer zero across a stationary boat. Use straight
-      distances between points. Keep the tape clear of curved surfaces. If two
-      vertically aligned marks are separated by H, and the straight distances
-      from them to a fitting are a (lower) and b (upper), its elevation relative
-      to the lower mark is (a² − b² + H²)/(2H). Poor mark separation magnifies
-      measurement error. The grey hull is schematic. Short blue ticks in the
-      elevation views indicate local deck measurements. Deck offsets and
-      traveller position start at the front face of the mast. Subtracting the
-      horizontal distance from this face to the gooseneck pin gives the
-      fore-and-aft coordinates relative to the boom pivot. Boom stations start
-      at the gooseneck pin. The clew station also sets the scale for reefed
-      force arms. The model uses the independently supplied sail area and force
-      arm or yaw moment. Measure horizontal distances along and across the boat,
-      and vertical heights from that datum. Use the same units throughout. Hull
-      outlines are illustrative. Diagrams start at engagement. Step 3 opens the
-      time response at first arrest.
+      Fitting positions come from offsets or the intersection of straight
+      distances to reference points. The deck survey assumes centreline
+      references. Two distances and a known elevation give two possible sides.
+      Three distances to the mast front, gooseneck and forward mark also give
+      mirror solutions. Small separations between marks amplify errors.
     </p>
     <p>
-      <b>Measuring from the boom.</b> Use the same secured position for both
-      line spans. The vertical drop runs from the preventer attachment level to
-      the deck fitting level. Subtracting each vertical component in quadrature
-      gives two horizontal distances from the boom station and the gooseneck.
-      Their circles normally intersect twice. The estimator chooses the point
-      where the line pulls against inward swing. Check that position against the
-      boat, especially for nearly aligned points. A wrong-side lead cannot be
-      identified from distances alone. Use deck offsets or the reference survey
-      if uncertain. The model treats the boom underside at the gooseneck as the
-      pivot height.
+      Distances from the boom and gooseneck assume one fixed boom position.
+      After removing height differences, the model selects the intersection
+      where the preventer resists inward swing. Distances alone cannot detect
+      a lead on the wrong side. Boom angle comes from the tip offset or the
+      mainsheet span and the selected side of the gooseneck-to-block line.
+      Only aft-facing positions on the selected tack are modelled.
     </p>
     <p>
-      Three-distance mode uses the front of the mast at deck level A, gooseneck
-      pin B and forward mark C as a centreline triangle. Measure horizontal
-      gooseneck pin setback as well as the triangle sides to orient the boat
-      axes. If B–C is obstructed, use C elevation relative to A. The three
-      spheres intersect at two mirror points. Choose the correct side for each
-      fitting. The method requires a direct line to all three points from the
-      fitting. If one tape is blocked, use two clear distances plus fitting
-      elevation relative to A. The A–B pair can be poorly conditioned. A raised
-      target must be plumb above the fitting and visible from all three marks.
-      When no straight sight lines exist, use signed horizontal offsets and
-      elevation. Never add distances along a bent path. Changing method converts
-      the prior position where possible. Replace the converted values with
-      measured distances. The traveller and boom use their own measurements.
+      <b>Shroud clearance.</b> The boom centreline sweeps a cone that intersects
+      the straight lower shroud on the boom side. The calculation checks the
+      taut and pre-engagement positions. The opposite chainplate is mirrored
+      for display only. The contact calculation excludes spar thickness,
+      fittings, shroud deflection, spreaders and the sail. The operating offset
+      is a separate allowance. Standing-rig loads are outside the model.
     </p>
+    <h3>Turning moment and line loads</h3>
     <p>
-      For two tape distances, use the genoa tack pin or another forward mark.
-      Both the mast front mark and forward mark must be on the centreline. An
-      off-centre tack pin requires another mark or deck offsets. The straight
-      tape lengths include height changes. The app subtracts the squared height
-      differences from the squared distances, then intersects the two horizontal
-      circles on the boom side. Dotted lines show the selected triangle in plan.
-      Check the inferred outboard distance against half the beam. Changing hull
-      type converts valid positions to example reference distances. Remeasure
-      the baseline and all tape lengths for the vessel.
-    </p>
-    <p>
-      Use the underside throughout. Start directly beneath the centre of the
-      gooseneck pin and measure along the underside to each station. The model
-      idealises that surface as the boom axis. Ignore bail, strap and pin
-      lengths. For tip rise use the underside at both ends. Mount location
-      labels help identify the reference surface. Actual coordinates determine
-      the geometry. A bridle is represented by its loaded apex. A double-ended
-      purchase with one lower block is a single lead. Twin independent sheets
-      have two distinct leads. The solver checks spans without assigning any
-      sheet tension.
-    </p>
-    <p>
-      For a straight boom of length L with height difference h, its horizontal
-      reach is √(L² − h²). Measure the tip’s horizontal distance from the
-      centreline or measure one straight span from the underside at the
-      mainsheet station to the chosen lower block. The span uses the cosine rule
-      in plan after removing the height difference. Where two positions fit,
-      choose the observed side of the gooseneck-to-block ray. Only aft-facing
-      boom positions on the selected side are modelled.
-    </p>
-    <p>
-      With apparent wind V in m/s, the assumed horizontal force perpendicular to
-      the boom is ½ × 1.225 × V² × active area in square metres × effective
-      coefficient, divided by 9.80665 for a load in kg. Enter a coefficient
-      appropriate to the sail and wind direction, or supply the yaw moment
-      directly. The example coefficient and centre of effort are illustrative.
-      Reef profiles are independent. Direct moment overrides them.
+      The basic wind estimate assumes a horizontal force perpendicular to the
+      boom. For apparent wind speed V in m/s, force in kg-force equals
+      ½ × 1.225 × V² × active area (m²) × effective coefficient ÷ 9.80665.
+      The assumed air density is 1.225 kg/m³. Force times
+      the horizontal force arm gives the turning moment. A prescribed moment
+      replaces the wind calculation and includes all windage.
     </p>
     <p>
       For boom attachment vector r and unit vector u towards the fitting, the
@@ -2033,24 +1998,18 @@ SOFTWARE.
       Only the apparent wind speed changes. Lines between samples are visual
       guides. A gap signals an unresolved case. With a winch return, the turning
       block and its attachment see the combined pull of both rope legs. Their
-      ratings appear on a separate plot. The cursor compares each sampled load
-      with displayed references. A dash in the Reached column only means that no
-      displayed reference was reached. The chart continues mathematically after
+      ratings appear on a separate plot. The chart continues mathematically after
       a limit and cannot describe failure.
     </p>
     <p>
-      <b>Traveller height and sheet lead.</b> The track is level. A curved track follows the horizontal arc of the mainsheet fitting about the gooseneck. Width is measured straight across. A straight track can use its measured position or line up with the fitting at centre or halfway to the nearer stop. Use the centre of the load-bearing attachment on the car. For a
-      swivelling block this is the pivot or toggle pin on the car. For a rigid
-      block use the effective centre of the loaded rope leads. See
+      <b>Traveller height and sheet lead.</b> The track is level. A curved track follows the horizontal arc of the mainsheet fitting about the gooseneck. Width is measured straight across. A straight track can use its measured position or line up with the fitting at centre or halfway to the nearer stop. The lower endpoint represents the car pivot for a swivelling block or the effective centre of the loaded leads for a rigid block. A bridle is represented by its loaded apex. A double-ended purchase with one lower block has one lead, while independent twin sheets have two. The
       <a
         href="https://gallery.harken.com/gallery/ff8bb7e7-eb75-4582-a98b-b7471d1ace3f.pdf#page=3"
         >Harken car and block attachments</a
       >
-      for examples. Use the same lower reference throughout. The boom endpoint
+      illustrate these arrangements. The boom endpoint
       is its underside at the mainsheet station. The vertical gap assumes the
-      same boom pitch and car elevation in both positions. Transfer the
-      underside level if it cannot be placed over the pivot. A diagonal
-      measurement overstates the vertical height.
+      same boom pitch and car elevation in both positions.
     </p>
     <p>
       At each position, the gap divided by straight span gives the downward
@@ -2086,19 +2045,21 @@ SOFTWARE.
       imply equal fitting loads or a safe sailing limit.
     </p>
     <p>
-      <b>Reef areas.</b> For missing readings, assume a straight-sided triangle.
-      The default luff (front edge) is three times the full foot length. The estimated rise
-      from the full tack is the luff-to-foot ratio times the difference between
-      full and reefed clew distances. Real reef heights cannot be determined
-      from those distances alone. Enter measured rises or sailmaker areas
-      when available, especially for a square-top sail. The clew stations approximate the widths of the full
-      sail and each reef row. Each removed strip has area equal to the mean of
-      its two widths times the height between the rows. Subtract those strips
-      from full area. This retains the upper roach but assumes straight,
-      parallel rows and a tack at the gooseneck. Use measured sailmaker areas
-      for greater accuracy. The assumed force arm scales with the clew station.
+      <b>Reef areas.</b> The fallback estimate assumes a triangular sail
+      with a luff three times the full foot length unless a luff length is
+      available. Estimated reef rise equals the luff-to-foot ratio times the
+      reduction in clew distance. Clew distances alone cannot determine actual
+      reef heights, especially on a square-top sail.
+    </p>
+    <p>
+      The strip estimate assumes straight, parallel reef rows and a tack at
+      the gooseneck. Each strip’s area equals the mean of its two clew
+      distances times the vertical separation between rows. Full area less
+      the removed strips retains the upper roach. The assumed force arm scales
+      with the clew station.
       Reef wind inputs are independent comparison scenarios.
     </p>
+    <h3>Motion and energy</h3>
     <p>
       <b>Slatting with tensioned lines.</b> Roll is sinusoidal around a
       centreline axis at the waterline. At each extreme, gravity across the deck
@@ -2109,10 +2070,10 @@ SOFTWARE.
       project README for equations.
     </p>
     <p>
-      <b>Separate slack-line catch.</b> Estimate one inward catch from a short
+      <b>Separate slack-line catch.</b> The model assumes one inward catch over a short
       timed interval ending when the slack is taken up. The tip moves on a
       horizontal circle of radius R. A straight tip displacement D in time t
-      gives mean angular speed 2 asin(D / (2R)) / t. Use this as a proxy for
+      gives mean angular speed 2 asin(D / (2R)) / t. This approximates
       speed at engagement. The model converts rotational kinetic energy into
       rope and snubber extension with no additional wind or wave work. It cannot
       predict a series of reversed loads or fatigue. The moving mass and speed
@@ -2137,8 +2098,7 @@ SOFTWARE.
       5°, 15° or 30° beyond alignment. At rest the inward airflow is wind speed
       times the sine of this excess. The simulation begins with the main backed.
       It does not simulate the preceding turn, sail twist, changing wave motion
-      or impact with water. The 15° example is illustrative. No bearing is
-      required from the skipper.
+      or impact with water. The 15° example is illustrative.
     </p>
     <p>
       Fourth-order Runge–Kutta integrates torque divided by rotational inertia.
@@ -2166,10 +2126,10 @@ SOFTWARE.
       the system remains intact. No rupture or secondary impact is simulated.
     </p>
     <p>
-      For a nylon section, enter the length it occupies within the total loaded
-      path. Both ropes carry equal tension and their extensions add. For a
-      wrapped device supply its extra extension beyond bare rope stretch at a
-      test load. Material, size, device length and wraps identify the setup.
+      A nylon section replaces part of the loaded rope length. Both ropes
+      carry equal tension and their extensions add. A wrapped device contributes
+      only its extra extension beyond bare rope stretch at the test load.
+      Material, size, device length and wraps identify the setup.
       They do not determine stiffness without test data. No allowance is made
       for internal damping.
     </p>
@@ -2180,11 +2140,12 @@ SOFTWARE.
       distance stores energy equal to E + Mθ at arrest. For a linear spring this
       is x²/(2C), where C is extension per unit force. The solver searches to
       centreline or loss of leverage, whichever comes first. It reports line and
-      fitting forces at arrest. Near-limit solutions can be missed. Enter E in
-      the displayed energy units, for example ½ Iω² for a known rotational
-      inertia and angular speed. Zero energy still models a suddenly applied
+      fitting forces at arrest. Near-limit solutions can be missed. For
+      rotational inertia I and angular speed ω,
+      engagement energy is ½ Iω². Zero energy still models a suddenly applied
       torque.
     </p>
+    <h3>Mass and windage assumptions</h3>
     <p>
       Motion uses three uniform boom sections with independent masses. Each
       contributes m(a² + ab + b²)/3 for horizontal radii a to b. Additional
@@ -2196,19 +2157,20 @@ SOFTWARE.
       material factors are aluminium 1, carbon 0.65 and wood 1.25. Construction
       factors are racing 0.8, cruising 1 and offshore 1.2. Only the reference
       section weight is manufacturer data. These factors and length scaling are
-      unvalidated scenarios. They imply no strength rating. Use measured masses
+      unvalidated scenarios. They imply no strength rating. Other mass estimates
+      use measured masses
       or net material area × section length × density. Example densities of 2700
-      kg/m³ for aluminium and 1580 kg/m³ for carbon laminate are editable via
-      the density override. Count each fitting once, either in the measured mass
-      or as additional hardware. Flying fabric and trim approximate a triangular
+      kg/m³ for aluminium and 1580 kg/m³ for carbon laminate apply unless overridden.
+      Additional hardware mass is assumed to exclude fittings already counted
+      in the boom mass. Flying fabric and trim approximate a triangular
       sheet with inertia m × horizontal clew reach² / 6. Reefed cloth and the
-      lazybag are assumed uniformly distributed over the boom. Exclude cloth
+      lazybag are assumed uniformly distributed over the boom. This excludes cloth
       stowed in the mast. Bag windage acts at half the horizontal boom reach.
       These illustrative estimates assume 1.05 m of fabric width at 320 g/m²
       plus 0.25 kg per metre of stiffeners and 0.6 kg of fittings. Extra exposed
       height is assumed to be 0.16 m plus 0.05 m per reef over the projected
       boom length, with effective coefficient 1. Actual bag shape, fabric,
-      coverage and sail overlap vary. Exclude bag weight from other inputs.
+      coverage and sail overlap vary. Bag mass is assumed separate from other masses.
     </p>
     <p>
       Starting rotational energy is ½ I(v/R)² for horizontal tip speed v and
@@ -2231,12 +2193,7 @@ SOFTWARE.
       (pound-force). Boom and sail mass use kilograms or pounds. Wind stays in
       knots. Internal calculations use metric units.
     </p>
-    <p>
-      The gybe model assumes a level catamaran. The slatting estimate treats
-      roll separately. Knots and exposure affect the estimated remaining rope
-      strength. They leave the predicted tension unchanged. The model excludes
-      boom flex, chafe and structural failure.
-    </p>
+    <h3>References</h3>
     <p>
       <a
         href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/"
@@ -3266,6 +3223,7 @@ SOFTWARE.
       cache = {};
     let us = 0;
     const conversions = {
+      "mm/kN": ["in/1000 lb", 4.4482216152605 / 25.4],
       "mm²": ["in²", 1 / 25.4 ** 2],
       "kg/m³": ["lb/ft³", 0.3048 ** 3 / 0.45359237],
       m: ["ft", 1 / 0.3048],
@@ -4130,6 +4088,15 @@ SOFTWARE.
     field("vangForce", "Known vang pull", 0, "kN");
     field("coef", "Sail force coefficient", 1, "", 0, 10);
 
+    html += '<p id="flipHelp"><b>Sail inversion · experimental</b><br>These examples affect only the inversion comparison. Depth is the maximum belly as a percentage of local sail width. Twist reduces the angle to the wind towards the head.</p>';
+    field("depthPct", "Sail depth", 12, "%", 0, 30);
+    field("flipTime", "Time to flip across", 0.6, "s", 0.1, 3);
+    field("twistDeg", "Twist from foot to head", 10, "°", 0, 60);
+    html += '<p id="coupledHelp"><b>Boom support · experimental</b><br>Use zero free travel for a preloaded preventer. Enter total pull at the boom block and how much the block span lengthens as the pull increases. The drop limit is where a topping lift or rigid vang supports the tip. Zero holds height fixed.</p>';
+    field("linePreload", "Initial preventer tension", 0, "kN", 0, 100);
+    field("sheetPull", "Initial mainsheet block pull", 0.5, "kN", 0, 100);
+    field("sheetGive", "Mainsheet span stretch per kN", 50, "mm/kN", 1, 2000);
+    field("dropLimit", "Maximum tip drop before support", 0.1, "m", 0, 5);
     field("arm0", "Full main force arm", 2.1);
     html +=
       '<p id="armGuide">Estimate where the combined wind force acts on the sail. Enter the horizontal distance from the gooseneck pin to that point along the direction of the boom. Check the boom position after reefing.</p>';
@@ -4824,6 +4791,8 @@ SOFTWARE.
       ];
     }
     function upgrade(d) {
+      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit"])
+        d[key] ??= defaults[key];
       d.sailRatio ??= defaults.sailRatio;
       // Earlier short sheets kept overall length only in the full survey.
       if (d.onboard) {
@@ -5480,16 +5449,16 @@ SOFTWARE.
       };
     }
     // Integrate angular position, speed and the work of the driving torque together.
-    function advance(y, h, I, wind, spring) {
+    function advance(y, h, I, wind, spring, time = 0) {
       const [x, v, w] = y;
-      function slope(a, b) {
-        const m = wind(a, b);
+      function slope(a, b, dt) {
+        const m = wind(a, b, false, time + dt);
         return [b, ((m - spring(a)) * 1000) / I, m * b * 1000];
       }
-      const a = slope(x, v),
-        b = slope(x + (a[0] * h) / 2, v + (a[1] * h) / 2);
-      const c = slope(x + (b[0] * h) / 2, v + (b[1] * h) / 2),
-        e = slope(x + c[0] * h, v + c[1] * h);
+      const a = slope(x, v, 0),
+        b = slope(x + (a[0] * h) / 2, v + (a[1] * h) / 2, h / 2);
+      const c = slope(x + (b[0] * h) / 2, v + (b[1] * h) / 2, h / 2),
+        e = slope(x + c[0] * h, v + c[1] * h, h);
       return y.map((z, i) => z + (h * (a[i] + 2 * b[i] + 2 * c[i] + e[i])) / 6);
     }
     function crossing(y, h, step, passed) {
@@ -5530,7 +5499,147 @@ SOFTWARE.
       );
       return { ...k, E, tipSpeed: R * y[1], wind: y[2] };
     }
-    function catResponse(d, k, angle, p, R, wind, curve, cs, l0, tensionOnly) {
+    // Area-weighted panels on a triangular sail. Keep the specified wind
+    // force arm, using panel radii for the flying cloth reaction alone.
+    function flipWind(d, k, angle, R, rigid, duration) {
+      const depth = d.depthPct / 100, twist = d.twistDeg * PI / 180;
+      const arm = d["arm" + d.reef], V = d.wind * 1852 / 3600;
+      const scale = 0.0006125 * d["area" + d.reef] * d.coef * arm;
+      const dir = windBearing(d, angle, R) - 1.5 * PI;
+      const panels = [];
+      let coupling = 0;
+      for (let i = 0; i < 6; i++) {
+        const h = (i + 0.5) / 6, chord = d.foot * R / d.L * (1 - h);
+        for (let j = 0; j < 6; j++) {
+          const u = (j + 0.5) / 6, weight = 2 * (1 - h) / 36;
+          const offset = 4 * depth * chord * u * (1 - u);
+          coupling += weight * k.flying * chord * u * offset / 1000;
+          panels.push({ weight, offset, slope: 4 * depth * (1 - 2*u), twist: twist*h });
+        }
+      }
+      return (x, v, bagOnly, t) => {
+        // Quintic reversal from -1 to +1, at rest at both ends.
+        const q = min(1, t / duration);
+        const shape = 2*q**3*(10 - 15*q + 6*q*q) - 1;
+        const rate = 60*q*q*(1-q)**2 / duration;
+        const accel = 120*q*(1-q)*(1-2*q) / duration**2;
+        let moment = rigid(x, v, true) - coupling * accel;
+        for (const p of panels) {
+          const tilt = Math.atan(p.slope * shape) - p.twist;
+          const w = V * cos(angle - x - dir - tilt)
+            - (v * arm + p.offset * rate) * cos(tilt);
+          moment += scale * p.weight * w * abs(w) * cos(tilt);
+        }
+        return moment;
+      };
+    }
+    // Two angular coordinates. x increases inwards and b increases upwards.
+    // Forces in kN, moments in kN m, inertia in kg m². The gooseneck is fixed.
+    function coupledGybe(d, k, angle, p, R, wind, curve, cs, l0, lowers, bagMass,
+                         seconds, limit, refinement = 1) {
+      const fail = reason => ({ reason });
+      if (d.chord && d.linePreload)
+        return fail("Set free travel to zero for a preloaded preventer.");
+      if (!(limit >= 0 && limit < d.tip && abs(d.tip - d.z - limit) < d.L))
+        return fail("Check tip clearance and drop limit.");
+      if (d.sheetType === 1)
+        return fail("Coupled motion needs a single mainsheet.");
+      const b0 = asin((d.tip - d.z) / d.L);
+      const floor = asin((d.tip - d.z - limit) / d.L);
+      const x0 = -2 * asin(d.chord / (2 * R));
+      const J = k.I / cos(b0)**2;
+      const [root, mid, end] = sparSections(d);
+      // The mast supports the flying cloth. Only bundled sail adds boom weight.
+      const weightArm = 0.00980665 * (d.L * ((root + 3*mid + 5*end)/6 +
+        (bagMass + k.bundled)/2) + d.gear * d.gearAt);
+      const drive = flipWind(d, k, angle, R, wind, seconds);
+      const rest = l0 - curve.extension(d.linePreload);
+      if (rest <= 0) return fail("Preventer preload exceeds available span.");
+      const sheetK = 1000 / d.sheetGive; // mm per kN of effective block pull
+      const vangBase = [d.vangBase - d.setback, 0, d.vangZ];
+      const start = [x0, d.speed / R, b0, 0];
+      // Project each line onto the two tangents of the moving boom.
+      function span(l, point, x, b) {
+        const a = angle - x, c = cos(a), s = sin(a);
+        const radial = point[0]*c + point[1]*s;
+        const side = point[0]*s - point[1]*c;
+        const z = point[2] - d.z;
+        const length = hypot(radial - l*cos(b), side, z - l*sin(b));
+        return {
+          length,
+          yaw: l*cos(b)*side/length,
+          pitch: l*(z*cos(b) - radial*sin(b))/length,
+        };
+      }
+      const sheetStart = span(d.block, lowers[0], x0, b0).length;
+      function loads(x, b) {
+        const lead = span(d.attach, p, x, b);
+        const sheet = span(d.block, lowers[0], x, b);
+        const T = curve.force(max(0, lead.length - rest));
+        const S = max(0, d.sheetPull + sheetK*(sheet.length - sheetStart));
+        let yaw = T*lead.yaw + S*sheet.yaw;
+        let pitch = T*lead.pitch + S*sheet.pitch - weightArm*cos(b);
+        if (d.vang && d.vangForce) {
+          const vang = span(d.vangEye, vangBase, x, b);
+          yaw += d.vangForce*vang.yaw;
+          pitch += d.vangForce*vang.pitch;
+        }
+        return { yaw, pitch, T, arm: -lead.yaw, gap: rest - lead.length };
+      }
+      // Infer initial vertical support by moment balance. Prescribe only the
+      // fraction lost, leaving the actual vertical motion to the integrator.
+      const support = -loads(x0, b0).pitch / cos(b0);
+      if (!(support >= 0)) return fail("Initial upward support cannot be inferred.");
+      function slope([x, v, b, w], t) {
+        const f = loads(x, b);
+        const lift = support * cos(min(1, t/seconds)*PI)**2;
+        const c = cos(b);
+        const yaw = f.yaw + drive(x, v, false, t)*c/cos(b0);
+        const pitch = f.pitch + lift*c;
+        const dv = 1000*yaw/(J*c*c) + 2*v*w*sin(b)/c;
+        const dw = 1000*pitch/J - v*v*c*sin(b);
+        return [v, dv, limit ? w : 0, limit ? dw : 0];
+      }
+      function step(y, t, h) {
+        const add = (s, scale) => y.map((z,i) => z + scale*h*s[i]);
+        const a = slope(y, t);
+        const b = slope(add(a, 0.5), t+h/2);
+        const c = slope(add(b, 0.5), t+h/2);
+        const e = slope(add(c, 1), t+h);
+        const z = y.map((v,i) => v + h*(a[i]+2*b[i]+2*c[i]+e[i])/6);
+        // Ideal inelastic lower stop. It can release as lift returns.
+        if (z[2] <= floor) {
+          z[2] = floor;
+          z[3] = max(0, z[3]);
+        }
+        return z;
+      }
+      const stiffness = d.attach**2/curve.minSlope + d.block**2*sheetK;
+      const dt = min(0.002, seconds/120, 0.05*sqrt(k.I/(1000*stiffness))) / refinement;
+      const window = d.flipTime + 1;
+      if (!(dt > 0) || window/dt > 80000) return fail("Time step too small.");
+      let y = start, peak, drop = 0, travel = 0, gap = 0, hit = false;
+      for (let t = 0; ; t = min(window, t+dt)) {
+        const [x, v, b] = y;
+        const f = loads(x,b);
+        if (!y.every(Number.isFinite) || !Number.isFinite(f.T))
+          return fail("Motion unresolved.");
+        if (angle-x > PI/2 + 1e-9 || x >= angle || f.arm <= 0 || abs(b) >= PI/2)
+          return fail("Outside boom travel or leverage range.");
+        if (d.snub === 1 && f.T*cs*1000 > d.cap)
+          return fail("Snubber travel exceeded.");
+        const down = d.tip - d.z - d.L*sin(b);
+        drop = max(drop, down);
+        gap = max(gap, f.gap);
+        hit ||= limit > 0 && b <= floor;
+        travel = max(travel, d.L*cos(b)*sin(x-x0));
+        if (!peak || f.T > peak.T) peak = { T:f.T, x, t, down };
+        if (t >= window) break;
+        y = step(y, t, min(dt, window-t));
+      }
+      return { peak, drop, travel, gap, hit, support };
+    }
+    function catResponse(d, k, angle, p, R, wind, curve, cs, l0, tensionOnly, comparison = null) {
       const radius = (d.attach * R) / d.L;
       const dz = d.z + ((d.tip - d.z) * d.attach) / d.L - p[2];
       const I = k.I;
@@ -5544,29 +5653,68 @@ SOFTWARE.
         return { arm, T, torque: T * arm };
       }
       const spring = (x) => at(x).torque;
-      const step = (y, h) => advance(y, h, I, wind, spring);
+      const duration = comparison?.seconds;
+      const drive = duration ? flipWind(d, k, angle, R, wind, duration) : wind;
+      const pull = comparison ? x => x > 0 ? spring(x) : 0 : spring;
+      const step = (y, h) => advance(y, h, I, drive, pull, time);
       let y = [0, sqrt((2 * k.E) / I), 0],
         time = 0,
         peak = null,
         stop = "End of time window";
+      // A prescribed flip can initially push the boom out and slacken the line.
+      // Integrate from wind backing through rebound with a single clock.
+      if (comparison) y = [-2 * asin(d.chord / (2 * R)), d.speed / R, 0];
+      const initial = comparison ? I * y[1] ** 2 / 2 : k.E;
       const sample = ([x, v, work], t) => ({
         x,
         v,
         work,
         t,
         T: at(x).T,
-        m: wind(x, v),
+        m: drive(x, v, false, t),
       });
       const samples = [sample(y, 0)];
       const fail = (reason) => ({ reason });
-      if (!y[1] && wind(0, 0) <= 0)
+      if (!comparison && !y[1] && wind(0, 0) <= 0)
         return fail("No inward motion at engagement.");
       const dt = min(
-        0.002,
+        duration ? min(0.002, duration / 120) : 0.002,
         (0.045 * sqrt((curve.minSlope * I) / 1000)) / radius,
       );
       if (!(dt > 1e-6))
         return fail("The spring is too stiff for this time step.");
+      if (comparison) {
+        // Follow possible unloading and re-engagement without mainsheet restraint.
+        // Report a bounded window, never a partial maximum on integration failure.
+        const end = d.flipTime + 1;
+        if (end / dt > 60000) return fail("Time step too small.");
+        let first, highest, slack = false;
+        while (time < end) {
+          const h = min(dt, end - time);
+          const next = step(y, h);
+          if (!next.every(Number.isFinite)) return fail("Motion unresolved.");
+          if (angle - next[0] > PI / 2 + 1e-9 || next[0] >= angle || at(next[0]).arm <= 0)
+            return fail("Outside boom travel or leverage range.");
+          if (next[0] < 0 && first) slack = true;
+          if (next[0] > 0) {
+            const turn = y[1] > 0 && next[1] <= 0;
+            const [z, elapsed] = turn ? crossing(y, h, step, u => u[1] <= 0) : [next, h];
+            const T = at(z[0]).T;
+            if (d.snub === 1 && T * cs * 1000 > d.cap)
+              return fail("Snubber travel exceeded.");
+            if (turn && !first) first = sample(z, time + elapsed);
+            if (!highest || T > highest.T) highest = sample(z, time + elapsed);
+          }
+          time += h;
+          y = next;
+        }
+        if (!first) return fail("No arrest in window.");
+        const stored = curve.work(curve.extension(highest.T)) * 1000;
+        const energy = stored + I * highest.v ** 2 / 2;
+        if (abs(energy - initial - highest.work) > 0.002 * max(1, initial + abs(highest.work)))
+          return fail("Energy check failed.");
+        return { first, peak: highest, slack };
+      }
       const every = max(1, Math.floor(0.008 / dt));
       for (let i = 0; i < 30000 && time < 5; i++) {
         let z = step(y, dt),
@@ -5594,8 +5742,8 @@ SOFTWARE.
         if (turn) {
           peak = snap;
           if (
-            abs(curve.work(curve.extension(peak.T)) * 1000 - peak.work - k.E) >
-            0.002 * max(1, k.E + abs(peak.work))
+            abs(curve.work(curve.extension(peak.T)) * 1000 - peak.work - initial) >
+            0.002 * max(1, initial + abs(peak.work))
           )
             return fail("Energy check failed. Review inputs.");
           if (tensionOnly) return { peak };
@@ -7234,6 +7382,14 @@ SOFTWARE.
           ...base,
           T,
           history,
+          coupled: dynamic && gybeCase(d) && !d.energyMode && d.wind > 0
+            ? (seconds, limit = d.dropLimit, refinement = 1) =>
+                coupledGybe(d, kinetic, angle, p, R, wind, curve, cs, initialLength,
+                  lowers, bagMass, seconds, limit, refinement)
+            : null,
+          flip: dynamic && gybeCase(d) && !d.energyMode && d.wind > 0
+            ? seconds => catResponse(d, kinetic, angle, p, R, wind, curve, cs, initialLength, true, { seconds })
+            : null,
           steady: steady >= 0 ? steady : undefined,
           rotation,
           balance,
@@ -7956,6 +8112,64 @@ SOFTWARE.
       );
     }
 
+    function supportPanel(d, r) {
+      const times = [d.flipTime, d.flipTime / 2];
+      const limits = [...new Set([0, 0.05, 0.1, 0.25, d.dropLimit])].sort((a,b) => a-b);
+      const mm = m => amount(m * 1000, "mm", 0);
+      const tension = t => amount(t,"kN",1) + " (" + fmt(t,2) + " kN)";
+      const runs = limits.map(limit => times.map(seconds => {
+        try { return r.coupled(seconds, limit); }
+        catch { return { reason: "Motion unresolved." }; }
+      }));
+      const selected = runs[limits.indexOf(d.dropLimit)];
+      if (selected.every(z => z.reason))
+        return '<h2>Boom drop and sail inversion</h2><p>' + selected[0].reason + '</p>';
+      const body = limits.map((limit,i) =>
+        '<tr' + (limit === d.dropLimit ? ' class="sel"' : '') + '><td>' +
+        (limit ? mm(limit) : 'Height fixed') + '</td>' +
+        runs[i].map(z => '<td>' + (z.reason || tension(z.peak.T)) + '</td>').join("") +
+        '</tr>').join("");
+      return '<h2>Boom drop and sail inversion · experimental</h2>' +
+        '<p>Highest preventer tension over ' + fmt(d.flipTime + 1, 2) +
+        ' s. Each row changes how far the tip can fall before a topping lift or rigid vang supports it.</p>' +
+        '<div class="wideTable"><table><thead><tr><th>Drop limit</th><th>Flip · ' +
+        fmt(times[0],2) + ' s</th><th>Rapid · ' + fmt(times[1],2) +
+        ' s</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+        '<h3>' + (d.dropLimit ? mm(d.dropLimit) + ' drop limit' : 'Height fixed') + '</h3>' +
+        selected.map((z,i) => '<p><b>' + (i ? 'Rapid' : 'Flexible') + '</b> · ' +
+          (z.reason || 'The tip dropped ' + mm(z.drop) + (z.hit ? ' to the support' : '') +
+          '. Maximum inward travel was ' + mm(z.travel) + ' and maximum line slack was ' + mm(z.gap) +
+          '. Tension peaked ' + fmt(z.peak.t,3) + ' s after reversal.') + '</p>').join("") +
+        '<p>Starting preventer tension ' + tension(d.linePreload) + ' · mainsheet block pull ' +
+        tension(d.sheetPull) + ' · span stretch ' + amount(d.sheetGive,"mm/kN",1) +
+        '. Change these examples under Specialist overrides.</p>' +
+        '<details><summary>How the boom moves</summary><p>The initial sail lift balances boom weight and the vertical moments of the lines. Lift falls smoothly to zero halfway through the flip and recovers by the end. The solver updates boom height, swing, preventer stretch and mainsheet pull together. The sheet can go slack. The car stays put. If enabled, the vang applies the specified constant pull.</p>' +
+        '<p>The drop limit acts as a stop without bounce. Zero locks height. The calculation excludes stop impact loads, hull motion and air moving with the cloth. The highest travel, slack and pull may occur at different times. Other charts keep the original fixed-height calculation.</p></details>';
+    }
+    function showInversion(d, r) {
+      const box = by("inversion");
+      const rows = [];
+      for (const [label, seconds] of [["Rigid sail", 0], ["Flexible", d.flipTime], ["Rapid", d.flipTime / 2]]) {
+        let result;
+        try { result = r.flip(seconds); }
+        catch { result = { reason: "Motion unresolved" }; }
+        rows.push([seconds ? label + " · " + fmt(seconds, 2) + " s" : label, result]);
+      }
+      box.hidden = false;
+      box.innerHTML = supportPanel(d, r) +
+        '<details><summary>Original comparison · height fixed, mainsheet ignored, no preload</summary><p>Preventer pull at the first stop and the highest pull over ' + fmt(d.flipTime + 1, 2) + ' s from wind reversal. Boom angle shows travel from taut at highest pull.</p>' +
+        '<div class="wideTable"><table><thead><tr><th>Model</th><th>First</th><th>Highest</th><th>Boom</th></tr></thead><tbody>' +
+        rows.map(([name, z]) => '<tr><td>' + name + '</td>' +
+          (z.reason ? '<td colspan="3">' + z.reason + '</td>' :
+            '<td>' + amount(z.first.T, "kN", 2) + '</td><td>' + amount(z.peak.T, "kN", 2) + (z.slack ? " *" : "") +
+            '</td><td>' + fmt(z.peak.x * 180 / PI, 2) + '°</td>') + '</tr>').join("") +
+        '</tbody></table></div>' +
+        (rows.some(([, z]) => z.slack) ? '<p>* Line went slack after the first stop. Any later catch assumes the mainsheet allows the boom to move freely.</p>' : '') +
+        '</details><p>Assumed depth ' + fmt(d.depthPct, 1) + '% and twist ' + fmt(d.twistDeg, 1) +
+        '°. Rapid uses half the flip time. Change these examples in Specialist overrides. To test a taut line at rest, set free tip travel and initial speed to zero.</p>' +
+        '<details><summary>How the estimate works</summary><p>The sail starts changing sides as the wind backs. Curved sections change the local wind angle. Moving cloth changes the air speed across each section and reacts against the boom as it accelerates and slows. All sections flip together. The original comparison ignores mainsheet restraint.</p></details>' +
+        '<p><b>Unvalidated sensitivity test.</b> The prescribed motion can add or remove energy. These assumptions can change the peak substantially. Do not size equipment from these figures.</p>';
+    }
     function showTrace(d, g, h) {
       const container = by("response"),
         { peak, samples, eq } = h;
@@ -8372,6 +8586,10 @@ SOFTWARE.
           ? "Known moment must already include windage."
           : "Automatic estimate from boom length and reef number. See Method for assumptions.") +
         " Mass contributes only to estimated motion.";
+      const showFlip = d.shock === 2 && gybeCase(d) && !d.energyMode;
+      by("coupledHelp").hidden = by("flipHelp").hidden = !showFlip;
+      for (const key of ["depthPct", "flipTime", "twistDeg", "linePreload", "sheetPull", "sheetGive", "dropLimit"])
+        by(key).closest("label").hidden = !showFlip;
       by("heightHint").hidden = d.shock !== 2;
       const estimating = d.shock && (!d.energyMode || d.shock === 2 || held(d));
       if (by("shock").options) by("shock").options[2].disabled = !!d.boat;
@@ -8917,6 +9135,7 @@ SOFTWARE.
       by("poses").hidden = true;
       by("poses").innerHTML = "";
       by("response").hidden = true;
+      by("inversion").hidden = true;
       by("ruler").innerHTML = "";
       let g;
       rigFrame = null;
@@ -9128,6 +9347,7 @@ SOFTWARE.
           ". The line can unload as the boom reverses and catch again on the next swing. Only this first catch is calculated. A continuously tensioned preventer, further wind and wave loads, the opposite mainsheet catch, chafe and fatigue are outside this estimate.</p>";
       }
       if (stage === 3 && !r.reason) {
+        if (r.flip) showInversion(d, r);
         if (r.history) showTrace(d, g, r.history);
         else {
           const show = (z) => plotPositions(d, g, r, z, show);

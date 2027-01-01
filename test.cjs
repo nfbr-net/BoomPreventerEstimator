@@ -1228,12 +1228,20 @@ console.log(
     assert.match(nodes.insight.textContent, /kg.*kg/);
     nodes.units.onclick();
     assert.match(nodes.insight.textContent, /lb/);
+    const bowRow = () => nodes.numbers.innerHTML.split("<tr>").at(-1);
+    const initialBow = bowRow();
+    assert.match(initialBow, /Monohull · bow cleat.*lb/);
+    for (const id of ["deck", "spar"])
+      assert.match(nodes[id].innerHTML, /Mono bow/);
+    assert.match(nodes.plan.innerHTML, /Monohull bow cleat/i);
     nodes.bow.onclick();
+    assert.equal(bowRow(), initialBow);
     assert.equal(nodes.xPlot.value, -4.55);
     near(modelAt().arm, ref.rows[2].arm);
     nodes.rPlot.value = 3;
     nodes.rPlot.oninput();
     near(nodes.r.value, 3);
+    assert.notEqual(bowRow(), initialBow);
     nodes.tip.value = 6.7;
     nodes.x.value = 2;
     draw();
@@ -1544,6 +1552,59 @@ assert.equal(read().waveMode, 0);
   restore();
   const d = read(), g = solve(d);
   assert.equal(elements.shortSheet.hidden, false);
+  {
+    const taut = {...d, shock:2, drive:0, direction:6, energyMode:0, speed:0, chord:0};
+    const line = input => solve(input).rows[input.point];
+    const r = line(taut);
+    const slow = r.flip(0.6), rapid = r.flip(0.3);
+    for (const seconds of [0.6, 0.3]) {
+      for (const limit of [0, 0.05, 0.10, 0.25]) {
+        const run = r.coupled(seconds, limit);
+        const fine = r.coupled(seconds, limit, 2);
+        assert.ok(run.peak.T > 0 && run.peak.t <= taut.flipTime + 1);
+        assert.ok(Math.abs(run.peak.T - fine.peak.T) < 0.002);
+        assert.ok(run.drop >= 0 && run.drop <= limit + 1e-9);
+        assert.equal(run.hit, limit > 0);
+        assert.ok(run.travel > 0 && run.gap > 0);
+      }
+    }
+    const baseline = r.coupled(0.6);
+    assert.ok(baseline.drop > baseline.peak.down);
+    assert.ok(baseline.travel > r.coupled(0.6,0).travel);
+    const preloaded = line({...taut,linePreload:0.25}).coupled(0.6);
+    assert.ok(preloaded.support > baseline.support && preloaded.peak.T >= 0.25);
+    assert.match(line({...taut,linePreload:0.25,chord:0.1}).coupled(0.6).reason,/free travel/);
+    const slackSheet = line({...taut,sheetPull:0}).coupled(0.6);
+    assert.ok(slackSheet.support < baseline.support);
+    assert.notEqual(slackSheet.peak.T, baseline.peak.T);
+    assert.notEqual(line({...taut,sheetGive:100}).coupled(0.6).peak.T, baseline.peak.T);
+    console.log("Coupled boom motion, restraint, preload and time step checks passed.");
+    assert.ok(rapid.slack && rapid.peak.t > rapid.first.t);
+    assert.ok(rapid.peak.T > rapid.first.T && rapid.peak.x < Math.PI/180);
+    assert.notEqual(slow.peak.T, rapid.peak.T);
+    for (const chord of [0, 0.3]) {
+      const flat = line({...taut, chord, depthPct:0, twistDeg:0});
+      near(flat.flip(0.6).first.T, flat.flip(0).first.T);
+      assert.ok(Math.abs(flat.flip(0).first.T - flat.T) < 0.0001);
+    }
+    const legacy = {...taut};
+    for (const key of ["depthPct","twistDeg","flipTime","linePreload","sheetPull","sheetGive","dropLimit"])
+      delete legacy[key];
+    assert.equal(decode(encode(legacy,3))[1].dropLimit,0.1);
+    assert.equal(decode(encode(legacy,3))[1].flipTime,0.6);
+    apply(taut);
+    go(3);
+    assert.match(elements.inversion.innerHTML, /Rapid/);
+    assert.match(elements.inversion.innerHTML, /Boom drop and sail inversion/);
+    assert.match(elements.inversion.innerHTML, /2[.]09 kN/);
+    assert.doesNotMatch(elements.inversion.innerHTML, /unresolved|NaN/i);
+    apply({...taut, direction:0});
+    go(3);
+    assert.equal(elements.inversion.hidden,true);
+    apply(d);
+    go(2);
+    console.log("Taut line, inversion, flat limit and saved link checks passed.");
+  }
   assert.deepEqual(Object.keys(d.onboard).slice(0,2), ["loa","beam"]);
   assert.equal(d.reefCount,3);
   assert.equal(d.sailRatio,3);
